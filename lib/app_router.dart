@@ -18,6 +18,7 @@ final rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 final appRouterProvider = Provider<GoRouter>((ref) {
   return GoRouter(
     navigatorKey: rootNavigatorKey,
+
     initialLocation: AppMode.initial.homeRoute,
     // Each dashboard owns its access rules; sign-in is checked first.
     redirect: (context, state) =>
@@ -25,6 +26,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     routes: [...consumerRoutes, ...shopkeeperRoutes],
     errorBuilder: (context, state) => const PlaceholderPage(
       title: 'Page not found',
+
       icon: Icons.link_off_rounded,
       message: 'The page you were looking for does not exist.',
     ),
