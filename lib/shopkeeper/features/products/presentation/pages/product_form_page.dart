@@ -1,0 +1,444 @@
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:nukkad_mart/core/catalog/category.dart';
+import 'package:nukkad_mart/core/catalog/category_catalog.dart';
+import 'package:nukkad_mart/core/theme/app_colors.dart';
+import 'package:nukkad_mart/core/theme/app_spacing.dart';
+import 'package:nukkad_mart/core/theme/app_text_styles.dart';
+import 'package:nukkad_mart/core/utils/validators.dart';
+import 'package:nukkad_mart/core/widgets/app_buttons.dart';
+import 'package:nukkad_mart/core/widgets/app_network_image.dart';
+import 'package:nukkad_mart/core/widgets/app_text_field.dart';
+import 'package:nukkad_mart/core/widgets/state_views.dart';
+import 'package:nukkad_mart/shopkeeper/features/account/presentation/providers/shop_account_provider.dart';
+import 'package:nukkad_mart/shopkeeper/features/products/domain/shop_product.dart';
+import 'package:nukkad_mart/shopkeeper/features/products/presentation/providers/shop_product_providers.dart';
+
+/// Add a new product, or edit one when [productId] is given.
+class ProductFormPage extends ConsumerWidget {
+  final String? productId;
+
+  const ProductFormPage({super.key, this.productId});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final isEdit = productId != null;
+    final products = ref.watch(shopProductsProvider);
+    return Scaffold(
+      appBar: AppBar(title: Text(isEdit ? 'Edit product' : 'Add product')),
+      body: !isEdit
+          ? _ProductForm(defaultCategoryId: ref.read(shopAccountProvider)?.categoryId)
+          : AsyncValueView<List<ShopProduct>>(
+              value: products,
+              onRetry: () => ref.invalidate(shopProductsProvider),
+              data: (list) {
+                final product = list.where((p) => p.id == productId).firstOrNull;
+                return product == null
+                    ? const EmptyState(
+                        icon: Icons.inventory_2_outlined,
+                        title: 'Product not found',
+                        message: 'This product may have been deleted.',
+                      )
+                    : _ProductForm(product: product);
+              },
+            ),
+    );
+  }
+}
+
+class _ProductForm extends ConsumerStatefulWidget {
+  final ShopProduct? product;
+  final String? defaultCategoryId;
+
+  const _ProductForm({this.product, this.defaultCategoryId});
+
+  @override
+  ConsumerState<_ProductForm> createState() => _ProductFormState();
+}
+
+class _SpecRow {
+  final label = TextEditingController();
+  final value = TextEditingController();
+
+  void dispose() {
+    label.dispose();
+    value.dispose();
+  }
+}
+
+class _ProductFormState extends ConsumerState<_ProductForm> {
+  final _formKey = GlobalKey<FormState>();
+  late final _name = TextEditingController(text: widget.product?.name);
+  late final _price = TextEditingController(text: _num(widget.product?.price));
+  late final _mrp = TextEditingController(text: _num(widget.product?.mrp));
+  late final _description = TextEditingController(text: widget.product?.description);
+  late String? _categoryId = widget.product?.categoryId ?? widget.defaultCategoryId;
+  late String? _subcategoryId = widget.product?.subcategoryId;
+  late bool _active = widget.product?.isActive ?? true;
+  final List<_SpecRow> _specs = [];
+  bool _saving = false;
+
+  static String? _num(double? v) => v == null ? null : (v % 1 == 0 ? v.toInt().toString() : v.toString());
+
+  @override
+  void initState() {
+    super.initState();
+    for (final s in widget.product?.specifications ?? const <ShopProductSpec>[]) {
+      _specs.add(
+        _SpecRow()
+          ..label.text = s.label
+          ..value.text = s.value,
+      );
+    }
+    if (_specs.isEmpty) _specs.add(_SpecRow());
+  }
+
+  @override
+  void dispose() {
+    for (final c in [_name, _price, _mrp, _description]) {
+      c.dispose();
+    }
+    for (final s in _specs) {
+      s.dispose();
+    }
+    super.dispose();
+  }
+
+  Category? get _category => CategoryCatalog.categories.where((c) => c.id == _categoryId).firstOrNull;
+
+  String? _validateMrp(String? v) {
+    if (v == null || v.trim().isEmpty) return null; // optional
+    final mrp = double.tryParse(v.trim());
+    if (mrp == null || mrp <= 0) return 'Enter a valid MRP';
+    final price = double.tryParse(_price.text.trim());
+    if (price != null && mrp < price) return 'MRP can\'t be less than price';
+    return null;
+  }
+
+  Future<void> _save() async {
+    FocusScope.of(context).unfocus();
+    if (!(_formKey.currentState?.validate() ?? false)) return;
+
+    final existing = widget.product;
+    final product = ShopProduct(
+      id: existing?.id ?? 'sp_${DateTime.now().millisecondsSinceEpoch}',
+      name: _name.text.trim(),
+      categoryId: _categoryId!,
+      subcategoryId: _subcategoryId,
+      price: double.parse(_price.text.trim()),
+      mrp: _mrp.text.trim().isEmpty ? null : double.parse(_mrp.text.trim()),
+      description: _description.text.trim(),
+      specifications: [
+        for (final s in _specs)
+          if (s.label.text.trim().isNotEmpty && s.value.text.trim().isNotEmpty)
+            ShopProductSpec(s.label.text.trim(), s.value.text.trim()),
+      ],
+      imageUrls: existing?.imageUrls ?? const [],
+      isActive: _active,
+      createdAt: existing?.createdAt ?? DateTime.now(),
+    );
+
+    setState(() => _saving = true);
+    try {
+      await ref.read(shopProductsProvider.notifier).save(product);
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(existing == null ? 'Product added' : 'Product updated')));
+      context.pop();
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Could not save. Try again.')));
+      }
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final category = _category;
+    const gap = SizedBox(height: AppSpacing.lg);
+
+    return Form(
+      key: _formKey,
+      child: Column(
+        children: [
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(AppSpacing.screen),
+              children: [
+                _PhotosSection(images: widget.product?.imageUrls ?? const []),
+                const SizedBox(height: AppSpacing.xl),
+                AppTextField(
+                  label: 'Product name',
+                  hint: 'e.g. Cotton Kurta, Size M-XXL',
+                  controller: _name,
+                  isRequired: true,
+                  validator: (v) => Validators.minLength(v, 3, field: 'Product name'),
+                  textCapitalization: TextCapitalization.sentences,
+                ),
+                gap,
+                _label('Category', required: true),
+                DropdownButtonFormField<String>(
+                  initialValue: _categoryId,
+                  isExpanded: true,
+                  style: AppTextStyles.bodyLarge,
+                  hint: const Text('Select category'),
+                  items: [
+                    for (final c in CategoryCatalog.categories)
+                      DropdownMenuItem(value: c.id, child: Text(c.name)),
+                  ],
+                  validator: (v) => v == null ? 'Select a category' : null,
+                  onChanged: (v) => setState(() {
+                    _categoryId = v;
+                    _subcategoryId = null;
+                  }),
+                ),
+                if (category != null && category.subcategories.isNotEmpty) ...[
+                  gap,
+                  _label('Subcategory'),
+                  DropdownButtonFormField<String>(
+                    key: ValueKey(category.id),
+                    initialValue: category.subcategoryById(_subcategoryId)?.id,
+                    isExpanded: true,
+                    style: AppTextStyles.bodyLarge,
+                    hint: const Text('Select subcategory (optional)'),
+                    items: [
+                      for (final s in category.subcategories)
+                        DropdownMenuItem(value: s.id, child: Text(s.name)),
+                    ],
+                    onChanged: (v) => setState(() => _subcategoryId = v),
+                  ),
+                ],
+                gap,
+                Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Expanded(
+                      child: AppTextField(
+                        label: 'Selling price',
+                        hint: '0',
+                        controller: _price,
+                        isRequired: true,
+                        prefixText: '₹ ',
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+                        validator: (v) => Validators.amount(v),
+                      ),
+                    ),
+                    const SizedBox(width: AppSpacing.md),
+                    Expanded(
+                      child: AppTextField(
+                        label: 'MRP (optional)',
+                        hint: '0',
+                        controller: _mrp,
+                        prefixText: '₹ ',
+                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+                        validator: _validateMrp,
+                      ),
+                    ),
+                  ],
+                ),
+                gap,
+                AppTextField(
+                  label: 'Description',
+                  hint: 'Material, sizes, colours, warranty, what makes it special…',
+                  controller: _description,
+                  isRequired: true,
+                  maxLines: 4,
+                  maxLength: 600,
+                  validator: (v) => Validators.minLength(v, 15, field: 'Description'),
+                  textCapitalization: TextCapitalization.sentences,
+                ),
+                const SizedBox(height: AppSpacing.sm),
+                _SpecsEditor(
+                  rows: _specs,
+                  onAdd: () => setState(() => _specs.add(_SpecRow())),
+                  onRemove: (i) => setState(() => _specs.removeAt(i).dispose()),
+                ),
+                gap,
+                Material(
+                  // Material (not a coloured Container) so the tile's ink ripple stays visible.
+                  color: AppColors.surface,
+                  shape: const RoundedRectangleBorder(
+                    borderRadius: AppRadius.mdAll,
+                    side: BorderSide(color: AppColors.border),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: SwitchListTile(
+                    value: _active,
+                    onChanged: (v) => setState(() => _active = v),
+                    activeThumbColor: Colors.white,
+                    activeTrackColor: AppColors.success,
+                    title: const Text('Show to customers', style: AppTextStyles.titleSmall),
+                    subtitle: Text(
+                      _active ? 'Product is live in your shop' : 'Product is hidden from customers',
+                      style: AppTextStyles.bodySmall,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            decoration: const BoxDecoration(
+              color: AppColors.surface,
+              border: Border(top: BorderSide(color: AppColors.border)),
+            ),
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.all(AppSpacing.screen),
+                child: PrimaryButton(
+                  label: widget.product == null ? 'Add product' : 'Save changes',
+                  isLoading: _saving,
+                  onPressed: _save,
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _label(String text, {bool required = false}) => Padding(
+    padding: const EdgeInsets.only(bottom: 6),
+    child: Text.rich(
+      TextSpan(
+        text: text,
+        style: AppTextStyles.titleSmall.copyWith(fontSize: 13),
+        children: [
+          if (required)
+            const TextSpan(
+              text: ' *',
+              style: TextStyle(color: AppColors.error),
+            ),
+        ],
+      ),
+    ),
+  );
+}
+
+/// Photos: existing images are shown; uploading needs the backend / storage,
+/// so the add tile explains that instead of pretending to upload.
+class _PhotosSection extends StatelessWidget {
+  final List<String> images;
+
+  const _PhotosSection({required this.images});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Photos', style: AppTextStyles.titleSmall.copyWith(fontSize: 13)),
+        const SizedBox(height: 6),
+        SizedBox(
+          height: 92,
+          child: ListView(
+            scrollDirection: Axis.horizontal,
+            children: [
+              for (final url in images) ...[
+                AppNetworkImage(url: url, width: 92, height: 92, borderRadius: AppRadius.mdAll),
+                const SizedBox(width: AppSpacing.sm),
+              ],
+              InkWell(
+                borderRadius: AppRadius.mdAll,
+                onTap: () => ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Photo upload will be available once the backend is connected'),
+                  ),
+                ),
+                child: Container(
+                  width: 92,
+                  height: 92,
+                  decoration: BoxDecoration(
+                    color: AppColors.primarySoft,
+                    borderRadius: AppRadius.mdAll,
+                    border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+                  ),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Icon(Icons.add_a_photo_outlined, color: AppColors.primary),
+                      const SizedBox(height: 4),
+                      Text('Add photo', style: AppTextStyles.labelSmall.copyWith(color: AppColors.primary)),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _SpecsEditor extends StatelessWidget {
+  final List<_SpecRow> rows;
+  final VoidCallback onAdd;
+  final ValueChanged<int> onRemove;
+
+  const _SpecsEditor({required this.rows, required this.onAdd, required this.onRemove});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Expanded(
+              child: Text(
+                'Specifications (optional)',
+                style: AppTextStyles.titleSmall.copyWith(fontSize: 13),
+              ),
+            ),
+            TextButton.icon(
+              onPressed: onAdd,
+              icon: const Icon(Icons.add_rounded, size: 18),
+              label: const Text('Add'),
+            ),
+          ],
+        ),
+        for (var i = 0; i < rows.length; i++)
+          Padding(
+            padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+            child: Row(
+              children: [
+                Expanded(
+                  flex: 2,
+                  child: TextField(
+                    controller: rows[i].label,
+                    decoration: const InputDecoration(hintText: 'e.g. Material'),
+                    textCapitalization: TextCapitalization.words,
+                  ),
+                ),
+                const SizedBox(width: AppSpacing.sm),
+                Expanded(
+                  flex: 3,
+                  child: TextField(
+                    controller: rows[i].value,
+                    decoration: const InputDecoration(hintText: 'e.g. Pure cotton'),
+                  ),
+                ),
+                IconButton(
+                  tooltip: 'Remove',
+                  onPressed: rows.length == 1 ? null : () => onRemove(i),
+                  icon: const Icon(Icons.remove_circle_outline_rounded),
+                ),
+              ],
+            ),
+          ),
+      ],
+    );
+  }
+}
