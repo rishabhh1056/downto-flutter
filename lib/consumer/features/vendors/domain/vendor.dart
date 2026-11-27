@@ -10,6 +10,7 @@ class Vendor {
   /// Subcategories the shop deals in (e.g. Mobiles, Audio). Used to list
   /// shops for a subcategory and to group the shop's products.
   final List<String> subcategoryIds;
+
   /// Street / building part of the address (area, city, state are separate).
   final String addressLine;
   final String area;
@@ -64,7 +65,11 @@ class Vendor {
 
   /// Full postal address, e.g. "Shop 12, MI Road, Malviya Nagar, Jaipur, Rajasthan 302017".
   String get fullAddress {
-    final parts = [addressLine, area, city].where((p) => p.isNotEmpty).join(', ');
+    final parts = [
+      addressLine,
+      area,
+      city,
+    ].where((p) => p.isNotEmpty).join(', ');
     final tail = [state, pincode].where((p) => p.isNotEmpty).join(' ');
     return tail.isEmpty ? parts : '$parts, $tail';
   }

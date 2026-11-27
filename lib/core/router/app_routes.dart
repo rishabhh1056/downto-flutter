@@ -21,8 +21,10 @@ class AppRoutes {
 
   static const String shopkeeperAddProduct = '$shopkeeperPrefix/product/new';
   static const String shopkeeperEditShop = '$shopkeeperPrefix/shop-edit';
-  static String shopkeeperEditProduct(String id) => '$shopkeeperPrefix/product/$id/edit';
-  static String shopkeeperInquiryDetail(String id) => '$shopkeeperPrefix/inquiry/$id';
+  static String shopkeeperEditProduct(String id) =>
+      '$shopkeeperPrefix/product/$id/edit';
+  static String shopkeeperInquiryDetail(String id) =>
+      '$shopkeeperPrefix/inquiry/$id';
 
   // ================= Consumer (lib/consumer) =================
   // Sign-in flow: Send OTP -> Verify OTP -> Register (new numbers only)
@@ -47,6 +49,7 @@ class AppRoutes {
 
   static String productDetail(String id) => '/product/$id';
   static String enquire(String productId) => '/product/$productId/enquire';
+
   /// Shop page; [subcategoryId] pre-selects that product section.
   /// Reels of one shop only.
   static String shopReels(String vendorId) =>
@@ -59,21 +62,36 @@ class AppRoutes {
 
   /// Shop listing: all shops, or the shops of one category (and subcategory).
   static String shopList({String? categoryId, String? subcategoryId}) {
-    final params = <String, String>{'category': ?categoryId, 'sub': ?subcategoryId};
-    return Uri(path: shops, queryParameters: params.isEmpty ? null : params).toString();
+    final params = <String, String>{
+      'category': ?categoryId,
+      'sub': ?subcategoryId,
+    };
+    return Uri(
+      path: shops,
+      queryParameters: params.isEmpty ? null : params,
+    ).toString();
   }
+
   static String inquiryDetail(String id) => '/inquiry/$id';
   static String info(InfoPageType type) => '/info/${type.name}';
 
   /// Product listing; every argument is optional.
-  static String productList({String? categoryId, String? subcategoryId, String? vendorId, String? title}) {
+  static String productList({
+    String? categoryId,
+    String? subcategoryId,
+    String? vendorId,
+    String? title,
+  }) {
     final params = <String, String>{
       'category': ?categoryId,
       'sub': ?subcategoryId,
       'vendor': ?vendorId,
       'title': ?title,
     };
-    return Uri(path: products, queryParameters: params.isEmpty ? null : params).toString();
+    return Uri(
+      path: products,
+      queryParameters: params.isEmpty ? null : params,
+    ).toString();
   }
 }
 

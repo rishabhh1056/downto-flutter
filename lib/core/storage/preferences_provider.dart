@@ -4,7 +4,9 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// SharedPreferences instance, created once in `main()` and injected via
 /// `ProviderScope.overrides` so it can be read synchronously everywhere.
 final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
-  throw UnimplementedError('sharedPreferencesProvider must be overridden in main()');
+  throw UnimplementedError(
+    'sharedPreferencesProvider must be overridden in main()',
+  );
 });
 
 class PrefKeys {

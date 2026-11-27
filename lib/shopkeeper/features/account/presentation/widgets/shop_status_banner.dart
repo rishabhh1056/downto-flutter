@@ -21,7 +21,8 @@ extension ShopStatusUi on ShopStatus {
     ShopStatus.underReview =>
       'Your shop is under review. Customers will see it once the Nukkad Mart team approves it.',
     ShopStatus.approved => 'Your shop is live and visible to customers.',
-    ShopStatus.rejected => 'Your shop could not be approved. Please update your details or contact support.',
+    ShopStatus.rejected =>
+      'Your shop could not be approved. Please update your details or contact support.',
   };
 }
 
@@ -48,9 +49,17 @@ class ShopStatusBanner extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(status.label, style: AppTextStyles.titleSmall.copyWith(color: status.color)),
+                Text(
+                  status.label,
+                  style: AppTextStyles.titleSmall.copyWith(color: status.color),
+                ),
                 const SizedBox(height: 2),
-                Text(status.message, style: AppTextStyles.bodySmall.copyWith(color: AppColors.textPrimary)),
+                Text(
+                  status.message,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
+                ),
               ],
             ),
           ),

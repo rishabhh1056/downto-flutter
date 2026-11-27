@@ -28,7 +28,10 @@ class ShopProfilePage extends ConsumerWidget {
           'You will return to the customer app. You will need to register or log in again to manage this shop.',
         ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
@@ -47,7 +50,12 @@ class ShopProfilePage extends ConsumerWidget {
     final a = ref.watch(shopAccountProvider);
     if (a == null) return const SizedBox.shrink();
 
-    final iconKey = CategoryCatalog.categories.where((c) => c.id == a.categoryId).firstOrNull?.iconKey ?? '';
+    final iconKey =
+        CategoryCatalog.categories
+            .where((c) => c.id == a.categoryId)
+            .firstOrNull
+            ?.iconKey ??
+        '';
     final visual = CategoryVisual.of(iconKey);
     return Scaffold(
       appBar: AppBar(title: const Text('My Shop')),
@@ -81,8 +89,16 @@ class ShopProfilePage extends ConsumerWidget {
                             spacing: AppSpacing.sm,
                             runSpacing: AppSpacing.xs,
                             children: [
-                              StatusChip(label: a.categoryName, color: visual.color, icon: visual.icon),
-                              StatusChip(label: a.status.label, color: a.status.color, icon: a.status.icon),
+                              StatusChip(
+                                label: a.categoryName,
+                                color: visual.color,
+                                icon: visual.icon,
+                              ),
+                              StatusChip(
+                                label: a.status.label,
+                                color: a.status.color,
+                                icon: a.status.icon,
+                              ),
                             ],
                           ),
                         ],
@@ -91,7 +107,12 @@ class ShopProfilePage extends ConsumerWidget {
                   ],
                 ),
                 const SizedBox(height: AppSpacing.md),
-                Text(a.description, style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textPrimary)),
+                Text(
+                  a.description,
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
+                ),
               ],
             ),
           ),
@@ -106,20 +127,48 @@ class ShopProfilePage extends ConsumerWidget {
             children: [
               _Info(Icons.person_outline_rounded, 'Owner', a.ownerName),
               _Info(Icons.phone_outlined, 'Mobile', Formatters.phone(a.mobile)),
-              _Info(Icons.chat_outlined, 'WhatsApp', Formatters.phone(a.whatsapp)),
-              if (a.email.isNotEmpty) _Info(Icons.mail_outline_rounded, 'Email', a.email),
-              _Info(Icons.location_on_outlined, 'Address', '${a.area}, ${a.city}, ${a.state} - ${a.pincode}'),
-              if (a.openHours.isNotEmpty) _Info(Icons.schedule_rounded, 'Hours', a.openHours),
-              _Info(Icons.event_outlined, 'Registered', Formatters.date(a.createdAt)),
+              _Info(
+                Icons.chat_outlined,
+                'WhatsApp',
+                Formatters.phone(a.whatsapp),
+              ),
+              if (a.email.isNotEmpty)
+                _Info(Icons.mail_outline_rounded, 'Email', a.email),
+              _Info(
+                Icons.location_on_outlined,
+                'Address',
+                '${a.area}, ${a.city}, ${a.state} - ${a.pincode}',
+              ),
+              if (a.openHours.isNotEmpty)
+                _Info(Icons.schedule_rounded, 'Hours', a.openHours),
+              _Info(
+                Icons.event_outlined,
+                'Registered',
+                Formatters.date(a.createdAt),
+              ),
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
           _Group(
             title: 'More',
             children: [
-              _Link(Icons.group_add_outlined, 'Referral program', badge: 'Soon', onTap: () => _soon(context)),
-              _Link(Icons.insights_outlined, 'Shop insights', badge: 'Soon', onTap: () => _soon(context)),
-              _Link(Icons.help_outline_rounded, 'Help & support', onTap: () => _soon(context)),
+              _Link(
+                Icons.group_add_outlined,
+                'Referral program',
+                badge: 'Soon',
+                onTap: () => _soon(context),
+              ),
+              _Link(
+                Icons.insights_outlined,
+                'Shop insights',
+                badge: 'Soon',
+                onTap: () => _soon(context),
+              ),
+              _Link(
+                Icons.help_outline_rounded,
+                'Help & support',
+                onTap: () => _soon(context),
+              ),
               _Link(
                 Icons.logout_rounded,
                 'Log out of shop',
@@ -159,7 +208,12 @@ class _Group extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.sm, 0),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.lg,
+              AppSpacing.sm,
+              AppSpacing.sm,
+              0,
+            ),
             child: Row(
               children: [
                 Expanded(child: Text(title, style: AppTextStyles.titleSmall)),
@@ -186,13 +240,19 @@ class _Info extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: 7),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: 7,
+      ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(icon, size: 18, color: AppColors.textSecondary),
           const SizedBox(width: AppSpacing.md),
-          SizedBox(width: 84, child: Text(label, style: AppTextStyles.bodySmall)),
+          SizedBox(
+            width: 84,
+            child: Text(label, style: AppTextStyles.bodySmall),
+          ),
           Expanded(
             child: Text(
               value,
@@ -215,25 +275,41 @@ class _Link extends StatelessWidget {
   final bool destructive;
   final VoidCallback onTap;
 
-  const _Link(this.icon, this.label, {this.badge, this.destructive = false, required this.onTap});
+  const _Link(
+    this.icon,
+    this.label, {
+    this.badge,
+    this.destructive = false,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
     final color = destructive ? AppColors.error : AppColors.textPrimary;
     return ListTile(
-      leading: Icon(icon, color: destructive ? AppColors.error : AppColors.textSecondary),
+      leading: Icon(
+        icon,
+        color: destructive ? AppColors.error : AppColors.textSecondary,
+      ),
       title: Text(
         label,
-        style: AppTextStyles.titleSmall.copyWith(fontWeight: FontWeight.w500, color: color),
+        style: AppTextStyles.titleSmall.copyWith(
+          fontWeight: FontWeight.w500,
+          color: color,
+        ),
       ),
       trailing: destructive
           ? null
           : Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (badge != null) StatusChip(label: badge!, color: AppColors.secondary),
+                if (badge != null)
+                  StatusChip(label: badge!, color: AppColors.secondary),
                 const SizedBox(width: AppSpacing.xs),
-                const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.textMuted,
+                ),
               ],
             ),
       onTap: onTap,

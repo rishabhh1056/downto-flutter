@@ -19,7 +19,10 @@ class ShopkeeperShell extends ConsumerWidget {
       body: navigationShell,
       bottomNavigationBar: AppFloatingNavBar(
         currentIndex: navigationShell.currentIndex,
-        onTap: (i) => navigationShell.goBranch(i, initialLocation: i == navigationShell.currentIndex),
+        onTap: (i) => navigationShell.goBranch(
+          i,
+          initialLocation: i == navigationShell.currentIndex,
+        ),
         items: [
           const AppNavItem(
             icon: Icons.space_dashboard_outlined,

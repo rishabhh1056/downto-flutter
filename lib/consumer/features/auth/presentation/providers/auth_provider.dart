@@ -12,7 +12,8 @@ class AuthNotifier extends Notifier<AuthState> {
   AuthRepository get _repo => ref.read(authRepositoryProvider);
 
   @override
-  AuthState build() => AuthState(user: ref.watch(authRepositoryProvider).currentUser());
+  AuthState build() =>
+      AuthState(user: ref.watch(authRepositoryProvider).currentUser());
 
   Future<void> sendOtp(String mobile) async {
     await _repo.sendOtp(mobile);
@@ -25,7 +26,9 @@ class AuthNotifier extends Notifier<AuthState> {
     final mobile = state.otpMobile;
     if (mobile == null) throw StateError('No OTP was sent');
     final existing = await _repo.verifyOtp(mobile, otp);
-    state = existing != null ? AuthState(user: existing) : AuthState(verifiedMobile: mobile);
+    state = existing != null
+        ? AuthState(user: existing)
+        : AuthState(verifiedMobile: mobile);
     return existing != null;
   }
 
@@ -43,4 +46,6 @@ class AuthNotifier extends Notifier<AuthState> {
   }
 }
 
-final authProvider = NotifierProvider<AuthNotifier, AuthState>(AuthNotifier.new);
+final authProvider = NotifierProvider<AuthNotifier, AuthState>(
+  AuthNotifier.new,
+);

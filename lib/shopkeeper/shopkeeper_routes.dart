@@ -22,10 +22,14 @@ String? shopkeeperRedirect(Ref ref, GoRouterState state) {
   if (!path.startsWith(AppRoutes.shopkeeperPrefix)) return null;
 
   final registered = ref.read(shopAccountProvider) != null;
-  final isOnboarding = path == AppRoutes.shopkeeperOnboarding || path == AppRoutes.shopkeeperRegister;
+  final isOnboarding =
+      path == AppRoutes.shopkeeperOnboarding ||
+      path == AppRoutes.shopkeeperRegister;
 
   if (path == AppRoutes.shopkeeperHome) {
-    return registered ? AppRoutes.shopkeeperDashboard : AppRoutes.shopkeeperOnboarding;
+    return registered
+        ? AppRoutes.shopkeeperDashboard
+        : AppRoutes.shopkeeperOnboarding;
   }
   if (registered && isOnboarding) return AppRoutes.shopkeeperDashboard;
   if (!registered && !isOnboarding) return AppRoutes.shopkeeperOnboarding;
@@ -35,40 +39,77 @@ String? shopkeeperRedirect(Ref ref, GoRouterState state) {
 /// Shopkeeper (vendor) routes. Every path lives under [AppRoutes.shopkeeperPrefix].
 final List<RouteBase> shopkeeperRoutes = [
   // Entry point; always redirected (see [shopkeeperRedirect]).
-  GoRoute(path: AppRoutes.shopkeeperHome, redirect: (_, _) => AppRoutes.shopkeeperDashboard),
+  GoRoute(
+    path: AppRoutes.shopkeeperHome,
+    redirect: (_, _) => AppRoutes.shopkeeperDashboard,
+  ),
 
   // Onboarding + registration (no bottom navigation)
-  GoRoute(path: AppRoutes.shopkeeperOnboarding, builder: (_, _) => const ShopkeeperOnboardingPage()),
-  GoRoute(path: AppRoutes.shopkeeperRegister, builder: (_, _) => const ShopRegistrationPage()),
+  GoRoute(
+    path: AppRoutes.shopkeeperOnboarding,
+    builder: (_, _) => const ShopkeeperOnboardingPage(),
+  ),
+  GoRoute(
+    path: AppRoutes.shopkeeperRegister,
+    builder: (_, _) => const ShopRegistrationPage(),
+  ),
 
   // Tabs: Dashboard | Products | Inquiries | My Shop
   StatefulShellRoute.indexedStack(
     builder: (context, state, shell) => ShopkeeperShell(navigationShell: shell),
     branches: [
       StatefulShellBranch(
-        routes: [GoRoute(path: AppRoutes.shopkeeperDashboard, builder: (_, _) => const ShopkeeperHomePage())],
+        routes: [
+          GoRoute(
+            path: AppRoutes.shopkeeperDashboard,
+            builder: (_, _) => const ShopkeeperHomePage(),
+          ),
+        ],
       ),
       StatefulShellBranch(
-        routes: [GoRoute(path: AppRoutes.shopkeeperProducts, builder: (_, _) => const ShopProductsPage())],
+        routes: [
+          GoRoute(
+            path: AppRoutes.shopkeeperProducts,
+            builder: (_, _) => const ShopProductsPage(),
+          ),
+        ],
       ),
       StatefulShellBranch(
-        routes: [GoRoute(path: AppRoutes.shopkeeperInquiries, builder: (_, _) => const ShopInquiriesPage())],
+        routes: [
+          GoRoute(
+            path: AppRoutes.shopkeeperInquiries,
+            builder: (_, _) => const ShopInquiriesPage(),
+          ),
+        ],
       ),
       StatefulShellBranch(
-        routes: [GoRoute(path: AppRoutes.shopkeeperShop, builder: (_, _) => const ShopProfilePage())],
+        routes: [
+          GoRoute(
+            path: AppRoutes.shopkeeperShop,
+            builder: (_, _) => const ShopProfilePage(),
+          ),
+        ],
       ),
     ],
   ),
 
   // Secondary screens
-  GoRoute(path: AppRoutes.shopkeeperAddProduct, builder: (_, _) => const ProductFormPage()),
+  GoRoute(
+    path: AppRoutes.shopkeeperAddProduct,
+    builder: (_, _) => const ProductFormPage(),
+  ),
   GoRoute(
     path: '${AppRoutes.shopkeeperPrefix}/product/:id/edit',
-    builder: (_, state) => ProductFormPage(productId: state.pathParameters['id']),
+    builder: (_, state) =>
+        ProductFormPage(productId: state.pathParameters['id']),
   ),
   GoRoute(
     path: '${AppRoutes.shopkeeperPrefix}/inquiry/:id',
-    builder: (_, state) => ShopInquiryDetailPage(inquiryId: state.pathParameters['id']!),
+    builder: (_, state) =>
+        ShopInquiryDetailPage(inquiryId: state.pathParameters['id']!),
   ),
-  GoRoute(path: AppRoutes.shopkeeperEditShop, builder: (_, _) => const EditShopPage()),
+  GoRoute(
+    path: AppRoutes.shopkeeperEditShop,
+    builder: (_, _) => const EditShopPage(),
+  ),
 ];

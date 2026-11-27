@@ -26,4 +26,6 @@ class ShopAccountNotifier extends Notifier<ShopAccount?> {
   }
 }
 
-final shopAccountProvider = NotifierProvider<ShopAccountNotifier, ShopAccount?>(ShopAccountNotifier.new);
+final shopAccountProvider = NotifierProvider<ShopAccountNotifier, ShopAccount?>(
+  ShopAccountNotifier.new,
+);

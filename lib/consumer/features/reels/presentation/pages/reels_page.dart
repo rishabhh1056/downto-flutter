@@ -41,8 +41,12 @@ class _ReelsPageState extends ConsumerState<ReelsPage> {
   @override
   Widget build(BuildContext context) {
     final vendorId = widget.vendorId;
-    final feed = vendorId == null ? ref.watch(reelsFeedProvider) : ref.watch(vendorReelsProvider(vendorId));
-    final title = vendorId == null ? 'Reels' : (feed.value?.firstOrNull?.vendorName ?? 'Shop reels');
+    final feed = vendorId == null
+        ? ref.watch(reelsFeedProvider)
+        : ref.watch(vendorReelsProvider(vendorId));
+    final title = vendorId == null
+        ? 'Reels'
+        : (feed.value?.firstOrNull?.vendorName ?? 'Shop reels');
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle.light,
@@ -52,7 +56,9 @@ class _ReelsPageState extends ConsumerState<ReelsPage> {
           children: [
             Positioned.fill(
               child: feed.when(
-                loading: () => const Center(child: CircularProgressIndicator(color: Colors.white)),
+                loading: () => const Center(
+                  child: CircularProgressIndicator(color: Colors.white),
+                ),
                 error: (_, _) => _Message(
                   text: 'Couldn\'t load reels',
                   actionLabel: 'Try again',
@@ -69,9 +75,10 @@ class _ReelsPageState extends ConsumerState<ReelsPage> {
                     : PageView.builder(
                         controller: _pageController,
                         // Allow mouse / trackpad drags too (web & desktop), not only touch.
-                        scrollBehavior: ScrollConfiguration.of(
-                          context,
-                        ).copyWith(dragDevices: PointerDeviceKind.values.toSet()),
+                        scrollBehavior: ScrollConfiguration.of(context)
+                            .copyWith(
+                              dragDevices: PointerDeviceKind.values.toSet(),
+                            ),
                         scrollDirection: Axis.vertical,
                         itemCount: reels.length,
                         onPageChanged: (i) => setState(() => _current = i),
@@ -93,14 +100,23 @@ class _ReelsPageState extends ConsumerState<ReelsPage> {
               right: 0,
               child: SafeArea(
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: AppSpacing.xs),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSpacing.sm,
+                    vertical: AppSpacing.xs,
+                  ),
                   child: Row(
                     children: [
                       IconButton(
                         tooltip: 'Close',
                         onPressed: _close,
-                        style: IconButton.styleFrom(backgroundColor: Colors.black.withValues(alpha: 0.35)),
-                        icon: const Icon(Icons.close_rounded, color: Colors.white, size: 26),
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.black.withValues(alpha: 0.35),
+                        ),
+                        icon: const Icon(
+                          Icons.close_rounded,
+                          color: Colors.white,
+                          size: 26,
+                        ),
                       ),
                       const SizedBox(width: AppSpacing.sm),
                       Expanded(
@@ -108,7 +124,9 @@ class _ReelsPageState extends ConsumerState<ReelsPage> {
                           title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.titleLarge.copyWith(color: Colors.white),
+                          style: AppTextStyles.titleLarge.copyWith(
+                            color: Colors.white,
+                          ),
                         ),
                       ),
                     ],

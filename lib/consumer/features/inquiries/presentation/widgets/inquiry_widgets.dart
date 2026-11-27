@@ -25,8 +25,10 @@ extension InquiryStatusUi on InquiryStatus {
   };
 
   String get description => switch (this) {
-    InquiryStatus.newInquiry => 'Sent to the vendor. They will contact you soon.',
-    InquiryStatus.contacted => 'The vendor has contacted you about this inquiry.',
+    InquiryStatus.newInquiry =>
+      'Sent to the vendor. They will contact you soon.',
+    InquiryStatus.contacted =>
+      'The vendor has contacted you about this inquiry.',
     InquiryStatus.converted => 'Great! This inquiry turned into a purchase.',
     InquiryStatus.rejected => 'The vendor could not fulfil this inquiry.',
   };
@@ -38,7 +40,8 @@ class InquiryStatusChip extends StatelessWidget {
   const InquiryStatusChip({super.key, required this.status});
 
   @override
-  Widget build(BuildContext context) => StatusChip(label: status.label, color: status.color);
+  Widget build(BuildContext context) =>
+      StatusChip(label: status.label, color: status.color);
 }
 
 class InquiryCard extends StatelessWidget {
@@ -93,7 +96,9 @@ class InquiryCard extends StatelessWidget {
                         const Spacer(),
                         Text(
                           Formatters.date(inquiry.createdAt),
-                          style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted),
+                          style: AppTextStyles.bodySmall.copyWith(
+                            color: AppColors.textMuted,
+                          ),
                         ),
                       ],
                     ),

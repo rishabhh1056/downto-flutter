@@ -25,7 +25,8 @@ class WishlistPage extends ConsumerWidget {
             return EmptyState(
               icon: Icons.favorite_border_rounded,
               title: 'Your wishlist is empty',
-              message: 'Tap the heart on any product to save it here and enquire later.',
+              message:
+                  'Tap the heart on any product to save it here and enquire later.',
               actionLabel: 'Explore products',
               onAction: () => context.go(AppRoutes.home),
             );

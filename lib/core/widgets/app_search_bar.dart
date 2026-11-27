@@ -56,14 +56,20 @@ class AppSearchBar extends StatelessWidget {
           child: Row(
             children: [
               const SizedBox(width: AppSpacing.md),
-              Icon(Icons.search_rounded, color: AppColors.textPrimary, size: filled ? 22 : 25),
+              Icon(
+                Icons.search_rounded,
+                color: AppColors.textPrimary,
+                size: filled ? 22 : 25,
+              ),
               const SizedBox(width: AppSpacing.sm + 2),
               Expanded(
                 child: Text(
                   hint,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textMuted),
+                  style: AppTextStyles.bodyMedium.copyWith(
+                    color: AppColors.textMuted,
+                  ),
                 ),
               ),
             ],
@@ -74,7 +80,10 @@ class AppSearchBar extends StatelessWidget {
   }
 
   Widget _field(TextEditingValue value) {
-    const noBorder = OutlineInputBorder(borderRadius: AppRadius.mdAll, borderSide: BorderSide.none);
+    const noBorder = OutlineInputBorder(
+      borderRadius: AppRadius.mdAll,
+      borderSide: BorderSide.none,
+    );
     return TextField(
       controller: controller,
       focusNode: focusNode,
@@ -87,7 +96,11 @@ class AppSearchBar extends StatelessWidget {
         hintText: hint,
         filled: true,
         fillColor: AppColors.surfaceMuted,
-        prefixIcon: const Icon(Icons.search_rounded, size: 22, color: AppColors.textSecondary),
+        prefixIcon: const Icon(
+          Icons.search_rounded,
+          size: 22,
+          color: AppColors.textSecondary,
+        ),
         suffixIcon: value.text.isEmpty
             ? null
             : IconButton(

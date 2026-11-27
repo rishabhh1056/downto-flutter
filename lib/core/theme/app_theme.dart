@@ -8,8 +8,11 @@ class AppTheme {
   AppTheme._();
 
   static ThemeData get light {
-    final colorScheme = ColorScheme.fromSeed(seedColor: AppColors.primary, brightness: Brightness.light)
-        .copyWith(
+    final colorScheme =
+        ColorScheme.fromSeed(
+          seedColor: AppColors.primary,
+          brightness: Brightness.light,
+        ).copyWith(
           primary: AppColors.primary,
           onPrimary: AppColors.textOnPrimary,
           secondary: AppColors.secondary,
@@ -52,7 +55,11 @@ class AppTheme {
         titleTextStyle: AppTextStyles.titleMedium,
         shape: Border(bottom: BorderSide(color: AppColors.border)),
       ),
-      dividerTheme: const DividerThemeData(color: AppColors.border, thickness: 1, space: 1),
+      dividerTheme: const DividerThemeData(
+        color: AppColors.border,
+        thickness: 1,
+        space: 1,
+      ),
       cardTheme: const CardThemeData(
         color: AppColors.surface,
         surfaceTintColor: Colors.transparent,
@@ -96,16 +103,25 @@ class AppTheme {
         filled: true,
         fillColor: AppColors.surface,
         isDense: true,
-        contentPadding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: 14),
-        hintStyle: AppTextStyles.bodyMedium.copyWith(color: AppColors.textMuted),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: AppSpacing.lg,
+          vertical: 14,
+        ),
+        hintStyle: AppTextStyles.bodyMedium.copyWith(
+          color: AppColors.textMuted,
+        ),
         labelStyle: AppTextStyles.bodyMedium,
-        floatingLabelStyle: AppTextStyles.bodySmall.copyWith(color: AppColors.primary),
+        floatingLabelStyle: AppTextStyles.bodySmall.copyWith(
+          color: AppColors.primary,
+        ),
         border: inputBorder,
         enabledBorder: inputBorder,
         focusedBorder: inputBorder.copyWith(
           borderSide: const BorderSide(color: AppColors.primary, width: 1.4),
         ),
-        errorBorder: inputBorder.copyWith(borderSide: const BorderSide(color: AppColors.error)),
+        errorBorder: inputBorder.copyWith(
+          borderSide: const BorderSide(color: AppColors.error),
+        ),
         focusedErrorBorder: inputBorder.copyWith(
           borderSide: const BorderSide(color: AppColors.error, width: 1.4),
         ),
@@ -134,13 +150,17 @@ class AppTheme {
         height: 66,
         labelTextStyle: WidgetStateProperty.resolveWith(
           (states) => AppTextStyles.labelSmall.copyWith(
-            color: states.contains(WidgetState.selected) ? AppColors.primary : AppColors.textSecondary,
+            color: states.contains(WidgetState.selected)
+                ? AppColors.primary
+                : AppColors.textSecondary,
           ),
         ),
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
             size: 24,
-            color: states.contains(WidgetState.selected) ? AppColors.primary : AppColors.textSecondary,
+            color: states.contains(WidgetState.selected)
+                ? AppColors.primary
+                : AppColors.textSecondary,
           ),
         ),
       ),
@@ -149,7 +169,9 @@ class AppTheme {
         surfaceTintColor: Colors.transparent,
         showDragHandle: true,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.xl)),
+          borderRadius: BorderRadius.vertical(
+            top: Radius.circular(AppRadius.xl),
+          ),
         ),
       ),
       dialogTheme: const DialogThemeData(

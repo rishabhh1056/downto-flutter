@@ -28,7 +28,9 @@ class VendorListPage extends ConsumerStatefulWidget {
 
 class _VendorListPageState extends ConsumerState<VendorListPage> {
   /// Selected chip: a category id (all-shops mode) or a subcategory id.
-  late String? _selected = widget.categoryId == null ? null : widget.subcategoryId;
+  late String? _selected = widget.categoryId == null
+      ? null
+      : widget.subcategoryId;
 
   @override
   Widget build(BuildContext context) {
@@ -36,26 +38,45 @@ class _VendorListPageState extends ConsumerState<VendorListPage> {
     if (categoryId == null) return _buildAllShops();
 
     final category = ref.watch(categoryByIdProvider(categoryId));
-    final shops = ref.watch(shopsByCategoryProvider((categoryId: categoryId, subcategoryId: null)));
+    final shops = ref.watch(
+      shopsByCategoryProvider((categoryId: categoryId, subcategoryId: null)),
+    );
 
     return Scaffold(
-      appBar: AppBar(title: Text(category.value?.name == null ? 'Shops' : '${category.value!.name} shops')),
+      appBar: AppBar(
+        title: Text(
+          category.value?.name == null
+              ? 'Shops'
+              : '${category.value!.name} shops',
+        ),
+      ),
       body: AsyncValueView<List<Vendor>>(
         value: shops,
-        onRetry: () => ref.invalidate(shopsByCategoryProvider((categoryId: categoryId, subcategoryId: null))),
+        onRetry: () => ref.invalidate(
+          shopsByCategoryProvider((
+            categoryId: categoryId,
+            subcategoryId: null,
+          )),
+        ),
         data: (all) {
           final subs = category.value?.subcategories ?? const <Subcategory>[];
-          final list = _selected == null ? all : all.where((v) => v.subcategoryIds.contains(_selected)).toList();
+          final list = _selected == null
+              ? all
+              : all.where((v) => v.subcategoryIds.contains(_selected)).toList();
           return _ListWithChips(
             chips: [
               _chip('All (${all.length})', null),
-              for (final s in subs.where((s) => all.any((v) => v.subcategoryIds.contains(s.id))))
+              for (final s in subs.where(
+                (s) => all.any((v) => v.subcategoryIds.contains(s.id)),
+              ))
                 _chip(s.name, s.id),
             ],
             shops: list,
             subcategoryId: _selected,
             caption: 'Nearby shops around ${AppConstants.defaultLocation}',
-            emptyTitle: all.isEmpty ? 'No shops yet' : 'No shops for this subcategory',
+            emptyTitle: all.isEmpty
+                ? 'No shops yet'
+                : 'No shops for this subcategory',
           );
         },
       ),
@@ -64,7 +85,8 @@ class _VendorListPageState extends ConsumerState<VendorListPage> {
 
   Widget _buildAllShops() {
     final vendors = ref.watch(vendorsProvider);
-    final categories = ref.watch(categoriesProvider).value ?? const <Category>[];
+    final categories =
+        ref.watch(categoriesProvider).value ?? const <Category>[];
 
     return Scaffold(
       appBar: AppBar(title: const Text('All shops')),
@@ -72,8 +94,12 @@ class _VendorListPageState extends ConsumerState<VendorListPage> {
         value: vendors,
         onRetry: () => ref.invalidate(vendorsProvider),
         data: (all) {
-          final withShops = categories.where((c) => all.any((v) => v.categoryId == c.id));
-          final list = _selected == null ? all : all.where((v) => v.categoryId == _selected).toList();
+          final withShops = categories.where(
+            (c) => all.any((v) => v.categoryId == c.id),
+          );
+          final list = _selected == null
+              ? all
+              : all.where((v) => v.categoryId == _selected).toList();
           return _ListWithChips(
             chips: [
               _chip('All (${all.length})', null),
@@ -95,7 +121,9 @@ class _VendorListPageState extends ConsumerState<VendorListPage> {
         label: Text(label),
         selected: selected,
         showCheckmark: false,
-        side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
+        side: BorderSide(
+          color: selected ? AppColors.primary : AppColors.border,
+        ),
         labelStyle: TextStyle(
           fontSize: 12.5,
           color: selected ? AppColors.primary : AppColors.textPrimary,
@@ -133,7 +161,10 @@ class _ListWithChips extends StatelessWidget {
           height: 56,
           child: ListView(
             scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen, vertical: AppSpacing.sm + 2),
+            padding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.screen,
+              vertical: AppSpacing.sm + 2,
+            ),
             children: chips,
           ),
         ),
@@ -143,29 +174,40 @@ class _ListWithChips extends StatelessWidget {
               ? EmptyState(
                   icon: Icons.storefront_outlined,
                   title: emptyTitle,
-                  message: 'Shops will appear here as vendors join Nukkad Mart.',
+                  message:
+                      'Shops will appear here as vendors join Nukkad Mart.',
                 )
               : ListView.separated(
                   padding: const EdgeInsets.all(AppSpacing.screen),
                   itemCount: shops.length + (caption == null ? 0 : 1),
-                  separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.gridGap),
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: AppSpacing.gridGap),
                   itemBuilder: (_, i) {
                     if (caption != null && i == 0) {
                       return Row(
                         children: [
-                          const Icon(Icons.near_me_rounded, size: 16, color: AppColors.primary),
+                          const Icon(
+                            Icons.near_me_rounded,
+                            size: 16,
+                            color: AppColors.primary,
+                          ),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
                               '$caption · ${shops.length} ${shops.length == 1 ? 'shop' : 'shops'}',
-                              style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+                              style: AppTextStyles.bodySmall.copyWith(
+                                color: AppColors.textSecondary,
+                              ),
                             ),
                           ),
                         ],
                       );
                     }
                     final shop = shops[caption == null ? i : i - 1];
-                    return NearbyShopCard(vendor: shop, subcategoryId: subcategoryId);
+                    return NearbyShopCard(
+                      vendor: shop,
+                      subcategoryId: subcategoryId,
+                    );
                   },
                 ),
         ),

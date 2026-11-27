@@ -12,7 +12,13 @@ class OtpInput extends StatefulWidget {
   final bool hasError;
   final ValueChanged<String>? onCompleted;
 
-  const OtpInput({super.key, required this.controller, this.length = 6, this.hasError = false, this.onCompleted});
+  const OtpInput({
+    super.key,
+    required this.controller,
+    this.length = 6,
+    this.hasError = false,
+    this.onCompleted,
+  });
 
   @override
   State<OtpInput> createState() => _OtpInputState();
@@ -61,7 +67,10 @@ class _OtpInputState extends State<OtpInput> {
             autofocus: true,
             keyboardType: TextInputType.number,
             autofillHints: const [AutofillHints.oneTimeCode],
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(widget.length)],
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(widget.length),
+            ],
             showCursor: false,
             enableInteractiveSelection: false,
             style: const TextStyle(color: Colors.transparent, fontSize: 1),
@@ -74,7 +83,8 @@ class _OtpInputState extends State<OtpInput> {
               contentPadding: EdgeInsets.zero,
             ),
             onChanged: (value) {
-              if (value.length == widget.length) widget.onCompleted?.call(value);
+              if (value.length == widget.length)
+                widget.onCompleted?.call(value);
             },
           ),
         ),
@@ -84,7 +94,8 @@ class _OtpInputState extends State<OtpInput> {
 
   Widget _box(int index, String text) {
     final filled = index < text.length;
-    final active = _focus.hasFocus && index == text.length.clamp(0, widget.length - 1);
+    final active =
+        _focus.hasFocus && index == text.length.clamp(0, widget.length - 1);
     final borderColor = widget.hasError
         ? AppColors.error
         : active

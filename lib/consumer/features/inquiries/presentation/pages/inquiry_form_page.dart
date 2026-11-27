@@ -37,7 +37,8 @@ class InquiryFormPage extends ConsumerWidget {
             ? const EmptyState(
                 icon: Icons.inventory_2_outlined,
                 title: 'Product not available',
-                message: 'You can\'t send an enquiry for this product right now.',
+                message:
+                    'You can\'t send an enquiry for this product right now.',
               )
             : _InquiryForm(product: p),
       ),
@@ -60,7 +61,8 @@ class _InquiryFormState extends ConsumerState<_InquiryForm> {
   final _mobile = TextEditingController();
   final _city = TextEditingController();
   late final _message = TextEditingController(
-    text: 'Hi, I\'m interested in "${widget.product.name}". Please share availability and best price.',
+    text:
+        'Hi, I\'m interested in "${widget.product.name}". Please share availability and best price.',
   );
   bool _submitting = false;
   Inquiry? _submitted;
@@ -108,9 +110,11 @@ class _InquiryFormState extends ConsumerState<_InquiryForm> {
       if (mounted) setState(() => _submitted = inquiry);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Could not send your enquiry. Please try again.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not send your enquiry. Please try again.'),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -170,7 +174,10 @@ class _InquiryFormState extends ConsumerState<_InquiryForm> {
                 const SizedBox(height: AppSpacing.xl),
                 Text('Your details', style: AppTextStyles.titleMedium),
                 const SizedBox(height: 2),
-                Text('The vendor will use these to contact you.', style: AppTextStyles.bodySmall),
+                Text(
+                  'The vendor will use these to contact you.',
+                  style: AppTextStyles.bodySmall,
+                ),
                 const SizedBox(height: AppSpacing.lg),
                 AppTextField(
                   label: 'Customer name',
@@ -211,7 +218,8 @@ class _InquiryFormState extends ConsumerState<_InquiryForm> {
                 const SizedBox(height: AppSpacing.lg),
                 AppTextField(
                   label: 'Message',
-                  hint: 'Quantity, colour, delivery or any question for the vendor',
+                  hint:
+                      'Quantity, colour, delivery or any question for the vendor',
                   controller: _message,
                   isRequired: true,
                   validator: Validators.message,
@@ -262,8 +270,15 @@ class _SuccessView extends StatelessWidget {
             Container(
               width: 84,
               height: 84,
-              decoration: const BoxDecoration(color: AppColors.successSoft, shape: BoxShape.circle),
-              child: const Icon(Icons.check_rounded, color: AppColors.success, size: 44),
+              decoration: const BoxDecoration(
+                color: AppColors.successSoft,
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.check_rounded,
+                color: AppColors.success,
+                size: 44,
+              ),
             ),
             const SizedBox(height: AppSpacing.xl),
             const Text('Enquiry sent!', style: AppTextStyles.titleLarge),
@@ -275,9 +290,15 @@ class _SuccessView extends StatelessWidget {
               style: AppTextStyles.bodyMedium,
             ),
             const SizedBox(height: AppSpacing.xxl),
-            PrimaryButton(label: 'View my inquiries', onPressed: () => context.go(AppRoutes.inquiries)),
+            PrimaryButton(
+              label: 'View my inquiries',
+              onPressed: () => context.go(AppRoutes.inquiries),
+            ),
             const SizedBox(height: AppSpacing.md),
-            SecondaryButton(label: 'Continue browsing', onPressed: () => context.pop()),
+            SecondaryButton(
+              label: 'Continue browsing',
+              onPressed: () => context.pop(),
+            ),
           ],
         ),
       ),

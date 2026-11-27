@@ -37,7 +37,10 @@ class VendorCard extends StatelessWidget {
               SizedBox(
                 height: 92,
                 width: double.infinity,
-                child: AppNetworkImage(url: vendor.bannerUrl, fallbackIcon: Icons.storefront_outlined),
+                child: AppNetworkImage(
+                  url: vendor.bannerUrl,
+                  fallbackIcon: Icons.storefront_outlined,
+                ),
               ),
               Expanded(
                 child: Padding(
@@ -50,7 +53,11 @@ class VendorCard extends StatelessWidget {
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      InitialsAvatar(name: vendor.shopName, imageUrl: vendor.logoUrl, size: 42),
+                      InitialsAvatar(
+                        name: vendor.shopName,
+                        imageUrl: vendor.logoUrl,
+                        size: 42,
+                      ),
                       const SizedBox(width: AppSpacing.sm + 2),
                       Expanded(
                         child: Column(
@@ -68,7 +75,11 @@ class VendorCard extends StatelessWidget {
                                 ),
                                 if (vendor.isVerified) ...[
                                   const SizedBox(width: 4),
-                                  const Icon(Icons.verified_rounded, size: 15, color: AppColors.info),
+                                  const Icon(
+                                    Icons.verified_rounded,
+                                    size: 15,
+                                    color: AppColors.info,
+                                  ),
                                 ],
                               ],
                             ),
@@ -77,12 +88,18 @@ class VendorCard extends StatelessWidget {
                               vendor.categoryName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.bodySmall.copyWith(color: AppColors.primary),
+                              style: AppTextStyles.bodySmall.copyWith(
+                                color: AppColors.primary,
+                              ),
                             ),
                             const Spacer(),
                             Row(
                               children: [
-                                const Icon(Icons.location_on_outlined, size: 14, color: AppColors.textMuted),
+                                const Icon(
+                                  Icons.location_on_outlined,
+                                  size: 14,
+                                  color: AppColors.textMuted,
+                                ),
                                 const SizedBox(width: 2),
                                 Expanded(
                                   child: Text(
@@ -92,7 +109,11 @@ class VendorCard extends StatelessWidget {
                                     style: AppTextStyles.bodySmall,
                                   ),
                                 ),
-                                const Icon(Icons.star_rounded, size: 14, color: AppColors.rating),
+                                const Icon(
+                                  Icons.star_rounded,
+                                  size: 14,
+                                  color: AppColors.rating,
+                                ),
                                 Text(
                                   vendor.rating.toStringAsFixed(1),
                                   style: AppTextStyles.bodySmall.copyWith(
@@ -136,12 +157,19 @@ class VendorListTile extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.push(AppRoutes.vendor(vendor.id, subcategoryId: subcategoryId)),
+        onTap: () => context.push(
+          AppRoutes.vendor(vendor.id, subcategoryId: subcategoryId),
+        ),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Row(
             children: [
-              AppNetworkImage(url: vendor.bannerUrl, width: 64, height: 64, borderRadius: AppRadius.mdAll),
+              AppNetworkImage(
+                url: vendor.bannerUrl,
+                width: 64,
+                height: 64,
+                borderRadius: AppRadius.mdAll,
+              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -156,7 +184,9 @@ class VendorListTile extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       vendor.categoryName,
-                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.primary),
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: AppColors.primary,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -168,7 +198,10 @@ class VendorListTile extends StatelessWidget {
                   ],
                 ),
               ),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.textMuted,
+              ),
             ],
           ),
         ),

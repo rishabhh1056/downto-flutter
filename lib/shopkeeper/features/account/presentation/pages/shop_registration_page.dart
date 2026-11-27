@@ -15,11 +15,17 @@ class ShopRegistrationPage extends ConsumerStatefulWidget {
   const ShopRegistrationPage({super.key});
 
   @override
-  ConsumerState<ShopRegistrationPage> createState() => _ShopRegistrationPageState();
+  ConsumerState<ShopRegistrationPage> createState() =>
+      _ShopRegistrationPageState();
 }
 
 class _ShopRegistrationPageState extends ConsumerState<ShopRegistrationPage> {
-  static const _titles = ['Owner details', 'Shop details', 'Location & contact', 'Review & submit'];
+  static const _titles = [
+    'Owner details',
+    'Shop details',
+    'Location & contact',
+    'Review & submit',
+  ];
 
   final _data = ShopFormData();
   final _formKeys = List.generate(3, (_) => GlobalKey<FormState>());
@@ -61,9 +67,11 @@ class _ShopRegistrationPageState extends ConsumerState<ShopRegistrationPage> {
 
   Future<void> _submit() async {
     if (!_confirmed) {
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Please confirm that the details are correct')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please confirm that the details are correct'),
+        ),
+      );
       return;
     }
     setState(() => _submitting = true);
@@ -71,13 +79,20 @@ class _ShopRegistrationPageState extends ConsumerState<ShopRegistrationPage> {
       final now = DateTime.now();
       await ref
           .read(shopAccountProvider.notifier)
-          .register(_data.toAccount(id: 'shop_${now.millisecondsSinceEpoch}', createdAt: now));
+          .register(
+            _data.toAccount(
+              id: 'shop_${now.millisecondsSinceEpoch}',
+              createdAt: now,
+            ),
+          );
       if (mounted) setState(() => _done = true);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Registration failed. Please try again.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Registration failed. Please try again.'),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _submitting = false);
@@ -96,7 +111,10 @@ class _ShopRegistrationPageState extends ConsumerState<ShopRegistrationPage> {
       child: Scaffold(
         appBar: AppBar(
           title: const Text('Register your shop'),
-          leading: IconButton(icon: const Icon(Icons.arrow_back_rounded), onPressed: _back),
+          leading: IconButton(
+            icon: const Icon(Icons.arrow_back_rounded),
+            onPressed: _back,
+          ),
           bottom: PreferredSize(
             preferredSize: const Size.fromHeight(58),
             child: _StepHeader(step: _step, titles: _titles),
@@ -112,11 +130,17 @@ class _ShopRegistrationPageState extends ConsumerState<ShopRegistrationPage> {
             ),
             1 => Form(
               key: _formKeys[1],
-              child: ShopDetailsSection(data: _data, onChanged: () => setState(() {})),
+              child: ShopDetailsSection(
+                data: _data,
+                onChanged: () => setState(() {}),
+              ),
             ),
             2 => Form(
               key: _formKeys[2],
-              child: ShopLocationSection(data: _data, onChanged: () => setState(() {})),
+              child: ShopLocationSection(
+                data: _data,
+                onChanged: () => setState(() {}),
+              ),
             ),
             _ => _ReviewStep(
               data: _data,
@@ -171,7 +195,12 @@ class _StepHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.md),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screen,
+        0,
+        AppSpacing.screen,
+        AppSpacing.md,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -268,13 +297,19 @@ class _ReviewStep extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(Icons.verified_user_outlined, color: AppColors.info, size: 20),
+              const Icon(
+                Icons.verified_user_outlined,
+                color: AppColors.info,
+                size: 20,
+              ),
               const SizedBox(width: AppSpacing.sm),
               Expanded(
                 child: Text(
                   'Your shop will be reviewed by the Nukkad Mart team before customers can see it. '
                   'You can add products while it is under review.',
-                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.textPrimary),
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.textPrimary,
+                  ),
                 ),
               ),
             ],
@@ -289,7 +324,9 @@ class _ReviewStep extends StatelessWidget {
           activeColor: AppColors.primary,
           title: Text(
             'I confirm these details are correct and I am the owner / authorised person of this shop.',
-            style: AppTextStyles.bodySmall.copyWith(color: AppColors.textPrimary),
+            style: AppTextStyles.bodySmall.copyWith(
+              color: AppColors.textPrimary,
+            ),
           ),
         ),
       ],
@@ -302,12 +339,21 @@ class _ReviewCard extends StatelessWidget {
   final VoidCallback onEdit;
   final List<(String, String)> rows;
 
-  const _ReviewCard({required this.title, required this.onEdit, required this.rows});
+  const _ReviewCard({
+    required this.title,
+    required this.onEdit,
+    required this.rows,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.lg, AppSpacing.sm, AppSpacing.sm, AppSpacing.md),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.lg,
+        AppSpacing.sm,
+        AppSpacing.sm,
+        AppSpacing.md,
+      ),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: AppRadius.lgAll,
@@ -332,7 +378,10 @@ class _ReviewCard extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(width: 92, child: Text(r.$1, style: AppTextStyles.bodySmall)),
+                  SizedBox(
+                    width: 92,
+                    child: Text(r.$1, style: AppTextStyles.bodySmall),
+                  ),
                   Expanded(
                     child: Text(
                       r.$2,
@@ -367,8 +416,15 @@ class _SuccessView extends StatelessWidget {
                 Container(
                   width: 92,
                   height: 92,
-                  decoration: const BoxDecoration(color: AppColors.successSoft, shape: BoxShape.circle),
-                  child: const Icon(Icons.storefront_rounded, color: AppColors.success, size: 46),
+                  decoration: const BoxDecoration(
+                    color: AppColors.successSoft,
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(
+                    Icons.storefront_rounded,
+                    color: AppColors.success,
+                    size: 46,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 const Text('Shop registered!', style: AppTextStyles.headline),

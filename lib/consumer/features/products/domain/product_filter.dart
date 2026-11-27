@@ -20,7 +20,8 @@ enum PriceRange {
   final double? max;
   const PriceRange(this.label, this.min, this.max);
 
-  bool contains(double price) => (min == null || price >= min!) && (max == null || price <= max!);
+  bool contains(double price) =>
+      (min == null || price >= min!) && (max == null || price <= max!);
 }
 
 /// Immutable query for product lists. Used as a Riverpod family key,
@@ -46,7 +47,12 @@ class ProductFilter {
 
   /// Number of filters set from the filter sheet (for the badge on the button).
   int get activeFilterCount =>
-      [subcategoryId, vendorId, priceRange, city].where((e) => e != null).length +
+      [
+        subcategoryId,
+        vendorId,
+        priceRange,
+        city,
+      ].where((e) => e != null).length +
       (categoryId != null ? 1 : 0);
 
   ProductFilter copyWith({
@@ -61,7 +67,9 @@ class ProductFilter {
     return ProductFilter(
       query: query ?? this.query,
       categoryId: categoryId != null ? categoryId() : this.categoryId,
-      subcategoryId: subcategoryId != null ? subcategoryId() : this.subcategoryId,
+      subcategoryId: subcategoryId != null
+          ? subcategoryId()
+          : this.subcategoryId,
       vendorId: vendorId != null ? vendorId() : this.vendorId,
       priceRange: priceRange != null ? priceRange() : this.priceRange,
       city: city != null ? city() : this.city,
@@ -81,5 +89,13 @@ class ProductFilter {
       other.sort == sort;
 
   @override
-  int get hashCode => Object.hash(query, categoryId, subcategoryId, vendorId, priceRange, city, sort);
+  int get hashCode => Object.hash(
+    query,
+    categoryId,
+    subcategoryId,
+    vendorId,
+    priceRange,
+    city,
+    sort,
+  );
 }

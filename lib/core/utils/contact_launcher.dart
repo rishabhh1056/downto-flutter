@@ -14,10 +14,15 @@ class ContactLauncher {
 
   static Future<void> call(BuildContext context, String phone) async {
     final ok = await _launch(Uri(scheme: 'tel', path: '+${_digits(phone)}'));
-    if (!ok && context.mounted) _fail(context, 'Unable to open the dialer on this device');
+    if (!ok && context.mounted)
+      _fail(context, 'Unable to open the dialer on this device');
   }
 
-  static Future<void> whatsApp(BuildContext context, String phone, {String? message}) async {
+  static Future<void> whatsApp(
+    BuildContext context,
+    String phone, {
+    String? message,
+  }) async {
     final uri = Uri.https('wa.me', '/${_digits(phone)}', {
       if (message != null && message.isNotEmpty) 'text': message,
     });
@@ -27,7 +32,10 @@ class ContactLauncher {
 
   /// Google Maps search for [query] (opens the Maps app when installed).
   static Future<void> directions(BuildContext context, String query) async {
-    final uri = Uri.https('www.google.com', '/maps/search/', {'api': '1', 'query': query});
+    final uri = Uri.https('www.google.com', '/maps/search/', {
+      'api': '1',
+      'query': query,
+    });
     final ok = await _launch(uri);
     if (!ok && context.mounted) _fail(context, 'Unable to open maps');
   }
@@ -39,7 +47,10 @@ class ContactLauncher {
   }
 
   static Future<void> instagram(BuildContext context, String handle) async {
-    final uri = Uri.https('www.instagram.com', '/${handle.replaceFirst('@', '')}/');
+    final uri = Uri.https(
+      'www.instagram.com',
+      '/${handle.replaceFirst('@', '')}/',
+    );
     final ok = await _launch(uri);
     if (!ok && context.mounted) _fail(context, 'Unable to open Instagram');
   }

@@ -44,7 +44,9 @@ class AppColors {
 
   // Header controls
   static const Color reels = Color(0xFFE23744); // warm red "Reels" pill
-  static const Color modeTrack = Color(0xFFDCEBFC); // light cool-blue toggle track
+  static const Color modeTrack = Color(
+    0xFFDCEBFC,
+  ); // light cool-blue toggle track
   static const Color modeTrackBorder = Color(0xFFC6DDF8);
 
   // Misc

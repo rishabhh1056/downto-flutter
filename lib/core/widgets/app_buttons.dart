@@ -21,13 +21,24 @@ class PrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final child = isLoading
-        ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2.2, color: Colors.white))
+        ? const SizedBox(
+            width: 20,
+            height: 20,
+            child: CircularProgressIndicator(
+              strokeWidth: 2.2,
+              color: Colors.white,
+            ),
+          )
         : _ButtonContent(label: label, icon: icon);
 
     final button = ElevatedButton(
       onPressed: isLoading ? null : onPressed,
       style: isLoading
-          ? ElevatedButton.styleFrom(disabledBackgroundColor: AppColors.primary.withValues(alpha: 0.85))
+          ? ElevatedButton.styleFrom(
+              disabledBackgroundColor: AppColors.primary.withValues(
+                alpha: 0.85,
+              ),
+            )
           : null,
       child: child,
     );
@@ -43,7 +54,14 @@ class SecondaryButton extends StatelessWidget {
   final Color? color;
   final bool expand;
 
-  const SecondaryButton({super.key, required this.label, this.onPressed, this.icon, this.color, this.expand = true});
+  const SecondaryButton({
+    super.key,
+    required this.label,
+    this.onPressed,
+    this.icon,
+    this.color,
+    this.expand = true,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -69,13 +87,16 @@ class _ButtonContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (icon == null) return Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
+    if (icon == null)
+      return Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         Icon(icon, size: 18),
         const SizedBox(width: 8),
-        Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)),
+        Flexible(
+          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        ),
       ],
     );
   }

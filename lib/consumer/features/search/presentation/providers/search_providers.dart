@@ -6,13 +6,17 @@ import 'package:nukkad_mart/consumer/features/vendors/presentation/providers/ven
 import 'package:nukkad_mart/consumer/features/search/data/search_repository.dart';
 
 final searchRepositoryProvider = Provider<SearchRepository>(
-  (ref) => LocalSearchRepository(ref.watch(productRepositoryProvider), ref.watch(vendorRepositoryProvider)),
+  (ref) => LocalSearchRepository(
+    ref.watch(productRepositoryProvider),
+    ref.watch(vendorRepositoryProvider),
+  ),
 );
 
 /// Results for a submitted query (+ product filters / sort).
-final searchResultsProvider = FutureProvider.family<SearchResults, ProductFilter>(
-  (ref, filter) => ref.watch(searchRepositoryProvider).search(filter),
-);
+final searchResultsProvider =
+    FutureProvider.family<SearchResults, ProductFilter>(
+      (ref, filter) => ref.watch(searchRepositoryProvider).search(filter),
+    );
 
 final searchSuggestionsProvider = FutureProvider.family<List<String>, String>(
   (ref, query) => ref.watch(searchRepositoryProvider).suggestions(query),
@@ -36,6 +40,7 @@ class RecentSearchesNotifier extends Notifier<List<String>> {
   }
 }
 
-final recentSearchesProvider = NotifierProvider<RecentSearchesNotifier, List<String>>(
-  RecentSearchesNotifier.new,
-);
+final recentSearchesProvider =
+    NotifierProvider<RecentSearchesNotifier, List<String>>(
+      RecentSearchesNotifier.new,
+    );

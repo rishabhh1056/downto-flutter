@@ -14,9 +14,11 @@ class LocalWishlistRepository implements WishlistRepository {
 
   const LocalWishlistRepository(this._prefs);
 
-  Set<String> _read() => (_prefs.getStringList(PrefKeys.wishlist) ?? const []).toSet();
+  Set<String> _read() =>
+      (_prefs.getStringList(PrefKeys.wishlist) ?? const []).toSet();
 
-  Future<void> _write(Set<String> ids) => _prefs.setStringList(PrefKeys.wishlist, ids.toList());
+  Future<void> _write(Set<String> ids) =>
+      _prefs.setStringList(PrefKeys.wishlist, ids.toList());
 
   @override
   Future<Set<String>> getIds() async => _read();

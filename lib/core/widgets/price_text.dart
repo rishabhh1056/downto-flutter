@@ -11,7 +11,12 @@ class PriceText extends StatelessWidget {
   final num? mrp;
   final PriceTextSize size;
 
-  const PriceText({super.key, required this.price, this.mrp, this.size = PriceTextSize.small});
+  const PriceText({
+    super.key,
+    required this.price,
+    this.mrp,
+    this.size = PriceTextSize.small,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +24,10 @@ class PriceText extends StatelessWidget {
     final discount = Formatters.discountPercent(price, mrp);
 
     final parts = <Widget>[
-      Text(Formatters.inr(price), style: AppTextStyles.price.copyWith(fontSize: large ? 22 : 15)),
+      Text(
+        Formatters.inr(price),
+        style: AppTextStyles.price.copyWith(fontSize: large ? 22 : 15),
+      ),
       if (discount != null) ...[
         Text(
           Formatters.inr(mrp!),
@@ -42,7 +50,11 @@ class PriceText extends StatelessWidget {
     ];
 
     if (large) {
-      return Wrap(crossAxisAlignment: WrapCrossAlignment.end, spacing: 8, children: parts);
+      return Wrap(
+        crossAxisAlignment: WrapCrossAlignment.end,
+        spacing: 8,
+        children: parts,
+      );
     }
     // Cards have a fixed height: keep the price on one line and scale down if needed.
     return FittedBox(
@@ -52,7 +64,10 @@ class PriceText extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.baseline,
         textBaseline: TextBaseline.alphabetic,
         children: [
-          for (var i = 0; i < parts.length; i++) ...[if (i > 0) const SizedBox(width: 5), parts[i]],
+          for (var i = 0; i < parts.length; i++) ...[
+            if (i > 0) const SizedBox(width: 5),
+            parts[i],
+          ],
         ],
       ),
     );

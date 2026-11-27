@@ -63,7 +63,10 @@ void main() {
     test('price range + sort', () {
       final result = MockProductRepository.applyFilter(
         all,
-        const ProductFilter(priceRange: PriceRange.under1k, sort: ProductSort.priceLowToHigh),
+        const ProductFilter(
+          priceRange: PriceRange.under1k,
+          sort: ProductSort.priceLowToHigh,
+        ),
       );
       expect(result.every((p) => p.price <= 1000), isTrue);
       for (var i = 1; i < result.length; i++) {
@@ -72,32 +75,40 @@ void main() {
     });
 
     test('text query', () {
-      final result = MockProductRepository.applyFilter(all, const ProductFilter(query: 'saree'));
+      final result = MockProductRepository.applyFilter(
+        all,
+        const ProductFilter(query: 'saree'),
+      );
       expect(result.map((p) => p.id), contains('p_saree'));
     });
   });
 
-  testWidgets('Opens on Consumer; Shopkeeper without account shows onboarding', (tester) async {
-    await _pumpApp(tester, {});
+  testWidgets(
+    'Opens on Consumer; Shopkeeper without account shows onboarding',
+    (tester) async {
+      await _pumpApp(tester, {});
 
-    // Consumer is the default.
-    expect(find.text('Consumer'), findsOneWidget);
-    expect(find.text('Shopkeeper'), findsOneWidget);
-    expect(find.text('Inquiries'), findsWidgets);
+      // Consumer is the default.
+      expect(find.text('Consumer'), findsOneWidget);
+      expect(find.text('Shopkeeper'), findsOneWidget);
+      expect(find.text('Inquiries'), findsWidgets);
 
-    await tester.tap(find.text('Shopkeeper'));
-    await tester.pumpAndSettle();
-    expect(find.text('Bring your shop online'), findsOneWidget);
-    expect(find.text('Dashboard'), findsNothing);
+      await tester.tap(find.text('Shopkeeper'));
+      await tester.pumpAndSettle();
+      expect(find.text('Bring your shop online'), findsOneWidget);
+      expect(find.text('Dashboard'), findsNothing);
 
-    // Close goes back to the consumer app.
-    await tester.tap(find.byTooltip('Back to shopping'));
-    await tester.pump(const Duration(seconds: 1));
-    expect(find.text('Bring your shop online'), findsNothing);
-    expect(find.text('Consumer'), findsOneWidget);
-  });
+      // Close goes back to the consumer app.
+      await tester.tap(find.byTooltip('Back to shopping'));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Bring your shop online'), findsNothing);
+      expect(find.text('Consumer'), findsOneWidget);
+    },
+  );
 
-  testWidgets('Shopkeeper with an account opens the dashboard directly', (tester) async {
+  testWidgets('Shopkeeper with an account opens the dashboard directly', (
+    tester,
+  ) async {
     final account = ShopAccount(
       id: 'shop_test',
       ownerName: 'Ramesh Gupta',
@@ -113,7 +124,9 @@ void main() {
       whatsapp: '9000000200',
       createdAt: DateTime(2026, 11, 20),
     );
-    await _pumpApp(tester, {PrefKeys.shopAccount: jsonEncode(account.toJson())});
+    await _pumpApp(tester, {
+      PrefKeys.shopAccount: jsonEncode(account.toJson()),
+    });
 
     await tester.tap(find.text('Shopkeeper'));
     await tester.pumpAndSettle();
@@ -143,7 +156,9 @@ void main() {
       whatsapp: '9000000000',
       createdAt: DateTime(2026, 1, 2),
     );
-    final b = ShopAccount.fromJson(jsonDecode(jsonEncode(a.toJson())) as Map<String, dynamic>);
+    final b = ShopAccount.fromJson(
+      jsonDecode(jsonEncode(a.toJson())) as Map<String, dynamic>,
+    );
     expect(b.shopName, a.shopName);
     expect(b.status, ShopStatus.underReview);
     expect(b.createdAt, a.createdAt);
@@ -156,13 +171,19 @@ void main() {
   });
 }
 
-Future<void> _pumpApp(WidgetTester tester, Map<String, Object> prefsValues) async {
+Future<void> _pumpApp(
+  WidgetTester tester,
+  Map<String, Object> prefsValues,
+) async {
   SharedPreferences.setMockInitialValues(signedInPrefs(prefsValues));
   final prefs = await SharedPreferences.getInstance();
   await tester.binding.setSurfaceSize(const Size(400, 900));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
-    ProviderScope(overrides: [sharedPreferencesProvider.overrideWithValue(prefs)], child: const NukkadMartApp()),
+    ProviderScope(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      child: const NukkadMartApp(),
+    ),
   );
   await tester.pump(const Duration(seconds: 1));
 }

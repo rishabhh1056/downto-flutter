@@ -30,9 +30,14 @@ class _ShopProductsPageState extends ConsumerState<ShopProductsPage> {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Delete product?'),
-        content: Text('"${p.name}" will be removed from your shop. This cannot be undone.'),
+        content: Text(
+          '"${p.name}" will be removed from your shop. This cannot be undone.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
@@ -44,7 +49,9 @@ class _ShopProductsPageState extends ConsumerState<ShopProductsPage> {
     if (ok != true) return;
     await ref.read(shopProductsProvider.notifier).delete(p.id);
     if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Product deleted')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Product deleted')));
     }
   }
 
@@ -69,7 +76,8 @@ class _ShopProductsPageState extends ConsumerState<ShopProductsPage> {
             return EmptyState(
               icon: Icons.inventory_2_outlined,
               title: 'No products yet',
-              message: 'Add products with price and details so customers can find and enquire about them.',
+              message:
+                  'Add products with price and details so customers can find and enquire about them.',
               actionLabel: 'Add product',
               onAction: () => context.push(AppRoutes.shopkeeperAddProduct),
             );
@@ -114,10 +122,13 @@ class _ShopProductsPageState extends ConsumerState<ShopProductsPage> {
                           96,
                         ),
                         itemCount: list.length,
-                        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.gridGap),
+                        separatorBuilder: (_, _) =>
+                            const SizedBox(height: AppSpacing.gridGap),
                         itemBuilder: (_, i) => _ProductRow(
                           product: list[i],
-                          onToggle: (v) => ref.read(shopProductsProvider.notifier).setActive(list[i].id, v),
+                          onToggle: (v) => ref
+                              .read(shopProductsProvider.notifier)
+                              .setActive(list[i].id, v),
                           onDelete: () => _delete(list[i]),
                         ),
                       ),
@@ -137,7 +148,9 @@ class _ShopProductsPageState extends ConsumerState<ShopProductsPage> {
         label: Text(label),
         selected: selected,
         showCheckmark: false,
-        side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
+        side: BorderSide(
+          color: selected ? AppColors.primary : AppColors.border,
+        ),
         labelStyle: TextStyle(
           fontSize: 12.5,
           color: selected ? AppColors.primary : AppColors.textPrimary,
@@ -154,11 +167,17 @@ class _ProductRow extends StatelessWidget {
   final ValueChanged<bool> onToggle;
   final VoidCallback onDelete;
 
-  const _ProductRow({required this.product, required this.onToggle, required this.onDelete});
+  const _ProductRow({
+    required this.product,
+    required this.onToggle,
+    required this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final category = CategoryCatalog.categories.where((c) => c.id == product.categoryId).firstOrNull;
+    final category = CategoryCatalog.categories
+        .where((c) => c.id == product.categoryId)
+        .firstOrNull;
     final subcategory = category?.subcategoryById(product.subcategoryId);
     return Material(
       color: AppColors.surface,
@@ -170,7 +189,12 @@ class _ProductRow extends StatelessWidget {
       child: InkWell(
         onTap: () => context.push(AppRoutes.shopkeeperEditProduct(product.id)),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.xs, AppSpacing.md),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.xs,
+            AppSpacing.md,
+          ),
           child: Row(
             children: [
               ShopProductThumb(product: product),
@@ -188,13 +212,18 @@ class _ProductRow extends StatelessWidget {
                     const SizedBox(height: 2),
                     Text(
                       subcategory?.name ?? category?.name ?? '',
-                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted),
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: AppColors.textMuted,
+                      ),
                     ),
                     const SizedBox(height: 6),
                     Row(
                       children: [
                         Flexible(
-                          child: PriceText(price: product.price, mrp: product.mrp),
+                          child: PriceText(
+                            price: product.price,
+                            mrp: product.mrp,
+                          ),
                         ),
                         const SizedBox(width: AppSpacing.sm),
                         ActiveChip(active: product.isActive),
@@ -214,13 +243,19 @@ class _ProductRow extends StatelessWidget {
                   PopupMenuButton<String>(
                     tooltip: 'More',
                     icon: const Icon(Icons.more_horiz_rounded),
-                    onSelected: (v) =>
-                        v == 'edit' ? context.push(AppRoutes.shopkeeperEditProduct(product.id)) : onDelete(),
+                    onSelected: (v) => v == 'edit'
+                        ? context.push(
+                            AppRoutes.shopkeeperEditProduct(product.id),
+                          )
+                        : onDelete(),
                     itemBuilder: (_) => const [
                       PopupMenuItem(value: 'edit', child: Text('Edit')),
                       PopupMenuItem(
                         value: 'delete',
-                        child: Text('Delete', style: TextStyle(color: AppColors.error)),
+                        child: Text(
+                          'Delete',
+                          style: TextStyle(color: AppColors.error),
+                        ),
                       ),
                     ],
                   ),

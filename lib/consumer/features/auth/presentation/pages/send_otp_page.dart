@@ -41,9 +41,11 @@ class _SendOtpPageState extends ConsumerState<SendOtpPage> {
       if (mounted) context.push(AppRoutes.verifyOtp);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Could not send OTP. Please try again.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not send OTP. Please try again.'),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _sending = false);
@@ -55,7 +57,9 @@ class _SendOtpPageState extends ConsumerState<SendOtpPage> {
     return AuthScaffold(
       step: 'Step 1 of 3',
       title: 'Welcome to ${AppConstants.appName}',
-      subtitle: const Text('Enter your mobile number. We will send you a 6-digit OTP to verify it.'),
+      subtitle: const Text(
+        'Enter your mobile number. We will send you a 6-digit OTP to verify it.',
+      ),
       child: Form(
         key: _formKey,
         child: Column(
@@ -69,15 +73,24 @@ class _SendOtpPageState extends ConsumerState<SendOtpPage> {
               prefixText: '+91',
               keyboardType: TextInputType.phone,
               textInputAction: TextInputAction.done,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)],
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(10),
+              ],
               validator: Validators.mobile,
             ),
             const SizedBox(height: AppSpacing.xl),
-            PrimaryButton(label: 'Send OTP', isLoading: _sending, onPressed: _sendOtp),
+            PrimaryButton(
+              label: 'Send OTP',
+              isLoading: _sending,
+              onPressed: _sendOtp,
+            ),
             const SizedBox(height: AppSpacing.md),
             Text(
               'By continuing you agree to our Terms & Conditions and Privacy Policy.',
-              style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted),
+              style: AppTextStyles.bodySmall.copyWith(
+                color: AppColors.textMuted,
+              ),
             ),
           ],
         ),

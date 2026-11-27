@@ -13,7 +13,8 @@ class ShopkeeperOnboardingPage extends StatefulWidget {
   const ShopkeeperOnboardingPage({super.key});
 
   @override
-  State<ShopkeeperOnboardingPage> createState() => _ShopkeeperOnboardingPageState();
+  State<ShopkeeperOnboardingPage> createState() =>
+      _ShopkeeperOnboardingPageState();
 }
 
 class _ShopkeeperOnboardingPageState extends State<ShopkeeperOnboardingPage> {
@@ -53,7 +54,10 @@ class _ShopkeeperOnboardingPageState extends State<ShopkeeperOnboardingPage> {
     if (_isLast) {
       context.push(AppRoutes.shopkeeperRegister);
     } else {
-      _controller.nextPage(duration: const Duration(milliseconds: 280), curve: Curves.easeOut);
+      _controller.nextPage(
+        duration: const Duration(milliseconds: 280),
+        curve: Curves.easeOut,
+      );
     }
   }
 
@@ -65,7 +69,11 @@ class _ShopkeeperOnboardingPageState extends State<ShopkeeperOnboardingPage> {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [AppColors.headerWarm, AppColors.headerWarmSoft, AppColors.background],
+            colors: [
+              AppColors.headerWarm,
+              AppColors.headerWarmSoft,
+              AppColors.background,
+            ],
             stops: [0, 0.45, 1],
           ),
         ),
@@ -73,7 +81,12 @@ class _ShopkeeperOnboardingPageState extends State<ShopkeeperOnboardingPage> {
           child: Column(
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.sm, AppSpacing.xs, AppSpacing.screen, 0),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.sm,
+                  AppSpacing.xs,
+                  AppSpacing.screen,
+                  0,
+                ),
                 child: Stack(
                   alignment: Alignment.center,
                   children: [
@@ -105,8 +118,12 @@ class _ShopkeeperOnboardingPageState extends State<ShopkeeperOnboardingPage> {
                   controller: _controller,
                   itemCount: _slides.length,
                   onPageChanged: (i) => setState(() => _index = i),
-                  itemBuilder: (_, i) =>
-                      _Slide(icon: _slides[i].$1, color: _slides[i].$2, title: _slides[i].$3, message: _slides[i].$4),
+                  itemBuilder: (_, i) => _Slide(
+                    icon: _slides[i].$1,
+                    color: _slides[i].$2,
+                    title: _slides[i].$3,
+                    message: _slides[i].$4,
+                  ),
                 ),
               ),
               Row(
@@ -119,14 +136,21 @@ class _ShopkeeperOnboardingPageState extends State<ShopkeeperOnboardingPage> {
                       width: i == _index ? 22 : 7,
                       height: 7,
                       decoration: BoxDecoration(
-                        color: i == _index ? AppColors.primary : AppColors.borderStrong,
+                        color: i == _index
+                            ? AppColors.primary
+                            : AppColors.borderStrong,
                         borderRadius: AppRadius.pillAll,
                       ),
                     ),
                 ],
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.xxl, AppSpacing.screen, AppSpacing.lg),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.screen,
+                  AppSpacing.xxl,
+                  AppSpacing.screen,
+                  AppSpacing.lg,
+                ),
                 child: PrimaryButton(
                   label: _isLast ? 'Register my shop' : 'Next',
                   icon: _isLast ? Icons.storefront_outlined : null,
@@ -137,7 +161,9 @@ class _ShopkeeperOnboardingPageState extends State<ShopkeeperOnboardingPage> {
                 padding: const EdgeInsets.only(bottom: AppSpacing.lg),
                 child: Text(
                   'Takes about 2 minutes',
-                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted),
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.textMuted,
+                  ),
                 ),
               ),
             ],
@@ -154,7 +180,12 @@ class _Slide extends StatelessWidget {
   final String title;
   final String message;
 
-  const _Slide({required this.icon, required this.color, required this.title, required this.message});
+  const _Slide({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.message,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -166,22 +197,34 @@ class _Slide extends StatelessWidget {
           Container(
             width: 180,
             height: 180,
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.08), shape: BoxShape.circle),
+            decoration: BoxDecoration(
+              color: color.withValues(alpha: 0.08),
+              shape: BoxShape.circle,
+            ),
             alignment: Alignment.center,
             child: Container(
               width: 116,
               height: 116,
-              decoration: BoxDecoration(color: color.withValues(alpha: 0.14), shape: BoxShape.circle),
+              decoration: BoxDecoration(
+                color: color.withValues(alpha: 0.14),
+                shape: BoxShape.circle,
+              ),
               child: Icon(icon, size: 56, color: color),
             ),
           ),
           const SizedBox(height: AppSpacing.xxxl),
-          Text(title, textAlign: TextAlign.center, style: AppTextStyles.headline),
+          Text(
+            title,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.headline,
+          ),
           const SizedBox(height: AppSpacing.md),
           Text(
             message,
             textAlign: TextAlign.center,
-            style: AppTextStyles.bodyLarge.copyWith(color: AppColors.textSecondary),
+            style: AppTextStyles.bodyLarge.copyWith(
+              color: AppColors.textSecondary,
+            ),
           ),
         ],
       ),

@@ -47,11 +47,16 @@ class ShopInquiryCard extends StatelessWidget {
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadius.lgAll,
-        side: BorderSide(color: isNew ? AppColors.info.withValues(alpha: 0.35) : AppColors.border),
+        side: BorderSide(
+          color: isNew
+              ? AppColors.info.withValues(alpha: 0.35)
+              : AppColors.border,
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.push(AppRoutes.shopkeeperInquiryDetail(inquiry.id)),
+        onTap: () =>
+            context.push(AppRoutes.shopkeeperInquiryDetail(inquiry.id)),
         child: Padding(
           padding: const EdgeInsets.all(AppSpacing.md),
           child: Column(
@@ -65,21 +70,33 @@ class ShopInquiryCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(inquiry.customerName, style: AppTextStyles.titleSmall),
+                        Text(
+                          inquiry.customerName,
+                          style: AppTextStyles.titleSmall,
+                        ),
                         Text(
                           '${inquiry.city} · ${timeAgo(inquiry.createdAt)}',
-                          style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted),
+                          style: AppTextStyles.bodySmall.copyWith(
+                            color: AppColors.textMuted,
+                          ),
                         ),
                       ],
                     ),
                   ),
-                  StatusChip(label: inquiry.status.label, color: inquiry.status.color),
+                  StatusChip(
+                    label: inquiry.status.label,
+                    color: inquiry.status.color,
+                  ),
                 ],
               ),
               const SizedBox(height: AppSpacing.sm + 2),
               Row(
                 children: [
-                  const Icon(Icons.inventory_2_outlined, size: 15, color: AppColors.textSecondary),
+                  const Icon(
+                    Icons.inventory_2_outlined,
+                    size: 15,
+                    color: AppColors.textSecondary,
+                  ),
                   const SizedBox(width: 6),
                   Expanded(
                     child: Text(

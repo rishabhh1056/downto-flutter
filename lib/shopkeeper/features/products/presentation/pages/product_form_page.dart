@@ -29,12 +29,16 @@ class ProductFormPage extends ConsumerWidget {
     return Scaffold(
       appBar: AppBar(title: Text(isEdit ? 'Edit product' : 'Add product')),
       body: !isEdit
-          ? _ProductForm(defaultCategoryId: ref.read(shopAccountProvider)?.categoryId)
+          ? _ProductForm(
+              defaultCategoryId: ref.read(shopAccountProvider)?.categoryId,
+            )
           : AsyncValueView<List<ShopProduct>>(
               value: products,
               onRetry: () => ref.invalidate(shopProductsProvider),
               data: (list) {
-                final product = list.where((p) => p.id == productId).firstOrNull;
+                final product = list
+                    .where((p) => p.id == productId)
+                    .firstOrNull;
                 return product == null
                     ? const EmptyState(
                         icon: Icons.inventory_2_outlined,
@@ -73,19 +77,24 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
   late final _name = TextEditingController(text: widget.product?.name);
   late final _price = TextEditingController(text: _num(widget.product?.price));
   late final _mrp = TextEditingController(text: _num(widget.product?.mrp));
-  late final _description = TextEditingController(text: widget.product?.description);
-  late String? _categoryId = widget.product?.categoryId ?? widget.defaultCategoryId;
+  late final _description = TextEditingController(
+    text: widget.product?.description,
+  );
+  late String? _categoryId =
+      widget.product?.categoryId ?? widget.defaultCategoryId;
   late String? _subcategoryId = widget.product?.subcategoryId;
   late bool _active = widget.product?.isActive ?? true;
   final List<_SpecRow> _specs = [];
   bool _saving = false;
 
-  static String? _num(double? v) => v == null ? null : (v % 1 == 0 ? v.toInt().toString() : v.toString());
+  static String? _num(double? v) =>
+      v == null ? null : (v % 1 == 0 ? v.toInt().toString() : v.toString());
 
   @override
   void initState() {
     super.initState();
-    for (final s in widget.product?.specifications ?? const <ShopProductSpec>[]) {
+    for (final s
+        in widget.product?.specifications ?? const <ShopProductSpec>[]) {
       _specs.add(
         _SpecRow()
           ..label.text = s.label
@@ -106,7 +115,8 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
     super.dispose();
   }
 
-  Category? get _category => CategoryCatalog.categories.where((c) => c.id == _categoryId).firstOrNull;
+  Category? get _category =>
+      CategoryCatalog.categories.where((c) => c.id == _categoryId).firstOrNull;
 
   String? _validateMrp(String? v) {
     if (v == null || v.trim().isEmpty) return null; // optional
@@ -144,15 +154,17 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
     try {
       await ref.read(shopProductsProvider.notifier).save(product);
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text(existing == null ? 'Product added' : 'Product updated')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(existing == null ? 'Product added' : 'Product updated'),
+        ),
+      );
       context.pop();
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Could not save. Try again.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Could not save. Try again.')),
+        );
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -179,7 +191,8 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
                   hint: 'e.g. Cotton Kurta, Size M-XXL',
                   controller: _name,
                   isRequired: true,
-                  validator: (v) => Validators.minLength(v, 3, field: 'Product name'),
+                  validator: (v) =>
+                      Validators.minLength(v, 3, field: 'Product name'),
                   textCapitalization: TextCapitalization.sentences,
                 ),
                 gap,
@@ -226,8 +239,12 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
                         controller: _price,
                         isRequired: true,
                         prefixText: '₹ ',
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                        ],
                         validator: (v) => Validators.amount(v),
                       ),
                     ),
@@ -238,8 +255,12 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
                         hint: '0',
                         controller: _mrp,
                         prefixText: '₹ ',
-                        keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                        inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.]'))],
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        inputFormatters: [
+                          FilteringTextInputFormatter.allow(RegExp(r'[0-9.]')),
+                        ],
                         validator: _validateMrp,
                       ),
                     ),
@@ -248,12 +269,14 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
                 gap,
                 AppTextField(
                   label: 'Description',
-                  hint: 'Material, sizes, colours, warranty, what makes it special…',
+                  hint:
+                      'Material, sizes, colours, warranty, what makes it special…',
                   controller: _description,
                   isRequired: true,
                   maxLines: 4,
                   maxLength: 600,
-                  validator: (v) => Validators.minLength(v, 15, field: 'Description'),
+                  validator: (v) =>
+                      Validators.minLength(v, 15, field: 'Description'),
                   textCapitalization: TextCapitalization.sentences,
                 ),
                 const SizedBox(height: AppSpacing.sm),
@@ -276,9 +299,14 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
                     onChanged: (v) => setState(() => _active = v),
                     activeThumbColor: Colors.white,
                     activeTrackColor: AppColors.success,
-                    title: const Text('Show to customers', style: AppTextStyles.titleSmall),
+                    title: const Text(
+                      'Show to customers',
+                      style: AppTextStyles.titleSmall,
+                    ),
                     subtitle: Text(
-                      _active ? 'Product is live in your shop' : 'Product is hidden from customers',
+                      _active
+                          ? 'Product is live in your shop'
+                          : 'Product is hidden from customers',
                       style: AppTextStyles.bodySmall,
                     ),
                   ),
@@ -296,7 +324,9 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.screen),
                 child: PrimaryButton(
-                  label: widget.product == null ? 'Add product' : 'Save changes',
+                  label: widget.product == null
+                      ? 'Add product'
+                      : 'Save changes',
                   isLoading: _saving,
                   onPressed: _save,
                 ),
@@ -346,14 +376,21 @@ class _PhotosSection extends StatelessWidget {
             scrollDirection: Axis.horizontal,
             children: [
               for (final url in images) ...[
-                AppNetworkImage(url: url, width: 92, height: 92, borderRadius: AppRadius.mdAll),
+                AppNetworkImage(
+                  url: url,
+                  width: 92,
+                  height: 92,
+                  borderRadius: AppRadius.mdAll,
+                ),
                 const SizedBox(width: AppSpacing.sm),
               ],
               InkWell(
                 borderRadius: AppRadius.mdAll,
                 onTap: () => ScaffoldMessenger.of(context).showSnackBar(
                   const SnackBar(
-                    content: Text('Photo upload will be available once the backend is connected'),
+                    content: Text(
+                      'Photo upload will be available once the backend is connected',
+                    ),
                   ),
                 ),
                 child: Container(
@@ -362,14 +399,24 @@ class _PhotosSection extends StatelessWidget {
                   decoration: BoxDecoration(
                     color: AppColors.primarySoft,
                     borderRadius: AppRadius.mdAll,
-                    border: Border.all(color: AppColors.primary.withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: AppColors.primary.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Icon(Icons.add_a_photo_outlined, color: AppColors.primary),
+                      const Icon(
+                        Icons.add_a_photo_outlined,
+                        color: AppColors.primary,
+                      ),
                       const SizedBox(height: 4),
-                      Text('Add photo', style: AppTextStyles.labelSmall.copyWith(color: AppColors.primary)),
+                      Text(
+                        'Add photo',
+                        style: AppTextStyles.labelSmall.copyWith(
+                          color: AppColors.primary,
+                        ),
+                      ),
                     ],
                   ),
                 ),
@@ -387,7 +434,11 @@ class _SpecsEditor extends StatelessWidget {
   final VoidCallback onAdd;
   final ValueChanged<int> onRemove;
 
-  const _SpecsEditor({required this.rows, required this.onAdd, required this.onRemove});
+  const _SpecsEditor({
+    required this.rows,
+    required this.onAdd,
+    required this.onRemove,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -418,7 +469,9 @@ class _SpecsEditor extends StatelessWidget {
                   flex: 2,
                   child: TextField(
                     controller: rows[i].label,
-                    decoration: const InputDecoration(hintText: 'e.g. Material'),
+                    decoration: const InputDecoration(
+                      hintText: 'e.g. Material',
+                    ),
                     textCapitalization: TextCapitalization.words,
                   ),
                 ),
@@ -427,7 +480,9 @@ class _SpecsEditor extends StatelessWidget {
                   flex: 3,
                   child: TextField(
                     controller: rows[i].value,
-                    decoration: const InputDecoration(hintText: 'e.g. Pure cotton'),
+                    decoration: const InputDecoration(
+                      hintText: 'e.g. Pure cotton',
+                    ),
                   ),
                 ),
                 IconButton(

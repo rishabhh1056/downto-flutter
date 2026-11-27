@@ -28,11 +28,16 @@ class ShopkeeperHomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final account = ref.watch(shopAccountProvider);
-    if (account == null) return const SizedBox.shrink(); // router redirects to onboarding
+    if (account == null)
+      return const SizedBox.shrink(); // router redirects to onboarding
 
-    final products = ref.watch(shopProductsProvider).value ?? const <ShopProduct>[];
-    final inquiries = ref.watch(shopInquiriesProvider).value ?? const <ShopInquiry>[];
-    final newCount = inquiries.where((e) => e.status == ShopInquiryStatus.newInquiry).length;
+    final products =
+        ref.watch(shopProductsProvider).value ?? const <ShopProduct>[];
+    final inquiries =
+        ref.watch(shopInquiriesProvider).value ?? const <ShopInquiry>[];
+    final newCount = inquiries
+        .where((e) => e.status == ShopInquiryStatus.newInquiry)
+        .length;
 
     return Scaffold(
       body: RefreshIndicator(
@@ -50,7 +55,8 @@ class ShopkeeperHomePage extends ConsumerWidget {
               subtitle: account.location,
               leadingIcon: Icons.storefront_outlined,
               hasNotificationBadge: newCount > 0,
-              onNotificationsTap: () => context.go(AppRoutes.shopkeeperInquiries),
+              onNotificationsTap: () =>
+                  context.go(AppRoutes.shopkeeperInquiries),
               onProfileTap: () => context.go(AppRoutes.shopkeeperShop),
             ),
             if (account.status != ShopStatus.approved) ...[
@@ -78,7 +84,8 @@ class ShopkeeperHomePage extends ConsumerWidget {
               child: inquiries.isEmpty
                   ? const _EmptyHint(
                       icon: Icons.forum_outlined,
-                      text: 'Customer enquiries for your products will appear here.',
+                      text:
+                          'Customer enquiries for your products will appear here.',
                     )
                   : Column(
                       children: [
@@ -101,12 +108,14 @@ class ShopkeeperHomePage extends ConsumerWidget {
                 padding: AppSpacing.screenPadding,
                 child: _EmptyHint(
                   icon: Icons.inventory_2_outlined,
-                  text: 'Add your first product so customers can discover your shop.',
+                  text:
+                      'Add your first product so customers can discover your shop.',
                   action: PrimaryButton(
                     label: 'Add product',
                     icon: Icons.add_rounded,
                     expand: false,
-                    onPressed: () => context.push(AppRoutes.shopkeeperAddProduct),
+                    onPressed: () =>
+                        context.push(AppRoutes.shopkeeperAddProduct),
                   ),
                 ),
               )
@@ -117,8 +126,10 @@ class ShopkeeperHomePage extends ConsumerWidget {
                   scrollDirection: Axis.horizontal,
                   padding: AppSpacing.screenPadding,
                   itemCount: products.length,
-                  separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.gridGap),
-                  itemBuilder: (_, i) => ShopProductMiniCard(product: products[i]),
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(width: AppSpacing.gridGap),
+                  itemBuilder: (_, i) =>
+                      ShopProductMiniCard(product: products[i]),
                 ),
               ),
             const SizedBox(height: AppSpacing.xxxl),
@@ -135,7 +146,8 @@ class _StatsGrid extends StatelessWidget {
 
   const _StatsGrid({required this.products, required this.inquiries});
 
-  int _count(ShopInquiryStatus s) => inquiries.where((e) => e.status == s).length;
+  int _count(ShopInquiryStatus s) =>
+      inquiries.where((e) => e.status == s).length;
 
   @override
   Widget build(BuildContext context) {
@@ -153,8 +165,18 @@ class _StatsGrid extends StatelessWidget {
         '${_count(ShopInquiryStatus.newInquiry)}',
         'New inquiries',
       ),
-      (Icons.forum_rounded, AppColors.secondary, '${inquiries.length}', 'Total inquiries'),
-      (Icons.verified_rounded, AppColors.success, '${_count(ShopInquiryStatus.converted)}', 'Converted'),
+      (
+        Icons.forum_rounded,
+        AppColors.secondary,
+        '${inquiries.length}',
+        'Total inquiries',
+      ),
+      (
+        Icons.verified_rounded,
+        AppColors.success,
+        '${_count(ShopInquiryStatus.converted)}',
+        'Converted',
+      ),
     ];
 
     return GridView.count(
@@ -190,7 +212,10 @@ class _StatsGrid extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.center,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(s.$3, style: AppTextStyles.headline.copyWith(fontSize: 20)),
+                      Text(
+                        s.$3,
+                        style: AppTextStyles.headline.copyWith(fontSize: 20),
+                      ),
                       Text(
                         s.$4,
                         maxLines: 1,
@@ -222,7 +247,12 @@ class _QuickActions extends StatelessWidget {
         AppColors.primary,
         () => context.push(AppRoutes.shopkeeperAddProduct),
       ),
-      (Icons.forum_rounded, 'Inquiries', AppColors.info, () => context.go(AppRoutes.shopkeeperInquiries)),
+      (
+        Icons.forum_rounded,
+        'Inquiries',
+        AppColors.info,
+        () => context.go(AppRoutes.shopkeeperInquiries),
+      ),
       (
         Icons.edit_note_rounded,
         'Edit shop',
@@ -234,10 +264,16 @@ class _QuickActions extends StatelessWidget {
         'Share shop',
         AppColors.success,
         () {
-          Clipboard.setData(ClipboardData(text: '${account.shopName} on Nukkad Mart · ${account.location}'));
+          Clipboard.setData(
+            ClipboardData(
+              text: '${account.shopName} on Nukkad Mart · ${account.location}',
+            ),
+          );
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(
-              content: Text('Shop details copied. Your public shop link will be available after approval.'),
+              content: Text(
+                'Shop details copied. Your public shop link will be available after approval.',
+              ),
             ),
           );
         },
@@ -247,7 +283,10 @@ class _QuickActions extends StatelessWidget {
     return Padding(
       padding: AppSpacing.screenPadding,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg, horizontal: AppSpacing.xs),
+        padding: const EdgeInsets.symmetric(
+          vertical: AppSpacing.lg,
+          horizontal: AppSpacing.xs,
+        ),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: AppRadius.xlAll,
@@ -261,7 +300,9 @@ class _QuickActions extends StatelessWidget {
                   onTap: a.$4,
                   borderRadius: AppRadius.mdAll,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.xs,
+                    ),
                     child: Column(
                       children: [
                         Container(
@@ -316,8 +357,15 @@ class _EmptyHint extends StatelessWidget {
         children: [
           Icon(icon, color: AppColors.textMuted, size: 30),
           const SizedBox(height: AppSpacing.sm),
-          Text(text, textAlign: TextAlign.center, style: AppTextStyles.bodyMedium),
-          if (action != null) ...[const SizedBox(height: AppSpacing.md), action!],
+          Text(
+            text,
+            textAlign: TextAlign.center,
+            style: AppTextStyles.bodyMedium,
+          ),
+          if (action != null) ...[
+            const SizedBox(height: AppSpacing.md),
+            action!,
+          ],
         ],
       ),
     );

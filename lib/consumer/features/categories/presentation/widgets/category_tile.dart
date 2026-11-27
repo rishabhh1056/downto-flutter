@@ -10,7 +10,12 @@ class CategoryTile extends StatelessWidget {
   final String iconKey;
   final VoidCallback onTap;
 
-  const CategoryTile({super.key, required this.label, required this.iconKey, required this.onTap});
+  const CategoryTile({
+    super.key,
+    required this.label,
+    required this.iconKey,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {

@@ -20,7 +20,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
     navigatorKey: rootNavigatorKey,
     initialLocation: AppMode.initial.homeRoute,
     // Each dashboard owns its access rules; sign-in is checked first.
-    redirect: (context, state) => consumerAuthRedirect(ref, state) ?? shopkeeperRedirect(ref, state),
+    redirect: (context, state) =>
+        consumerAuthRedirect(ref, state) ?? shopkeeperRedirect(ref, state),
     routes: [...consumerRoutes, ...shopkeeperRoutes],
     errorBuilder: (context, state) => const PlaceholderPage(
       title: 'Page not found',

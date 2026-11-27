@@ -31,7 +31,9 @@ class AppModeSwitch extends StatelessWidget {
               child: _Segment(
                 mode: mode,
                 selected: mode == current,
-                onTap: mode == current ? null : () => context.go(mode.homeRoute),
+                onTap: mode == current
+                    ? null
+                    : () => context.go(mode.homeRoute),
               ),
             ),
         ],
@@ -61,12 +63,21 @@ class _Segment extends StatelessWidget {
           duration: const Duration(milliseconds: 200),
           curve: Curves.easeOut,
           alignment: Alignment.center,
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm, vertical: 10),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: 10,
+          ),
           decoration: BoxDecoration(
             color: selected ? AppColors.surface : Colors.transparent,
             borderRadius: AppRadius.pillAll,
             boxShadow: selected
-                ? const [BoxShadow(color: Color(0x1A1F3C88), blurRadius: 8, offset: Offset(0, 2))]
+                ? const [
+                    BoxShadow(
+                      color: Color(0x1A1F3C88),
+                      blurRadius: 8,
+                      offset: Offset(0, 2),
+                    ),
+                  ]
                 : null,
           ),
           child: FittedBox(
@@ -74,7 +85,11 @@ class _Segment extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(mode.icon, size: 19, color: selected ? AppColors.primary : color),
+                Icon(
+                  mode.icon,
+                  size: 19,
+                  color: selected ? AppColors.primary : color,
+                ),
                 const SizedBox(width: 8),
                 Text(
                   mode.label,

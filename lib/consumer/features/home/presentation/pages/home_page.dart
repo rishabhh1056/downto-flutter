@@ -31,8 +31,11 @@ class HomePage extends ConsumerWidget {
       subtitle: 'Showing shops near you',
       onTitleTap: () => ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()
-        ..showSnackBar(const SnackBar(content: Text('Location selection is coming soon'))),
-      onNotificationsTap: () => context.push(AppRoutes.info(InfoPageType.notifications)),
+        ..showSnackBar(
+          const SnackBar(content: Text('Location selection is coming soon')),
+        ),
+      onNotificationsTap: () =>
+          context.push(AppRoutes.info(InfoPageType.notifications)),
       onProfileTap: () => context.go(AppRoutes.profile),
       onReelsTap: () => context.push(AppRoutes.reels),
       onSearchTap: () => context.push(AppRoutes.search),
@@ -48,11 +51,18 @@ class HomePage extends ConsumerWidget {
             ...home.when(
               skipLoadingOnReload: true,
               data: (data) => _homeSlivers(context, data),
-              loading: () => const [SliverFillRemaining(hasScrollBody: false, child: LoadingState())],
+              loading: () => const [
+                SliverFillRemaining(
+                  hasScrollBody: false,
+                  child: LoadingState(),
+                ),
+              ],
               error: (_, _) => [
                 SliverFillRemaining(
                   hasScrollBody: false,
-                  child: ErrorState(onRetry: () => ref.invalidate(homeProvider)),
+                  child: ErrorState(
+                    onRetry: () => ref.invalidate(homeProvider),
+                  ),
                 ),
               ],
             ),
@@ -80,7 +90,9 @@ class HomePage extends ConsumerWidget {
 
   List<Widget> _homeSlivers(BuildContext context, HomeData data) {
     const gap = SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xxl));
-    const headingGap = SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md));
+    const headingGap = SliverToBoxAdapter(
+      child: SizedBox(height: AppSpacing.md),
+    );
 
     return [
       SliverToBoxAdapter(
@@ -104,7 +116,10 @@ class HomePage extends ConsumerWidget {
       const SliverToBoxAdapter(child: QuickActions()),
       gap,
       SliverToBoxAdapter(
-        child: SectionHeading(title: 'Shop by category', onAction: () => context.go(AppRoutes.categories)),
+        child: SectionHeading(
+          title: 'Shop by category',
+          onAction: () => context.go(AppRoutes.categories),
+        ),
       ),
       headingGap,
       SliverToBoxAdapter(child: _CategoryGrid(categories: data.categories)),
@@ -126,8 +141,11 @@ class HomePage extends ConsumerWidget {
         SliverToBoxAdapter(
           child: SectionHeading(
             title: '${section.category.name} shops',
-            subtitle: '${section.shops.length} ${section.shops.length == 1 ? 'shop' : 'shops'} near you',
-            onAction: () => context.push(AppRoutes.shopList(categoryId: section.category.id)),
+            subtitle:
+                '${section.shops.length} ${section.shops.length == 1 ? 'shop' : 'shops'} near you',
+            onAction: () => context.push(
+              AppRoutes.shopList(categoryId: section.category.id),
+            ),
           ),
         ),
         headingGap,
@@ -156,7 +174,11 @@ class _CategoryGrid extends StatelessWidget {
           onTap: () => context.push(AppRoutes.shopList(categoryId: c.id)),
         ),
       ),
-      CategoryTile(label: 'More', iconKey: 'more', onTap: () => context.go(AppRoutes.categories)),
+      CategoryTile(
+        label: 'More',
+        iconKey: 'more',
+        onTap: () => context.go(AppRoutes.categories),
+      ),
     ];
 
     return Padding(

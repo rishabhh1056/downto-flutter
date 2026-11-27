@@ -31,7 +31,10 @@ class SectionHeading extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(title, style: AppTextStyles.titleMedium),
-                if (subtitle != null) ...[const SizedBox(height: 2), Text(subtitle!, style: AppTextStyles.bodySmall)],
+                if (subtitle != null) ...[
+                  const SizedBox(height: 2),
+                  Text(subtitle!, style: AppTextStyles.bodySmall),
+                ],
               ],
             ),
           ),
@@ -45,7 +48,10 @@ class SectionHeading extends StatelessWidget {
               ),
               child: Row(
                 mainAxisSize: MainAxisSize.min,
-                children: [Text(actionLabel), const Icon(Icons.chevron_right_rounded, size: 18)],
+                children: [
+                  Text(actionLabel),
+                  const Icon(Icons.chevron_right_rounded, size: 18),
+                ],
               ),
             ),
         ],

@@ -32,10 +32,13 @@ class _ShopInquiriesPageState extends ConsumerState<ShopInquiriesPage> {
             return const EmptyState(
               icon: Icons.forum_outlined,
               title: 'No inquiries yet',
-              message: 'When customers enquire about your products, they will appear here.',
+              message:
+                  'When customers enquire about your products, they will appear here.',
             );
           }
-          final list = _status == null ? all : all.where((e) => e.status == _status).toList();
+          final list = _status == null
+              ? all
+              : all.where((e) => e.status == _status).toList();
           return Column(
             children: [
               Container(
@@ -50,7 +53,10 @@ class _ShopInquiriesPageState extends ConsumerState<ShopInquiriesPage> {
                   children: [
                     _chip('All (${all.length})', null),
                     for (final s in ShopInquiryStatus.values)
-                      _chip('${s.label} (${all.where((e) => e.status == s).length})', s),
+                      _chip(
+                        '${s.label} (${all.where((e) => e.status == s).length})',
+                        s,
+                      ),
                   ],
                 ),
               ),
@@ -60,15 +66,19 @@ class _ShopInquiriesPageState extends ConsumerState<ShopInquiriesPage> {
                     ? EmptyState(
                         icon: Icons.filter_alt_off_outlined,
                         title: 'Nothing here',
-                        message: 'No inquiries with status "${_status!.label}".',
+                        message:
+                            'No inquiries with status "${_status!.label}".',
                       )
                     : RefreshIndicator(
-                        onRefresh: () => ref.refresh(shopInquiriesProvider.future),
+                        onRefresh: () =>
+                            ref.refresh(shopInquiriesProvider.future),
                         child: ListView.separated(
                           padding: const EdgeInsets.all(AppSpacing.screen),
                           itemCount: list.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.gridGap),
-                          itemBuilder: (_, i) => ShopInquiryCard(inquiry: list[i]),
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: AppSpacing.gridGap),
+                          itemBuilder: (_, i) =>
+                              ShopInquiryCard(inquiry: list[i]),
                         ),
                       ),
               ),

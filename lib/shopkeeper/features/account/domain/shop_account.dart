@@ -124,7 +124,9 @@ class ShopAccount {
     state: json['state'] as String? ?? '',
     pincode: json['pincode'] as String? ?? '',
     whatsapp: json['whatsapp'] as String? ?? '',
-    status: ShopStatus.values.asNameMap()[json['status']] ?? ShopStatus.underReview,
-    createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
+    status:
+        ShopStatus.values.asNameMap()[json['status']] ?? ShopStatus.underReview,
+    createdAt:
+        DateTime.tryParse(json['createdAt'] as String? ?? '') ?? DateTime.now(),
   );
 }

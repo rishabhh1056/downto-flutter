@@ -13,7 +13,9 @@ const testCustomer = CustomerProfile(
 
 /// SharedPreferences values for a signed-in customer (skips the OTP flow).
 Map<String, Object> signedInPrefs([Map<String, Object> extra = const {}]) => {
-  PrefKeys.customerAccounts: jsonEncode({testCustomer.mobile: testCustomer.toJson()}),
+  PrefKeys.customerAccounts: jsonEncode({
+    testCustomer.mobile: testCustomer.toJson(),
+  }),
   PrefKeys.customerSession: testCustomer.mobile,
   ...extra,
 };

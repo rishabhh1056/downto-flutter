@@ -53,7 +53,10 @@ class _CategoriesPageState extends ConsumerState<CategoriesPage> {
               message: 'Categories will appear here soon.',
             );
           }
-          final selected = list.firstWhere((c) => c.id == _selectedId, orElse: () => list.first);
+          final selected = list.firstWhere(
+            (c) => c.id == _selectedId,
+            orElse: () => list.first,
+          );
           return Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -64,7 +67,10 @@ class _CategoriesPageState extends ConsumerState<CategoriesPage> {
               ),
               const VerticalDivider(width: 1),
               Expanded(
-                child: _CategoryShopsPanel(key: ValueKey(selected.id), category: selected),
+                child: _CategoryShopsPanel(
+                  key: ValueKey(selected.id),
+                  category: selected,
+                ),
               ),
             ],
           );
@@ -79,7 +85,11 @@ class _CategoryRail extends StatelessWidget {
   final String selectedId;
   final ValueChanged<Category> onSelect;
 
-  const _CategoryRail({required this.categories, required this.selectedId, required this.onSelect});
+  const _CategoryRail({
+    required this.categories,
+    required this.selectedId,
+    required this.onSelect,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -96,10 +106,18 @@ class _CategoryRail extends StatelessWidget {
           return InkWell(
             onTap: () => onSelect(c),
             child: Container(
-              padding: const EdgeInsets.symmetric(vertical: AppSpacing.md, horizontal: AppSpacing.xs),
+              padding: const EdgeInsets.symmetric(
+                vertical: AppSpacing.md,
+                horizontal: AppSpacing.xs,
+              ),
               decoration: BoxDecoration(
                 color: active ? AppColors.primarySoft : null,
-                border: Border(left: BorderSide(color: active ? AppColors.primary : Colors.transparent, width: 3)),
+                border: Border(
+                  left: BorderSide(
+                    color: active ? AppColors.primary : Colors.transparent,
+                    width: 3,
+                  ),
+                ),
               ),
               child: Column(
                 children: [
@@ -107,7 +125,9 @@ class _CategoryRail extends StatelessWidget {
                     width: 44,
                     height: 44,
                     decoration: BoxDecoration(
-                      color: active ? AppColors.surface : visual.color.withValues(alpha: 0.09),
+                      color: active
+                          ? AppColors.surface
+                          : visual.color.withValues(alpha: 0.09),
                       borderRadius: AppRadius.mdAll,
                     ),
                     child: Icon(visual.icon, color: visual.color, size: 22),
@@ -141,7 +161,8 @@ class _CategoryShopsPanel extends ConsumerStatefulWidget {
   const _CategoryShopsPanel({super.key, required this.category});
 
   @override
-  ConsumerState<_CategoryShopsPanel> createState() => _CategoryShopsPanelState();
+  ConsumerState<_CategoryShopsPanel> createState() =>
+      _CategoryShopsPanelState();
 }
 
 class _CategoryShopsPanelState extends ConsumerState<_CategoryShopsPanel> {
@@ -159,11 +180,16 @@ class _CategoryShopsPanelState extends ConsumerState<_CategoryShopsPanel> {
       value: shopsAsync,
       onRetry: () => ref.invalidate(shopsByCategoryProvider(query)),
       data: (all) {
-        int countFor(String subId) => all.where((v) => v.subcategoryIds.contains(subId)).length;
+        int countFor(String subId) =>
+            all.where((v) => v.subcategoryIds.contains(subId)).length;
         // Only subcategories that actually have shops (no dead-end filters).
-        final subs = category.subcategories.where((s) => countFor(s.id) > 0).toList();
+        final subs = category.subcategories
+            .where((s) => countFor(s.id) > 0)
+            .toList();
         final subId = subs.any((s) => s.id == _subId) ? _subId : null;
-        final shops = subId == null ? all : all.where((v) => v.subcategoryIds.contains(subId)).toList();
+        final shops = subId == null
+            ? all
+            : all.where((v) => v.subcategoryIds.contains(subId)).toList();
 
         return CustomScrollView(
           slivers: [
@@ -176,10 +202,16 @@ class _CategoryShopsPanelState extends ConsumerState<_CategoryShopsPanel> {
                   height: 46,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
-                    padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
+                    padding: const EdgeInsets.fromLTRB(
+                      AppSpacing.md,
+                      AppSpacing.xs,
+                      AppSpacing.md,
+                      AppSpacing.xs,
+                    ),
                     children: [
                       _chip('All', null, subId),
-                      for (final s in subs) _chip('${s.name} (${countFor(s.id)})', s.id, subId),
+                      for (final s in subs)
+                        _chip('${s.name} (${countFor(s.id)})', s.id, subId),
                     ],
                   ),
                 ),
@@ -190,16 +222,24 @@ class _CategoryShopsPanelState extends ConsumerState<_CategoryShopsPanel> {
                 child: EmptyState(
                   icon: Icons.storefront_outlined,
                   title: 'No shops yet',
-                  message: 'Shops in this category will appear here as vendors join Nukkad Mart.',
+                  message:
+                      'Shops in this category will appear here as vendors join Nukkad Mart.',
                 ),
               )
             else
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.sm, AppSpacing.md, AppSpacing.xxxl),
+                padding: const EdgeInsets.fromLTRB(
+                  AppSpacing.md,
+                  AppSpacing.sm,
+                  AppSpacing.md,
+                  AppSpacing.xxxl,
+                ),
                 sliver: SliverList.separated(
                   itemCount: shops.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-                  itemBuilder: (_, i) => NearbyShopCard(vendor: shops[i], subcategoryId: subId),
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(height: AppSpacing.md),
+                  itemBuilder: (_, i) =>
+                      NearbyShopCard(vendor: shops[i], subcategoryId: subId),
                 ),
               ),
           ],
@@ -217,7 +257,9 @@ class _CategoryShopsPanelState extends ConsumerState<_CategoryShopsPanel> {
         selected: isSelected,
         showCheckmark: false,
         visualDensity: VisualDensity.compact,
-        side: BorderSide(color: isSelected ? AppColors.primary : AppColors.border),
+        side: BorderSide(
+          color: isSelected ? AppColors.primary : AppColors.border,
+        ),
         labelStyle: TextStyle(
           fontSize: 12,
           color: isSelected ? AppColors.primary : AppColors.textPrimary,
@@ -240,13 +282,19 @@ class _PanelHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final visual = CategoryVisual.of(category.iconKey);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.xs),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.md,
+        AppSpacing.xs,
+      ),
       child: Material(
         color: visual.color.withValues(alpha: 0.07),
         borderRadius: AppRadius.lgAll,
         child: InkWell(
           borderRadius: AppRadius.lgAll,
-          onTap: () => context.push(AppRoutes.shopList(categoryId: category.id)),
+          onTap: () =>
+              context.push(AppRoutes.shopList(categoryId: category.id)),
           child: Padding(
             padding: const EdgeInsets.all(AppSpacing.md),
             child: Row(
@@ -273,8 +321,18 @@ class _PanelHeader extends StatelessWidget {
                     ],
                   ),
                 ),
-                Text('View all', style: AppTextStyles.label.copyWith(color: AppColors.primary, fontSize: 13)),
-                const Icon(Icons.chevron_right_rounded, color: AppColors.primary, size: 20),
+                Text(
+                  'View all',
+                  style: AppTextStyles.label.copyWith(
+                    color: AppColors.primary,
+                    fontSize: 13,
+                  ),
+                ),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.primary,
+                  size: 20,
+                ),
               ],
             ),
           ),

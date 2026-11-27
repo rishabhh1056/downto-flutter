@@ -32,7 +32,10 @@ import 'package:nukkad_mart/consumer/features/vendors/presentation/pages/vendor_
 String? consumerAuthRedirect(Ref ref, GoRouterState state) {
   final path = state.uri.path;
   final auth = ref.read(authProvider);
-  final inAuthFlow = path == AppRoutes.login || path == AppRoutes.verifyOtp || path == AppRoutes.register;
+  final inAuthFlow =
+      path == AppRoutes.login ||
+      path == AppRoutes.verifyOtp ||
+      path == AppRoutes.register;
 
   if (auth.isSignedIn) return inAuthFlow ? AppRoutes.home : null;
   if (path == AppRoutes.login) return null;
@@ -53,19 +56,41 @@ final List<RouteBase> consumerRoutes = [
     builder: (context, state, shell) => ConsumerShell(navigationShell: shell),
     branches: [
       StatefulShellBranch(
-        routes: [GoRoute(path: AppRoutes.home, builder: (_, _) => const HomePage())],
+        routes: [
+          GoRoute(path: AppRoutes.home, builder: (_, _) => const HomePage()),
+        ],
       ),
       StatefulShellBranch(
-        routes: [GoRoute(path: AppRoutes.categories, builder: (_, _) => const CategoriesPage())],
+        routes: [
+          GoRoute(
+            path: AppRoutes.categories,
+            builder: (_, _) => const CategoriesPage(),
+          ),
+        ],
       ),
       StatefulShellBranch(
-        routes: [GoRoute(path: AppRoutes.wishlist, builder: (_, _) => const WishlistPage())],
+        routes: [
+          GoRoute(
+            path: AppRoutes.wishlist,
+            builder: (_, _) => const WishlistPage(),
+          ),
+        ],
       ),
       StatefulShellBranch(
-        routes: [GoRoute(path: AppRoutes.inquiries, builder: (_, _) => const MyInquiriesPage())],
+        routes: [
+          GoRoute(
+            path: AppRoutes.inquiries,
+            builder: (_, _) => const MyInquiriesPage(),
+          ),
+        ],
       ),
       StatefulShellBranch(
-        routes: [GoRoute(path: AppRoutes.profile, builder: (_, _) => const ProfilePage())],
+        routes: [
+          GoRoute(
+            path: AppRoutes.profile,
+            builder: (_, _) => const ProfilePage(),
+          ),
+        ],
       ),
     ],
   ),
@@ -86,11 +111,13 @@ final List<RouteBase> consumerRoutes = [
   ),
   GoRoute(
     path: '/product/:id',
-    builder: (_, state) => ProductDetailPage(productId: state.pathParameters['id']!),
+    builder: (_, state) =>
+        ProductDetailPage(productId: state.pathParameters['id']!),
     routes: [
       GoRoute(
         path: 'enquire',
-        builder: (_, state) => InquiryFormPage(productId: state.pathParameters['id']!),
+        builder: (_, state) =>
+            InquiryFormPage(productId: state.pathParameters['id']!),
       ),
     ],
   ),
@@ -103,11 +130,13 @@ final List<RouteBase> consumerRoutes = [
   ),
   GoRoute(
     path: '/inquiry/:id',
-    builder: (_, state) => InquiryDetailPage(inquiryId: state.pathParameters['id']!),
+    builder: (_, state) =>
+        InquiryDetailPage(inquiryId: state.pathParameters['id']!),
   ),
   GoRoute(
     path: AppRoutes.reels,
-    builder: (_, state) => ReelsPage(vendorId: state.uri.queryParameters['shop']),
+    builder: (_, state) =>
+        ReelsPage(vendorId: state.uri.queryParameters['shop']),
   ),
   GoRoute(
     path: AppRoutes.shops,
@@ -116,16 +145,25 @@ final List<RouteBase> consumerRoutes = [
       subcategoryId: state.uri.queryParameters['sub'],
     ),
   ),
-  GoRoute(path: AppRoutes.referral, builder: (_, _) => const ReferralDashboardPage()),
-  GoRoute(path: AppRoutes.editProfile, builder: (_, _) => const EditProfilePage()),
+  GoRoute(
+    path: AppRoutes.referral,
+    builder: (_, _) => const ReferralDashboardPage(),
+  ),
+  GoRoute(
+    path: AppRoutes.editProfile,
+    builder: (_, _) => const EditProfilePage(),
+  ),
   GoRoute(
     path: '/info/:type',
     builder: (_, state) {
-      final type = InfoPageType.values.asNameMap()[state.pathParameters['type']];
+      final type = InfoPageType.values
+          .asNameMap()[state.pathParameters['type']];
       return PlaceholderPage(
         title: type?.title ?? 'Information',
         icon: _infoIcon(type),
-        illustration: type == InfoPageType.about ? const AppLogo(height: 56) : null,
+        illustration: type == InfoPageType.about
+            ? const AppLogo(height: 56)
+            : null,
         message: _infoMessage(type),
       );
     },
@@ -144,13 +182,18 @@ IconData _infoIcon(InfoPageType? type) => switch (type) {
 };
 
 String _infoMessage(InfoPageType? type) => switch (type) {
-  InfoPageType.notifications => 'You\'re all caught up. Updates on your inquiries will appear here.',
-  InfoPageType.earnings => 'Referral earnings will be available when the referral program launches.',
-  InfoPageType.wallet => 'Your wallet will be available when the referral program launches.',
+  InfoPageType.notifications =>
+    'You\'re all caught up. Updates on your inquiries will appear here.',
+  InfoPageType.earnings =>
+    'Referral earnings will be available when the referral program launches.',
+  InfoPageType.wallet =>
+    'Your wallet will be available when the referral program launches.',
   InfoPageType.settings => 'App settings are coming soon.',
   InfoPageType.about =>
     'Nukkad Mart helps you discover products from trusted local vendors and connect with them directly.',
-  InfoPageType.privacy => 'Our privacy policy will be published here before launch.',
-  InfoPageType.terms => 'Terms & conditions will be published here before launch.',
+  InfoPageType.privacy =>
+    'Our privacy policy will be published here before launch.',
+  InfoPageType.terms =>
+    'Terms & conditions will be published here before launch.',
   null => 'This page is coming soon.',
 };

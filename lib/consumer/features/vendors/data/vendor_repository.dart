@@ -8,7 +8,11 @@ abstract class VendorRepository {
   /// Shops of one category, optionally only those dealing in [subcategoryId],
   /// nearest first. Until real location exists, shops in [nearCity] come
   /// first (then by rating); an API will sort by distance instead.
-  Future<List<Vendor>> getVendorsByCategory(String categoryId, {String? subcategoryId, String? nearCity});
+  Future<List<Vendor>> getVendorsByCategory(
+    String categoryId, {
+    String? subcategoryId,
+    String? nearCity,
+  });
   Future<Vendor?> getVendorById(String id);
   Future<List<Vendor>> searchVendors(String query);
 }
@@ -32,7 +36,11 @@ class MockVendorRepository implements VendorRepository {
   }
 
   @override
-  Future<List<Vendor>> getVendorsByCategory(String categoryId, {String? subcategoryId, String? nearCity}) async {
+  Future<List<Vendor>> getVendorsByCategory(
+    String categoryId, {
+    String? subcategoryId,
+    String? nearCity,
+  }) async {
     await Future<void>.delayed(_latency);
     final city = nearCity?.toLowerCase();
     int rank(Vendor v) => v.city.toLowerCase() == city ? 0 : 1;
@@ -40,11 +48,14 @@ class MockVendorRepository implements VendorRepository {
         .where(
           (v) =>
               v.categoryId == categoryId &&
-              (subcategoryId == null || v.subcategoryIds.contains(subcategoryId)),
+              (subcategoryId == null ||
+                  v.subcategoryIds.contains(subcategoryId)),
         )
         .toList()
       ..sort((a, b) {
-        final byDistance = (a.distanceKm ?? double.infinity).compareTo(b.distanceKm ?? double.infinity);
+        final byDistance = (a.distanceKm ?? double.infinity).compareTo(
+          b.distanceKm ?? double.infinity,
+        );
         if (byDistance != 0) return byDistance;
         final byCity = rank(a).compareTo(rank(b));
         return byCity != 0 ? byCity : b.rating.compareTo(a.rating);

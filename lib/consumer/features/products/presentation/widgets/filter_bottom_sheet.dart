@@ -31,7 +31,10 @@ Future<ProductFilter?> showProductFilterSheet(
 }
 
 /// Opens the sort sheet; resolves with the chosen sort, or null.
-Future<ProductSort?> showProductSortSheet(BuildContext context, ProductSort current) {
+Future<ProductSort?> showProductSortSheet(
+  BuildContext context,
+  ProductSort current,
+) {
   return showModalBottomSheet<ProductSort>(
     context: context,
     builder: (context) => SafeArea(
@@ -40,7 +43,12 @@ Future<ProductSort?> showProductSortSheet(BuildContext context, ProductSort curr
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           const Padding(
-            padding: EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.screen, AppSpacing.sm),
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.screen,
+              0,
+              AppSpacing.screen,
+              AppSpacing.sm,
+            ),
             child: Text('Sort by', style: AppTextStyles.titleMedium),
           ),
           RadioGroup<ProductSort>(
@@ -94,7 +102,8 @@ class _FilterSheetState extends State<_FilterSheet> {
     return null;
   }
 
-  List<String> get _cities => (widget.vendors.map((v) => v.city).toSet().toList()..sort());
+  List<String> get _cities =>
+      (widget.vendors.map((v) => v.city).toSet().toList()..sort());
 
   void _reset() {
     setState(() {
@@ -112,15 +121,24 @@ class _FilterSheetState extends State<_FilterSheet> {
     final category = _category;
 
     return ConstrainedBox(
-      constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.85),
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * 0.85,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Padding(
-            padding: const EdgeInsets.fromLTRB(AppSpacing.screen, 0, AppSpacing.sm, 0),
+            padding: const EdgeInsets.fromLTRB(
+              AppSpacing.screen,
+              0,
+              AppSpacing.sm,
+              0,
+            ),
             child: Row(
               children: [
-                const Expanded(child: Text('Filters', style: AppTextStyles.titleMedium)),
+                const Expanded(
+                  child: Text('Filters', style: AppTextStyles.titleMedium),
+                ),
                 TextButton(onPressed: _reset, child: const Text('Clear all')),
               ],
             ),
@@ -134,40 +152,54 @@ class _FilterSheetState extends State<_FilterSheet> {
                 if (!widget.lockCategory) ...[
                   _title('Category'),
                   _chips<String>(
-                    options: widget.categories.map((c) => (c.id, c.name)).toList(),
+                    options: widget.categories
+                        .map((c) => (c.id, c.name))
+                        .toList(),
                     selected: _f.categoryId,
                     onSelected: (id) => setState(() {
-                      _f = _f.copyWith(categoryId: () => id, subcategoryId: () => null);
+                      _f = _f.copyWith(
+                        categoryId: () => id,
+                        subcategoryId: () => null,
+                      );
                     }),
                   ),
                 ],
                 if (category != null && category.subcategories.isNotEmpty) ...[
                   _title('Subcategory'),
                   _chips<String>(
-                    options: category.subcategories.map((s) => (s.id, s.name)).toList(),
+                    options: category.subcategories
+                        .map((s) => (s.id, s.name))
+                        .toList(),
                     selected: _f.subcategoryId,
-                    onSelected: (id) => setState(() => _f = _f.copyWith(subcategoryId: () => id)),
+                    onSelected: (id) => setState(
+                      () => _f = _f.copyWith(subcategoryId: () => id),
+                    ),
                   ),
                 ],
                 _title('Price range'),
                 _chips<PriceRange>(
                   options: PriceRange.values.map((p) => (p, p.label)).toList(),
                   selected: _f.priceRange,
-                  onSelected: (p) => setState(() => _f = _f.copyWith(priceRange: () => p)),
+                  onSelected: (p) =>
+                      setState(() => _f = _f.copyWith(priceRange: () => p)),
                 ),
                 if (!widget.lockVendor) ...[
                   _title('Vendor'),
                   _chips<String>(
-                    options: widget.vendors.map((v) => (v.id, v.shopName)).toList(),
+                    options: widget.vendors
+                        .map((v) => (v.id, v.shopName))
+                        .toList(),
                     selected: _f.vendorId,
-                    onSelected: (id) => setState(() => _f = _f.copyWith(vendorId: () => id)),
+                    onSelected: (id) =>
+                        setState(() => _f = _f.copyWith(vendorId: () => id)),
                   ),
                 ],
                 _title('Location', trailing: 'City-level for now'),
                 _chips<String>(
                   options: _cities.map((c) => (c, c)).toList(),
                   selected: _f.city,
-                  onSelected: (c) => setState(() => _f = _f.copyWith(city: () => c)),
+                  onSelected: (c) =>
+                      setState(() => _f = _f.copyWith(city: () => c)),
                 ),
               ],
             ),
@@ -177,7 +209,10 @@ class _FilterSheetState extends State<_FilterSheet> {
             top: false,
             child: Padding(
               padding: const EdgeInsets.all(AppSpacing.screen),
-              child: PrimaryButton(label: 'Apply filters', onPressed: () => Navigator.pop(context, _f)),
+              child: PrimaryButton(
+                label: 'Apply filters',
+                onPressed: () => Navigator.pop(context, _f),
+              ),
             ),
           ),
         ],
@@ -192,7 +227,10 @@ class _FilterSheetState extends State<_FilterSheet> {
         Text(text, style: AppTextStyles.titleSmall),
         if (trailing != null) ...[
           const SizedBox(width: AppSpacing.sm),
-          Text(trailing, style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted)),
+          Text(
+            trailing,
+            style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted),
+          ),
         ],
       ],
     ),
@@ -217,7 +255,9 @@ class _FilterSheetState extends State<_FilterSheet> {
             color: isSelected ? AppColors.primary : AppColors.textPrimary,
             fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
           ),
-          side: BorderSide(color: isSelected ? AppColors.primary : AppColors.border),
+          side: BorderSide(
+            color: isSelected ? AppColors.primary : AppColors.border,
+          ),
           onSelected: (_) => onSelected(isSelected ? null : o.$1),
         );
       }).toList(),

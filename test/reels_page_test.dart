@@ -5,11 +5,15 @@ import 'package:nukkad_mart/consumer/features/reels/data/reel_repository.dart';
 import 'package:nukkad_mart/consumer/features/reels/presentation/pages/reels_page.dart';
 
 void main() {
-  testWidgets('Reels page shows close button and shop details overlay', (tester) async {
+  testWidgets('Reels page shows close button and shop details overlay', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(400, 860));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: ReelsPage())));
+    await tester.pumpWidget(
+      const ProviderScope(child: MaterialApp(home: ReelsPage())),
+    );
     await tester.pump(const Duration(seconds: 1));
 
     expect(find.byIcon(Icons.close_rounded), findsOneWidget);
@@ -17,11 +21,17 @@ void main() {
     expect(find.text('Visit shop'), findsOneWidget);
   });
 
-  testWidgets('Shop reels show only that shop and no "Visit shop" link', (tester) async {
+  testWidgets('Shop reels show only that shop and no "Visit shop" link', (
+    tester,
+  ) async {
     await tester.binding.setSurfaceSize(const Size(400, 860));
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
-    await tester.pumpWidget(const ProviderScope(child: MaterialApp(home: ReelsPage(vendorId: 'v_balaji'))));
+    await tester.pumpWidget(
+      const ProviderScope(
+        child: MaterialApp(home: ReelsPage(vendorId: 'v_balaji')),
+      ),
+    );
     await tester.pump(const Duration(seconds: 1));
 
     // Title + overlay both name the shop; other shops never appear.

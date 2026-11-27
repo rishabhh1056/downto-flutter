@@ -35,7 +35,9 @@ class ProductDetailPage extends ConsumerWidget {
       loading: () => Scaffold(appBar: AppBar(), body: const LoadingState()),
       error: (_, _) => Scaffold(
         appBar: AppBar(),
-        body: ErrorState(onRetry: () => ref.invalidate(productByIdProvider(productId))),
+        body: ErrorState(
+          onRetry: () => ref.invalidate(productByIdProvider(productId)),
+        ),
       ),
       data: (product) {
         if (product == null) {
@@ -63,13 +65,19 @@ class _ProductDetailView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final categoryName = ref.watch(categoryByIdProvider(product.categoryId)).value?.name;
-    final similar = ref.watch(similarProductsProvider(product.id)).value ?? const [];
+    final categoryName = ref
+        .watch(categoryByIdProvider(product.categoryId))
+        .value
+        ?.name;
+    final similar =
+        ref.watch(similarProductsProvider(product.id)).value ?? const [];
 
     return Scaffold(
       appBar: AppBar(
         title: const Text('Product details'),
-        actions: [WishlistButton(productId: product.id, overlay: false, size: 24)],
+        actions: [
+          WishlistButton(productId: product.id, overlay: false, size: 24),
+        ],
       ),
       body: ListView(
         padding: EdgeInsets.zero,
@@ -89,16 +97,25 @@ class _ProductDetailView extends ConsumerWidget {
                 if (categoryName != null)
                   Text(
                     categoryName.toUpperCase(),
-                    style: AppTextStyles.labelSmall.copyWith(color: AppColors.primary, letterSpacing: 0.6),
+                    style: AppTextStyles.labelSmall.copyWith(
+                      color: AppColors.primary,
+                      letterSpacing: 0.6,
+                    ),
                   ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(product.name, style: AppTextStyles.titleLarge),
                 const SizedBox(height: AppSpacing.md),
-                PriceText(price: product.price, mrp: product.mrp, size: PriceTextSize.large),
+                PriceText(
+                  price: product.price,
+                  mrp: product.mrp,
+                  size: PriceTextSize.large,
+                ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   'Final price & availability are confirmed by the vendor.',
-                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted),
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.textMuted,
+                  ),
                 ),
               ],
             ),
@@ -110,7 +127,9 @@ class _ProductDetailView extends ConsumerWidget {
             title: 'Description',
             child: Text(
               product.description,
-              style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textPrimary),
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
           if (product.specifications.isNotEmpty) ...[
@@ -163,8 +182,14 @@ class _ImageCarouselState extends State<_ImageCarousel> {
               bottom: AppSpacing.md,
               right: AppSpacing.md,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: const BoxDecoration(color: AppColors.scrim, borderRadius: AppRadius.pillAll),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 4,
+                ),
+                decoration: const BoxDecoration(
+                  color: AppColors.scrim,
+                  borderRadius: AppRadius.pillAll,
+                ),
                 child: Text(
                   '${_index + 1}/${images.length}',
                   style: AppTextStyles.labelSmall.copyWith(color: Colors.white),
@@ -217,15 +242,25 @@ class _SpecsTable extends StatelessWidget {
         children: [
           for (var i = 0; i < specs.length; i++)
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: 10,
+              ),
               decoration: BoxDecoration(
-                color: i.isEven ? AppColors.surfaceMuted.withValues(alpha: 0.6) : null,
-                border: i == 0 ? null : const Border(top: BorderSide(color: AppColors.border)),
+                color: i.isEven
+                    ? AppColors.surfaceMuted.withValues(alpha: 0.6)
+                    : null,
+                border: i == 0
+                    ? null
+                    : const Border(top: BorderSide(color: AppColors.border)),
               ),
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(width: 120, child: Text(specs[i].label, style: AppTextStyles.bodySmall)),
+                  SizedBox(
+                    width: 120,
+                    child: Text(specs[i].label, style: AppTextStyles.bodySmall),
+                  ),
                   Expanded(
                     child: Text(
                       specs[i].value,
@@ -259,13 +294,22 @@ class _VendorSection extends StatelessWidget {
           padding: const EdgeInsets.all(AppSpacing.screen),
           child: Row(
             children: [
-              InitialsAvatar(name: vendor.shopName, imageUrl: vendor.logoUrl, size: 48),
+              InitialsAvatar(
+                name: vendor.shopName,
+                imageUrl: vendor.logoUrl,
+                size: 48,
+              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Sold by', style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted)),
+                    Text(
+                      'Sold by',
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: AppColors.textMuted,
+                      ),
+                    ),
                     Row(
                       children: [
                         Flexible(
@@ -278,14 +322,22 @@ class _VendorSection extends StatelessWidget {
                         ),
                         if (vendor.isVerified) ...[
                           const SizedBox(width: 4),
-                          const Icon(Icons.verified_rounded, size: 15, color: AppColors.info),
+                          const Icon(
+                            Icons.verified_rounded,
+                            size: 15,
+                            color: AppColors.info,
+                          ),
                         ],
                       ],
                     ),
                     const SizedBox(height: 2),
                     Row(
                       children: [
-                        const Icon(Icons.location_on_outlined, size: 14, color: AppColors.textMuted),
+                        const Icon(
+                          Icons.location_on_outlined,
+                          size: 14,
+                          color: AppColors.textMuted,
+                        ),
                         const SizedBox(width: 2),
                         Expanded(
                           child: Text(
@@ -300,8 +352,18 @@ class _VendorSection extends StatelessWidget {
                   ],
                 ),
               ),
-              Text('Visit shop', style: AppTextStyles.label.copyWith(color: AppColors.primary, fontSize: 13)),
-              const Icon(Icons.chevron_right_rounded, color: AppColors.primary, size: 20),
+              Text(
+                'Visit shop',
+                style: AppTextStyles.label.copyWith(
+                  color: AppColors.primary,
+                  fontSize: 13,
+                ),
+              ),
+              const Icon(
+                Icons.chevron_right_rounded,
+                color: AppColors.primary,
+                size: 20,
+              ),
             ],
           ),
         ),
@@ -339,7 +401,9 @@ class _ActionBar extends StatelessWidget {
                 icon: Icons.call_outlined,
                 tooltip: 'Call vendor',
                 color: AppColors.primary,
-                onTap: v == null ? null : () => ContactLauncher.call(context, v.phone),
+                onTap: v == null
+                    ? null
+                    : () => ContactLauncher.call(context, v.phone),
               ),
               const SizedBox(width: AppSpacing.sm),
               _SquareAction(
@@ -351,7 +415,8 @@ class _ActionBar extends StatelessWidget {
                     : () => ContactLauncher.whatsApp(
                         context,
                         v.whatsapp,
-                        message: 'Hi ${v.shopName}, I\'m interested in "${product.name}" listed on Nukkad Mart.',
+                        message:
+                            'Hi ${v.shopName}, I\'m interested in "${product.name}" listed on Nukkad Mart.',
                       ),
               ),
               const SizedBox(width: AppSpacing.md),
@@ -376,7 +441,12 @@ class _SquareAction extends StatelessWidget {
   final Color color;
   final VoidCallback? onTap;
 
-  const _SquareAction({required this.icon, required this.tooltip, required this.color, this.onTap});
+  const _SquareAction({
+    required this.icon,
+    required this.tooltip,
+    required this.color,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -390,8 +460,14 @@ class _SquareAction extends StatelessWidget {
         ),
         child: InkWell(
           onTap: onTap,
-          customBorder: const RoundedRectangleBorder(borderRadius: AppRadius.mdAll),
-          child: SizedBox(width: 48, height: 48, child: Icon(icon, color: color, size: 22)),
+          customBorder: const RoundedRectangleBorder(
+            borderRadius: AppRadius.mdAll,
+          ),
+          child: SizedBox(
+            width: 48,
+            height: 48,
+            child: Icon(icon, color: color, size: 22),
+          ),
         ),
       ),
     );

@@ -77,14 +77,16 @@ class MockAuthRepository implements AuthRepository {
   }
 
   @override
-  Future<void> sendOtp(String mobile) => Future<void>.delayed(const Duration(milliseconds: 800));
+  Future<void> sendOtp(String mobile) =>
+      Future<void>.delayed(const Duration(milliseconds: 800));
 
   @override
   Future<CustomerProfile?> verifyOtp(String mobile, String otp) async {
     await Future<void>.delayed(const Duration(milliseconds: 800));
     if (otp != demoOtp) throw const InvalidOtpException();
     final existing = _account(mobile);
-    if (existing != null) await _prefs.setString(PrefKeys.customerSession, mobile);
+    if (existing != null)
+      await _prefs.setString(PrefKeys.customerSession, mobile);
     return existing;
   }
 

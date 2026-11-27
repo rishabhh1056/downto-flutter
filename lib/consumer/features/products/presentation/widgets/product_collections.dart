@@ -4,10 +4,15 @@ import 'package:nukkad_mart/consumer/features/products/domain/product.dart';
 import 'product_card.dart';
 
 /// Grid delegate that sizes tiles so the square image + info block never overflow.
-SliverGridDelegate productGridDelegate(BuildContext context, {double horizontalPadding = AppSpacing.screen}) {
+SliverGridDelegate productGridDelegate(
+  BuildContext context, {
+  double horizontalPadding = AppSpacing.screen,
+}) {
   final width = MediaQuery.sizeOf(context).width;
   final columns = width >= 900 ? 4 : (width >= 600 ? 3 : 2);
-  final tileWidth = (width - horizontalPadding * 2 - AppSpacing.gridGap * (columns - 1)) / columns;
+  final tileWidth =
+      (width - horizontalPadding * 2 - AppSpacing.gridGap * (columns - 1)) /
+      columns;
   return SliverGridDelegateWithFixedCrossAxisCount(
     crossAxisCount: columns,
     mainAxisSpacing: AppSpacing.gridGap,
@@ -42,7 +47,11 @@ class HorizontalProductList extends StatelessWidget {
   final List<Product> products;
   final double cardWidth;
 
-  const HorizontalProductList({super.key, required this.products, this.cardWidth = 160});
+  const HorizontalProductList({
+    super.key,
+    required this.products,
+    this.cardWidth = 160,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -53,7 +62,8 @@ class HorizontalProductList extends StatelessWidget {
         padding: AppSpacing.screenPadding,
         itemCount: products.length,
         separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.gridGap),
-        itemBuilder: (context, i) => ProductCard(product: products[i], width: cardWidth),
+        itemBuilder: (context, i) =>
+            ProductCard(product: products[i], width: cardWidth),
       ),
     );
   }

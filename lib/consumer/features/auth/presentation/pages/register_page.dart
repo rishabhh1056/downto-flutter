@@ -27,7 +27,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
   final _email = TextEditingController();
   final _pincode = TextEditingController();
   late final String _mobile = ref.read(authProvider).verifiedMobile ?? '';
-  late final _mobileField = TextEditingController(text: Formatters.phone(_mobile));
+  late final _mobileField = TextEditingController(
+    text: Formatters.phone(_mobile),
+  );
   bool _saving = false;
 
   @override
@@ -57,9 +59,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
       if (mounted) context.go(AppRoutes.home);
     } catch (_) {
       if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Could not create your account. Please try again.')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not create your account. Please try again.'),
+          ),
+        );
       }
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -71,7 +75,9 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     return AuthScaffold(
       step: 'Step 3 of 3',
       title: 'Create your account',
-      subtitle: const Text('Just a few details so shops can reply to your enquiries.'),
+      subtitle: const Text(
+        'Just a few details so shops can reply to your enquiries.',
+      ),
       onBack: () => context.go(AppRoutes.login),
       backTooltip: 'Use a different number',
       child: Form(
@@ -113,7 +119,10 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               validator: Validators.pincode,
               keyboardType: TextInputType.number,
               textInputAction: TextInputAction.next,
-              inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+              inputFormatters: [
+                FilteringTextInputFormatter.digitsOnly,
+                LengthLimitingTextInputFormatter(6),
+              ],
             ),
             const SizedBox(height: AppSpacing.lg),
             AppTextField(
@@ -125,7 +134,11 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               textInputAction: TextInputAction.done,
             ),
             const SizedBox(height: AppSpacing.xxl),
-            PrimaryButton(label: 'Create account', isLoading: _saving, onPressed: _register),
+            PrimaryButton(
+              label: 'Create account',
+              isLoading: _saving,
+              onPressed: _register,
+            ),
           ],
         ),
       ),

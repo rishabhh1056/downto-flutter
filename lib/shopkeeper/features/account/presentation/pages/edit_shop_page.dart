@@ -18,7 +18,9 @@ class EditShopPage extends ConsumerWidget {
     final account = ref.watch(shopAccountProvider);
     return Scaffold(
       appBar: AppBar(title: const Text('Edit shop')),
-      body: account == null ? const SizedBox.shrink() : _EditShopForm(account: account),
+      body: account == null
+          ? const SizedBox.shrink()
+          : _EditShopForm(account: account),
     );
   }
 }
@@ -51,9 +53,13 @@ class _EditShopFormState extends ConsumerState<_EditShopForm> {
       final a = widget.account;
       await ref
           .read(shopAccountProvider.notifier)
-          .update(_data.toAccount(id: a.id, createdAt: a.createdAt, status: a.status));
+          .update(
+            _data.toAccount(id: a.id, createdAt: a.createdAt, status: a.status),
+          );
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Shop details updated')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('Shop details updated')));
       context.pop();
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -92,7 +98,11 @@ class _EditShopFormState extends ConsumerState<_EditShopForm> {
               top: false,
               child: Padding(
                 padding: const EdgeInsets.all(AppSpacing.screen),
-                child: PrimaryButton(label: 'Save changes', isLoading: _saving, onPressed: _save),
+                child: PrimaryButton(
+                  label: 'Save changes',
+                  isLoading: _saving,
+                  onPressed: _save,
+                ),
               ),
             ),
           ),

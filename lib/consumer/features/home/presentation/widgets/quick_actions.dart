@@ -12,10 +12,30 @@ class QuickActions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final actions = <(IconData, String, Color, VoidCallback)>[
-      (Icons.card_giftcard_rounded, 'Refer', AppColors.secondary, () => context.push(AppRoutes.referral)),
-      (Icons.storefront_rounded, 'All Shops', const Color(0xFF6A3FB5), () => context.push(AppRoutes.shops)),
-      (Icons.favorite_rounded, 'Wishlist', AppColors.wishlist, () => context.go(AppRoutes.wishlist)),
-      (Icons.forum_rounded, 'Inquiries', AppColors.info, () => context.go(AppRoutes.inquiries)),
+      (
+        Icons.card_giftcard_rounded,
+        'Refer',
+        AppColors.secondary,
+        () => context.push(AppRoutes.referral),
+      ),
+      (
+        Icons.storefront_rounded,
+        'All Shops',
+        const Color(0xFF6A3FB5),
+        () => context.push(AppRoutes.shops),
+      ),
+      (
+        Icons.favorite_rounded,
+        'Wishlist',
+        AppColors.wishlist,
+        () => context.go(AppRoutes.wishlist),
+      ),
+      (
+        Icons.forum_rounded,
+        'Inquiries',
+        AppColors.info,
+        () => context.go(AppRoutes.inquiries),
+      ),
       (
         Icons.account_balance_wallet_rounded,
         'Wallet',
@@ -27,7 +47,10 @@ class QuickActions extends StatelessWidget {
     return Padding(
       padding: AppSpacing.screenPadding,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: AppSpacing.lg, horizontal: AppSpacing.xs),
+        padding: const EdgeInsets.symmetric(
+          vertical: AppSpacing.lg,
+          horizontal: AppSpacing.xs,
+        ),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: AppRadius.xlAll,
@@ -41,7 +64,9 @@ class QuickActions extends StatelessWidget {
                   onTap: a.$4,
                   borderRadius: AppRadius.mdAll,
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                    padding: const EdgeInsets.symmetric(
+                      vertical: AppSpacing.xs,
+                    ),
                     child: Column(
                       children: [
                         Container(

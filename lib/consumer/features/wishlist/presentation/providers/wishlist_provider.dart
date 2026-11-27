@@ -29,7 +29,9 @@ class WishlistNotifier extends AsyncNotifier<Set<String>> {
   }
 }
 
-final wishlistProvider = AsyncNotifierProvider<WishlistNotifier, Set<String>>(WishlistNotifier.new);
+final wishlistProvider = AsyncNotifierProvider<WishlistNotifier, Set<String>>(
+  WishlistNotifier.new,
+);
 
 /// Wishlisted products, in the same order as the catalogue.
 final wishlistProductsProvider = FutureProvider<List<Product>>((ref) async {
@@ -38,4 +40,6 @@ final wishlistProductsProvider = FutureProvider<List<Product>>((ref) async {
   return ref.watch(productRepositoryProvider).getProductsByIds(ids);
 });
 
-final wishlistCountProvider = Provider<int>((ref) => ref.watch(wishlistProvider).value?.length ?? 0);
+final wishlistCountProvider = Provider<int>(
+  (ref) => ref.watch(wishlistProvider).value?.length ?? 0,
+);

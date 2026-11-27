@@ -23,14 +23,30 @@ class Formatters {
       if (rest.isNotEmpty) parts.insert(0, rest);
       grouped = '${parts.join(',')},$last3';
     }
-    final value = withSymbol ? '${AppConstants.currencySymbol}$grouped' : grouped;
+    final value = withSymbol
+        ? '${AppConstants.currencySymbol}$grouped'
+        : grouped;
     return negative ? '-$value' : value;
   }
 
-  static const _months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  static const _months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
 
   /// e.g. 19 Nov 2026
-  static String date(DateTime d) => '${d.day} ${_months[d.month - 1]} ${d.year}';
+  static String date(DateTime d) =>
+      '${d.day} ${_months[d.month - 1]} ${d.year}';
 
   /// e.g. 19 Nov 2026, 4:05 PM
   static String dateTime(DateTime d) {
@@ -49,14 +65,20 @@ class Formatters {
   /// 9876543210 -> +91 98765 43210
   static String phone(String raw) {
     final digits = raw.replaceAll(RegExp(r'\D'), '');
-    final local = digits.length > 10 ? digits.substring(digits.length - 10) : digits;
+    final local = digits.length > 10
+        ? digits.substring(digits.length - 10)
+        : digits;
     if (local.length != 10) return raw;
     return '+91 ${local.substring(0, 5)} ${local.substring(5)}';
   }
 
   /// "Rohit Sharma" -> "RS"
   static String initials(String name) {
-    final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).toList();
+    final parts = name
+        .trim()
+        .split(RegExp(r'\s+'))
+        .where((p) => p.isNotEmpty)
+        .toList();
     if (parts.isEmpty) return '?';
     if (parts.length == 1) return parts.first.substring(0, 1).toUpperCase();
     return (parts.first[0] + parts[1][0]).toUpperCase();

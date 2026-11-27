@@ -13,7 +13,13 @@ class BannerSlide {
   final String? ctaLabel;
   final VoidCallback? onTap;
 
-  const BannerSlide({required this.imageUrl, required this.title, this.subtitle, this.ctaLabel, this.onTap});
+  const BannerSlide({
+    required this.imageUrl,
+    required this.title,
+    this.subtitle,
+    this.ctaLabel,
+    this.onTap,
+  });
 }
 
 /// Swipeable promo banners with a page indicator.
@@ -21,7 +27,11 @@ class BannerCarousel extends StatefulWidget {
   final List<BannerSlide> slides;
   final double aspectRatio;
 
-  const BannerCarousel({super.key, required this.slides, this.aspectRatio = 2.2});
+  const BannerCarousel({
+    super.key,
+    required this.slides,
+    this.aspectRatio = 2.2,
+  });
 
   @override
   State<BannerCarousel> createState() => _BannerCarouselState();
@@ -114,7 +124,9 @@ class _Slide extends StatelessWidget {
                       slide.title,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.titleLarge.copyWith(color: Colors.white),
+                      style: AppTextStyles.titleLarge.copyWith(
+                        color: Colors.white,
+                      ),
                     ),
                     if (slide.subtitle != null) ...[
                       const SizedBox(height: AppSpacing.xs),
@@ -122,17 +134,27 @@ class _Slide extends StatelessWidget {
                         slide.subtitle!,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.bodySmall.copyWith(color: Colors.white.withValues(alpha: 0.85)),
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: Colors.white.withValues(alpha: 0.85),
+                        ),
                       ),
                     ],
                     if (slide.ctaLabel != null) ...[
                       const SizedBox(height: AppSpacing.md),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: const BoxDecoration(color: Colors.white, borderRadius: AppRadius.pillAll),
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        decoration: const BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: AppRadius.pillAll,
+                        ),
                         child: Text(
                           slide.ctaLabel!,
-                          style: AppTextStyles.labelSmall.copyWith(color: AppColors.primary),
+                          style: AppTextStyles.labelSmall.copyWith(
+                            color: AppColors.primary,
+                          ),
                         ),
                       ),
                     ],

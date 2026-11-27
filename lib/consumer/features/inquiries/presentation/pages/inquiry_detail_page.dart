@@ -74,7 +74,9 @@ class _Details extends ConsumerWidget {
                     const SizedBox(height: 6),
                     Text(
                       status.description,
-                      style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textPrimary),
+                      style: AppTextStyles.bodyMedium.copyWith(
+                        color: AppColors.textPrimary,
+                      ),
                     ),
                   ],
                 ),
@@ -88,7 +90,8 @@ class _Details extends ConsumerWidget {
         _Card(
           title: 'Product',
           child: InkWell(
-            onTap: () => context.push(AppRoutes.productDetail(inquiry.productId)),
+            onTap: () =>
+                context.push(AppRoutes.productDetail(inquiry.productId)),
             child: Row(
               children: [
                 AppNetworkImage(
@@ -113,7 +116,10 @@ class _Details extends ConsumerWidget {
                     ],
                   ),
                 ),
-                const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+                const Icon(
+                  Icons.chevron_right_rounded,
+                  color: AppColors.textMuted,
+                ),
               ],
             ),
           ),
@@ -126,7 +132,12 @@ class _Details extends ConsumerWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(inquiry.message, style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textPrimary)),
+              Text(
+                inquiry.message,
+                style: AppTextStyles.bodyMedium.copyWith(
+                  color: AppColors.textPrimary,
+                ),
+              ),
               const SizedBox(height: AppSpacing.md),
               const Divider(),
               const SizedBox(height: AppSpacing.md),
@@ -150,8 +161,16 @@ class _Details extends ConsumerWidget {
                 onTap: () => context.push(AppRoutes.vendor(inquiry.vendorId)),
                 child: Row(
                   children: [
-                    Expanded(child: Text(inquiry.vendorName, style: AppTextStyles.titleSmall)),
-                    const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+                    Expanded(
+                      child: Text(
+                        inquiry.vendorName,
+                        style: AppTextStyles.titleSmall,
+                      ),
+                    ),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      color: AppColors.textMuted,
+                    ),
                   ],
                 ),
               ),
@@ -211,7 +230,12 @@ class _Card extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: AppTextStyles.labelSmall.copyWith(color: AppColors.textMuted)),
+          Text(
+            title,
+            style: AppTextStyles.labelSmall.copyWith(
+              color: AppColors.textMuted,
+            ),
+          ),
           const SizedBox(height: AppSpacing.sm),
           child,
         ],

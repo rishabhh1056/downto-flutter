@@ -61,7 +61,9 @@ class _DetailsState extends ConsumerState<_Details> {
     if (status == widget.inquiry.status) return;
     setState(() => _updating = status);
     try {
-      await ref.read(shopInquiriesProvider.notifier).updateStatus(widget.inquiry.id, status);
+      await ref
+          .read(shopInquiriesProvider.notifier)
+          .updateStatus(widget.inquiry.id, status);
       if (mounted) {
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
@@ -74,7 +76,8 @@ class _DetailsState extends ConsumerState<_Details> {
 
   /// Contacting a new lead moves it to "Contacted" automatically.
   void _afterContact() {
-    if (widget.inquiry.status == ShopInquiryStatus.newInquiry) _setStatus(ShopInquiryStatus.contacted);
+    if (widget.inquiry.status == ShopInquiryStatus.newInquiry)
+      _setStatus(ShopInquiryStatus.contacted);
   }
 
   @override
@@ -99,10 +102,15 @@ class _DetailsState extends ConsumerState<_Details> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(e.customerName, style: AppTextStyles.titleMedium),
-                        Text(Formatters.phone(e.mobile), style: AppTextStyles.bodyMedium),
+                        Text(
+                          Formatters.phone(e.mobile),
+                          style: AppTextStyles.bodyMedium,
+                        ),
                         Text(
                           '${e.city} · ${Formatters.dateTime(e.createdAt)}',
-                          style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted),
+                          style: AppTextStyles.bodySmall.copyWith(
+                            color: AppColors.textMuted,
+                          ),
                         ),
                       ],
                     ),
@@ -153,24 +161,48 @@ class _DetailsState extends ConsumerState<_Details> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('MESSAGE', style: AppTextStyles.labelSmall.copyWith(color: AppColors.textMuted)),
+              Text(
+                'MESSAGE',
+                style: AppTextStyles.labelSmall.copyWith(
+                  color: AppColors.textMuted,
+                ),
+              ),
               const SizedBox(height: AppSpacing.sm),
               Text(e.message, style: AppTextStyles.bodyLarge),
               const SizedBox(height: AppSpacing.lg),
-              Text('PRODUCT', style: AppTextStyles.labelSmall.copyWith(color: AppColors.textMuted)),
+              Text(
+                'PRODUCT',
+                style: AppTextStyles.labelSmall.copyWith(
+                  color: AppColors.textMuted,
+                ),
+              ),
               const SizedBox(height: AppSpacing.sm),
               InkWell(
                 onTap: e.productId == null
                     ? null
-                    : () => context.push(AppRoutes.shopkeeperEditProduct(e.productId!)),
+                    : () => context.push(
+                        AppRoutes.shopkeeperEditProduct(e.productId!),
+                      ),
                 borderRadius: AppRadius.smAll,
                 child: Row(
                   children: [
-                    const Icon(Icons.inventory_2_outlined, size: 18, color: AppColors.primary),
+                    const Icon(
+                      Icons.inventory_2_outlined,
+                      size: 18,
+                      color: AppColors.primary,
+                    ),
                     const SizedBox(width: AppSpacing.sm),
-                    Expanded(child: Text(e.productName, style: AppTextStyles.titleSmall)),
+                    Expanded(
+                      child: Text(
+                        e.productName,
+                        style: AppTextStyles.titleSmall,
+                      ),
+                    ),
                     if (e.productId != null)
-                      const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        color: AppColors.textMuted,
+                      ),
                   ],
                 ),
               ),
@@ -184,7 +216,12 @@ class _DetailsState extends ConsumerState<_Details> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('UPDATE STATUS', style: AppTextStyles.labelSmall.copyWith(color: AppColors.textMuted)),
+              Text(
+                'UPDATE STATUS',
+                style: AppTextStyles.labelSmall.copyWith(
+                  color: AppColors.textMuted,
+                ),
+              ),
               const SizedBox(height: 2),
               Text(
                 'Keep the status updated so you can track which enquiries became sales.',
@@ -203,17 +240,29 @@ class _DetailsState extends ConsumerState<_Details> {
                               height: 14,
                               child: CircularProgressIndicator(strokeWidth: 2),
                             )
-                          : Icon(s.icon, size: 16, color: e.status == s ? s.color : AppColors.textSecondary),
+                          : Icon(
+                              s.icon,
+                              size: 16,
+                              color: e.status == s
+                                  ? s.color
+                                  : AppColors.textSecondary,
+                            ),
                       label: Text(s.label),
                       selected: e.status == s,
                       showCheckmark: false,
                       selectedColor: s.color.withValues(alpha: 0.12),
-                      side: BorderSide(color: e.status == s ? s.color : AppColors.border),
+                      side: BorderSide(
+                        color: e.status == s ? s.color : AppColors.border,
+                      ),
                       labelStyle: TextStyle(
                         color: e.status == s ? s.color : AppColors.textPrimary,
-                        fontWeight: e.status == s ? FontWeight.w700 : FontWeight.w500,
+                        fontWeight: e.status == s
+                            ? FontWeight.w700
+                            : FontWeight.w500,
                       ),
-                      onSelected: _updating == null ? (_) => _setStatus(s) : null,
+                      onSelected: _updating == null
+                          ? (_) => _setStatus(s)
+                          : null,
                     ),
                 ],
               ),

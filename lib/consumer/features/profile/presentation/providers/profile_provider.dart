@@ -11,7 +11,10 @@ class ProfileNotifier extends AsyncNotifier<CustomerProfile> {
     return user;
   }
 
-  Future<void> save(CustomerProfile profile) => ref.read(authProvider.notifier).updateProfile(profile);
+  Future<void> save(CustomerProfile profile) =>
+      ref.read(authProvider.notifier).updateProfile(profile);
 }
 
-final profileProvider = AsyncNotifierProvider<ProfileNotifier, CustomerProfile>(ProfileNotifier.new);
+final profileProvider = AsyncNotifierProvider<ProfileNotifier, CustomerProfile>(
+  ProfileNotifier.new,
+);

@@ -6,7 +6,8 @@ class ProductMockData {
   ProductMockData._();
 
   static String _img(String id) => MockImages.unsplash(id);
-  static DateTime _daysAgo(int d) => DateTime(2026, 11, 18).subtract(Duration(days: d));
+  static DateTime _daysAgo(int d) =>
+      DateTime(2026, 11, 18).subtract(Duration(days: d));
 
   static final List<Product> products = [
     // ---------------- Electronics · Shree Balaji Electronics, Jaipur
@@ -42,7 +43,10 @@ class ProductMockData {
           '100+ sports modes and IP68 water resistance.',
       price: 4999,
       mrp: 7499,
-      imageUrls: [_img('1546868871-7041f2a55e12'), _img('1617043786394-f977fa12eddf')],
+      imageUrls: [
+        _img('1546868871-7041f2a55e12'),
+        _img('1617043786394-f977fa12eddf'),
+      ],
       categoryId: 'electronics',
       subcategoryId: 'wearables',
       vendorId: 'v_balaji',
@@ -314,7 +318,10 @@ class ProductMockData {
       vendorId: 'v_royal_threads',
       vendorName: 'Royal Threads',
       city: 'Surat',
-      specifications: const [ProductSpec('Lens', 'Polarized, UV400'), ProductSpec('Frame', 'Acetate')],
+      specifications: const [
+        ProductSpec('Lens', 'Polarized, UV400'),
+        ProductSpec('Frame', 'Acetate'),
+      ],
       listedAt: _daysAgo(1),
     ),
 
@@ -346,7 +353,8 @@ class ProductMockData {
     Product(
       id: 'p_dining_chair',
       name: 'Upholstered Dining Chair',
-      description: 'Curved-back dining chair with grey fabric upholstery and natural ash-wood legs.',
+      description:
+          'Curved-back dining chair with grey fabric upholstery and natural ash-wood legs.',
       price: 4200,
       imageUrls: [_img('1598300042247-d088f8ab3a91')],
       categoryId: 'home_furniture',
@@ -354,7 +362,10 @@ class ProductMockData {
       vendorId: 'v_urban_nest',
       vendorName: 'Urban Nest Furniture',
       city: 'Bengaluru',
-      specifications: const [ProductSpec('Legs', 'Ash wood'), ProductSpec('Seat height', '46 cm')],
+      specifications: const [
+        ProductSpec('Legs', 'Ash wood'),
+        ProductSpec('Seat height', '46 cm'),
+      ],
       listedAt: _daysAgo(10),
     ),
     Product(
@@ -380,7 +391,8 @@ class ProductMockData {
     Product(
       id: 'p_bar_stool',
       name: 'Solid Wood Bar Stool',
-      description: 'Minimal counter-height stool in whitewashed pine with a footrest.',
+      description:
+          'Minimal counter-height stool in whitewashed pine with a footrest.',
       price: 2150,
       imageUrls: [_img('1503602642458-232111445657')],
       categoryId: 'home_furniture',
@@ -388,13 +400,17 @@ class ProductMockData {
       vendorId: 'v_urban_nest',
       vendorName: 'Urban Nest Furniture',
       city: 'Bengaluru',
-      specifications: const [ProductSpec('Material', 'Pine wood'), ProductSpec('Height', '65 cm')],
+      specifications: const [
+        ProductSpec('Material', 'Pine wood'),
+        ProductSpec('Height', '65 cm'),
+      ],
       listedAt: _daysAgo(25),
     ),
     Product(
       id: 'p_table_lamp',
       name: 'Ceramic Table Lamp',
-      description: 'Warm-white table lamp with a ceramic base and linen shade. E27 holder.',
+      description:
+          'Warm-white table lamp with a ceramic base and linen shade. E27 holder.',
       price: 1650,
       mrp: 2200,
       imageUrls: [_img('1507473885765-e6ed057f782c')],
@@ -436,7 +452,8 @@ class ProductMockData {
     Product(
       id: 'p_lipstick',
       name: 'Long-Stay Matte Lipstick',
-      description: 'Highly pigmented matte lipstick that stays up to 12 hours. Enriched with vitamin E.',
+      description:
+          'Highly pigmented matte lipstick that stays up to 12 hours. Enriched with vitamin E.',
       price: 449,
       imageUrls: [_img('1586495777744-4413f21062fa')],
       categoryId: 'beauty',
@@ -444,13 +461,17 @@ class ProductMockData {
       vendorId: 'v_glow',
       vendorName: 'Glow Naturals',
       city: 'Pune',
-      specifications: const [ProductSpec('Finish', 'Matte'), ProductSpec('Net weight', '4.2 g')],
+      specifications: const [
+        ProductSpec('Finish', 'Matte'),
+        ProductSpec('Net weight', '4.2 g'),
+      ],
       listedAt: _daysAgo(14),
     ),
     Product(
       id: 'p_handmade_soap',
       name: 'Handmade Lavender Soap, Pack of 4',
-      description: 'Cold-process soaps with lavender essential oil, shea butter and coconut oil.',
+      description:
+          'Cold-process soaps with lavender essential oil, shea butter and coconut oil.',
       price: 360,
       imageUrls: [_img('1600857544200-b2f666a9a2ec')],
       categoryId: 'beauty',
@@ -458,7 +479,10 @@ class ProductMockData {
       vendorId: 'v_glow',
       vendorName: 'Glow Naturals',
       city: 'Pune',
-      specifications: const [ProductSpec('Weight', '4 x 100 g'), ProductSpec('Process', 'Cold process')],
+      specifications: const [
+        ProductSpec('Weight', '4 x 100 g'),
+        ProductSpec('Process', 'Cold process'),
+      ],
       listedAt: _daysAgo(6),
     ),
 
@@ -466,7 +490,8 @@ class ProductMockData {
     Product(
       id: 'p_basmati',
       name: 'Aged Basmati Rice, 5 kg',
-      description: 'Extra-long grain basmati rice aged for 2 years for fluffy, aromatic biryani and pulao.',
+      description:
+          'Extra-long grain basmati rice aged for 2 years for fluffy, aromatic biryani and pulao.',
       price: 645,
       mrp: 760,
       imageUrls: [_img('1586201375761-83865001e31c')],
@@ -495,14 +520,18 @@ class ProductMockData {
       vendorId: 'v_annapurna',
       vendorName: 'Annapurna Kirana & Spices',
       city: 'Indore',
-      specifications: const [ProductSpec('Contents', '6 x 50 g'), ProductSpec('Shelf life', '12 months')],
+      specifications: const [
+        ProductSpec('Contents', '6 x 50 g'),
+        ProductSpec('Shelf life', '12 months'),
+      ],
       isFeatured: true,
       listedAt: _daysAgo(4),
     ),
     Product(
       id: 'p_assam_tea',
       name: 'Assam CTC Tea, 1 kg',
-      description: 'Strong, malty Assam CTC tea for a perfect kadak chai. Bulk packs for cafes on enquiry.',
+      description:
+          'Strong, malty Assam CTC tea for a perfect kadak chai. Bulk packs for cafes on enquiry.',
       price: 480,
       mrp: 560,
       imageUrls: [_img('1564890369478-c89ca6d9cde9')],
@@ -511,7 +540,10 @@ class ProductMockData {
       vendorId: 'v_annapurna',
       vendorName: 'Annapurna Kirana & Spices',
       city: 'Indore',
-      specifications: const [ProductSpec('Pack size', '1 kg'), ProductSpec('Grade', 'CTC BOP')],
+      specifications: const [
+        ProductSpec('Pack size', '1 kg'),
+        ProductSpec('Grade', 'CTC BOP'),
+      ],
       listedAt: _daysAgo(13),
     ),
 
@@ -604,7 +636,8 @@ class ProductMockData {
     Product(
       id: 'p_drill',
       name: 'Cordless Drill Driver 18 V',
-      description: 'Brushless cordless drill with 2 batteries, fast charger and 13 mm keyless chuck.',
+      description:
+          'Brushless cordless drill with 2 batteries, fast charger and 13 mm keyless chuck.',
       price: 4750,
       mrp: 6200,
       imageUrls: [_img('1504148455328-c376907d081c')],
@@ -625,7 +658,8 @@ class ProductMockData {
     Product(
       id: 'p_bit_set',
       name: 'Screwdriver Bit Set, 32 pcs',
-      description: 'Chrome-vanadium screwdriver bits with magnetic holder in a compact case.',
+      description:
+          'Chrome-vanadium screwdriver bits with magnetic holder in a compact case.',
       price: 650,
       imageUrls: [_img('1581244277943-fe4a9c777189')],
       categoryId: 'construction',
@@ -633,7 +667,10 @@ class ProductMockData {
       vendorId: 'v_buildright',
       vendorName: 'BuildRight Hardware',
       city: 'Lucknow',
-      specifications: const [ProductSpec('Pieces', '32'), ProductSpec('Material', 'Chrome vanadium')],
+      specifications: const [
+        ProductSpec('Pieces', '32'),
+        ProductSpec('Material', 'Chrome vanadium'),
+      ],
       listedAt: _daysAgo(9),
     ),
     Product(
@@ -660,7 +697,8 @@ class ProductMockData {
     Product(
       id: 'p_tool_belt',
       name: 'Heavy-Duty Leather Tool Belt',
-      description: 'Multi-pocket split-leather tool belt with hammer loop, adjustable to 46".',
+      description:
+          'Multi-pocket split-leather tool belt with hammer loop, adjustable to 46".',
       price: 1100,
       imageUrls: [_img('1595844730298-b960ff98fee0')],
       categoryId: 'construction',
@@ -668,7 +706,10 @@ class ProductMockData {
       vendorId: 'v_buildright',
       vendorName: 'BuildRight Hardware',
       city: 'Lucknow',
-      specifications: const [ProductSpec('Material', 'Split leather'), ProductSpec('Pockets', '11')],
+      specifications: const [
+        ProductSpec('Material', 'Split leather'),
+        ProductSpec('Pockets', '11'),
+      ],
       listedAt: _daysAgo(30),
     ),
 
@@ -676,7 +717,8 @@ class ProductMockData {
     Product(
       id: 'p_steel_bottle',
       name: 'Insulated Steel Bottle, 750 ml',
-      description: 'Double-wall vacuum insulated bottle — cold for 24 h, hot for 12 h. Leak-proof lid.',
+      description:
+          'Double-wall vacuum insulated bottle — cold for 24 h, hot for 12 h. Leak-proof lid.',
       price: 699,
       mrp: 999,
       imageUrls: [_img('1602143407151-7111542de6e8')],
@@ -696,7 +738,8 @@ class ProductMockData {
     Product(
       id: 'p_mp_phone',
       name: '5G Smartphone, 6 GB RAM / 128 GB',
-      description: 'Slim 5G phone with 50 MP camera, 5000 mAh battery and fast charging. Box pack with GST bill.',
+      description:
+          'Slim 5G phone with 50 MP camera, 5000 mAh battery and fast charging. Box pack with GST bill.',
       price: 14999,
       mrp: 17999,
       imageUrls: [_img('1511707171634-5f897ff02aa9')],
@@ -716,7 +759,8 @@ class ProductMockData {
     Product(
       id: 'p_mp_headphones',
       name: 'Wired Studio Headphones',
-      description: 'Comfortable over-ear headphones with deep bass and a detachable 1.5 m cable.',
+      description:
+          'Comfortable over-ear headphones with deep bass and a detachable 1.5 m cable.',
       price: 1299,
       mrp: 1999,
       imageUrls: [_img('1505740420928-5e560c06d30e')],
@@ -734,7 +778,8 @@ class ProductMockData {
     Product(
       id: 'p_mp_watch',
       name: 'Smart Fitness Watch, Round Dial',
-      description: 'Heart-rate, SpO2 and sleep tracking with 7-day battery and IP68 water resistance.',
+      description:
+          'Heart-rate, SpO2 and sleep tracking with 7-day battery and IP68 water resistance.',
       price: 2199,
       mrp: 3499,
       imageUrls: [_img('1546868871-7041f2a55e12')],
@@ -752,7 +797,8 @@ class ProductMockData {
     Product(
       id: 'p_kd_lamp',
       name: 'Brass Finish Table Lamp',
-      description: 'Table lamp with a brass-finish base and linen shade. Bulb not included.',
+      description:
+          'Table lamp with a brass-finish base and linen shade. Bulb not included.',
       price: 1890,
       mrp: 2490,
       imageUrls: [_img('1507473885765-e6ed057f782c')],
@@ -770,7 +816,8 @@ class ProductMockData {
     Product(
       id: 'p_kd_stool',
       name: 'Rattan Counter Stool',
-      description: 'Hand-woven rattan seat on a solid mango-wood frame. Ideal for kitchen counters and cafes.',
+      description:
+          'Hand-woven rattan seat on a solid mango-wood frame. Ideal for kitchen counters and cafes.',
       price: 2650,
       mrp: 3200,
       imageUrls: [_img('1503602642458-232111445657')],
@@ -807,7 +854,8 @@ class ProductMockData {
     Product(
       id: 'p_sb_serum',
       name: 'Vitamin C Face Serum, 30 ml',
-      description: 'Lightweight brightening serum with vitamin C and hyaluronic acid for daily use.',
+      description:
+          'Lightweight brightening serum with vitamin C and hyaluronic acid for daily use.',
       price: 549,
       mrp: 799,
       imageUrls: [_img('1556228578-8c89e6adf883')],
@@ -825,7 +873,8 @@ class ProductMockData {
     Product(
       id: 'p_gg_rice',
       name: 'Sona Masoori Rice, 10 kg',
-      description: 'Lightweight, aromatic everyday rice. Cleaned and sortex-processed.',
+      description:
+          'Lightweight, aromatic everyday rice. Cleaned and sortex-processed.',
       price: 720,
       mrp: 850,
       imageUrls: [_img('1586201375761-83865001e31c')],
@@ -843,7 +892,8 @@ class ProductMockData {
     Product(
       id: 'p_gg_tea',
       name: 'Darjeeling Leaf Tea, 250 g',
-      description: 'First-flush Darjeeling leaf tea with a light, floral aroma.',
+      description:
+          'First-flush Darjeeling leaf tea with a light, floral aroma.',
       price: 360,
       mrp: 450,
       imageUrls: [_img('1564890369478-c89ca6d9cde9')],
@@ -861,7 +911,8 @@ class ProductMockData {
     Product(
       id: 'p_sm_bike_oil',
       name: 'Bike Engine Oil 10W-30, 1 L',
-      description: 'Semi-synthetic 4-stroke oil for smoother pickup and cooler running.',
+      description:
+          'Semi-synthetic 4-stroke oil for smoother pickup and cooler running.',
       price: 420,
       mrp: 520,
       imageUrls: [_img('1487754180451-c456f719a1fc')],
@@ -879,7 +930,8 @@ class ProductMockData {
     Product(
       id: 'p_sm_brake',
       name: 'Front Brake Pad Set',
-      description: 'Low-dust ceramic brake pads for popular hatchbacks and sedans. Fitting available.',
+      description:
+          'Low-dust ceramic brake pads for popular hatchbacks and sedans. Fitting available.',
       price: 1450,
       mrp: 1900,
       imageUrls: [_img('1486262715619-67b85e0b08d3')],
@@ -897,7 +949,8 @@ class ProductMockData {
     Product(
       id: 'p_sp_paint',
       name: 'Exterior Weatherproof Paint, 10 L',
-      description: 'Anti-algal exterior emulsion with long-lasting weather protection.',
+      description:
+          'Anti-algal exterior emulsion with long-lasting weather protection.',
       price: 3650,
       mrp: 4200,
       imageUrls: [_img('1562259949-e8e7689d7828')],
@@ -915,7 +968,8 @@ class ProductMockData {
     Product(
       id: 'p_sp_toolkit',
       name: 'Household Hand Tool Kit, 45 pcs',
-      description: 'Hammer, pliers, screwdrivers, spanners and tape in a sturdy carry case.',
+      description:
+          'Hammer, pliers, screwdrivers, spanners and tape in a sturdy carry case.',
       price: 1250,
       mrp: 1799,
       imageUrls: [_img('1581244277943-fe4a9c777189')],

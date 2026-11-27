@@ -20,8 +20,12 @@ class MockCategoryRepository implements CategoryRepository {
     return CategoryCatalog.categories
         .map(
           (c) => c.copyWith(
-            productCount: ProductMockData.products.where((p) => p.categoryId == c.id).length,
-            shopCount: VendorMockData.vendors.where((v) => v.categoryId == c.id).length,
+            productCount: ProductMockData.products
+                .where((p) => p.categoryId == c.id)
+                .length,
+            shopCount: VendorMockData.vendors
+                .where((v) => v.categoryId == c.id)
+                .length,
           ),
         )
         .toList();

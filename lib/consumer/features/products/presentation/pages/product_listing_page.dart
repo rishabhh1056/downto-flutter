@@ -22,7 +22,13 @@ class ProductListingPage extends ConsumerStatefulWidget {
   final String? vendorId;
   final String? title;
 
-  const ProductListingPage({super.key, this.categoryId, this.subcategoryId, this.vendorId, this.title});
+  const ProductListingPage({
+    super.key,
+    this.categoryId,
+    this.subcategoryId,
+    this.vendorId,
+    this.title,
+  });
 
   @override
   ConsumerState<ProductListingPage> createState() => _ProductListingPageState();
@@ -72,7 +78,8 @@ class _ProductListingPageState extends ConsumerState<ProductListingPage> {
 
   String _title(Category? category, String? vendorName) {
     if (category != null) {
-      return category.subcategoryById(_filter.subcategoryId)?.name ?? category.name;
+      return category.subcategoryById(_filter.subcategoryId)?.name ??
+          category.name;
     }
     if (vendorName != null) return vendorName;
     return widget.title ?? 'Products';
@@ -97,7 +104,12 @@ class _ProductListingPageState extends ConsumerState<ProductListingPage> {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.md, AppSpacing.screen, 0),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.screen,
+                    AppSpacing.md,
+                    AppSpacing.screen,
+                    0,
+                  ),
                   child: AppSearchBar(
                     controller: _searchController,
                     hint: 'Search in this list',
@@ -109,7 +121,9 @@ class _ProductListingPageState extends ConsumerState<ProductListingPage> {
                   _SubcategoryChips(
                     category: category,
                     selectedId: _filter.subcategoryId,
-                    onSelected: (id) => setState(() => _filter = _filter.copyWith(subcategoryId: () => id)),
+                    onSelected: (id) => setState(
+                      () => _filter = _filter.copyWith(subcategoryId: () => id),
+                    ),
                   )
                 else
                   const SizedBox(height: AppSpacing.sm),
@@ -138,17 +152,23 @@ class _ProductListingPageState extends ConsumerState<ProductListingPage> {
                     onAction: () {
                       _searchController.clear();
                       setState(
-                        () =>
-                            _filter = ProductFilter(categoryId: widget.categoryId, vendorId: widget.vendorId),
+                        () => _filter = ProductFilter(
+                          categoryId: widget.categoryId,
+                          vendorId: widget.vendorId,
+                        ),
                       );
                     },
                   );
                 }
                 return CustomScrollView(
                   slivers: [
-                    const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
+                    const SliverToBoxAdapter(
+                      child: SizedBox(height: AppSpacing.md),
+                    ),
                     ProductSliverGrid(products: list),
-                    const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xxl)),
+                    const SliverToBoxAdapter(
+                      child: SizedBox(height: AppSpacing.xxl),
+                    ),
                   ],
                 );
               },
@@ -165,16 +185,28 @@ class _SubcategoryChips extends StatelessWidget {
   final String? selectedId;
   final ValueChanged<String?> onSelected;
 
-  const _SubcategoryChips({required this.category, required this.selectedId, required this.onSelected});
+  const _SubcategoryChips({
+    required this.category,
+    required this.selectedId,
+    required this.onSelected,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final items = <(String?, String)>[(null, 'All'), ...category.subcategories.map((s) => (s.id, s.name))];
+    final items = <(String?, String)>[
+      (null, 'All'),
+      ...category.subcategories.map((s) => (s.id, s.name)),
+    ];
     return SizedBox(
       height: 52,
       child: ListView.separated(
         scrollDirection: Axis.horizontal,
-        padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.md, AppSpacing.screen, 0),
+        padding: const EdgeInsets.fromLTRB(
+          AppSpacing.screen,
+          AppSpacing.md,
+          AppSpacing.screen,
+          0,
+        ),
         itemCount: items.length,
         separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
         itemBuilder: (context, i) {
@@ -184,7 +216,9 @@ class _SubcategoryChips extends StatelessWidget {
             label: Text(label),
             selected: selected,
             showCheckmark: false,
-            side: BorderSide(color: selected ? AppColors.primary : AppColors.border),
+            side: BorderSide(
+              color: selected ? AppColors.primary : AppColors.border,
+            ),
             labelStyle: TextStyle(
               fontSize: 12.5,
               color: selected ? AppColors.primary : AppColors.textPrimary,

@@ -3,7 +3,9 @@ import 'package:nukkad_mart/core/constants/app_constants.dart';
 import 'package:nukkad_mart/consumer/features/vendors/data/vendor_repository.dart';
 import 'package:nukkad_mart/consumer/features/vendors/domain/vendor.dart';
 
-final vendorRepositoryProvider = Provider<VendorRepository>((ref) => const MockVendorRepository());
+final vendorRepositoryProvider = Provider<VendorRepository>(
+  (ref) => const MockVendorRepository(),
+);
 
 final vendorsProvider = FutureProvider<List<Vendor>>(
   (ref) => ref.watch(vendorRepositoryProvider).getVendors(),

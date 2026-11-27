@@ -20,9 +20,16 @@ class ConsumerShell extends ConsumerWidget {
       body: navigationShell,
       bottomNavigationBar: AppFloatingNavBar(
         currentIndex: navigationShell.currentIndex,
-        onTap: (i) => navigationShell.goBranch(i, initialLocation: i == navigationShell.currentIndex),
+        onTap: (i) => navigationShell.goBranch(
+          i,
+          initialLocation: i == navigationShell.currentIndex,
+        ),
         items: [
-          const AppNavItem(icon: Icons.home_outlined, selectedIcon: Icons.home_rounded, label: 'Home'),
+          const AppNavItem(
+            icon: Icons.home_outlined,
+            selectedIcon: Icons.home_rounded,
+            label: 'Home',
+          ),
           const AppNavItem(
             icon: Icons.grid_view_outlined,
             selectedIcon: Icons.grid_view_rounded,
@@ -34,7 +41,11 @@ class ConsumerShell extends ConsumerWidget {
             label: 'Wishlist',
             badgeCount: wishlistCount,
           ),
-          const AppNavItem(icon: Icons.forum_outlined, selectedIcon: Icons.forum_rounded, label: 'Inquiries'),
+          const AppNavItem(
+            icon: Icons.forum_outlined,
+            selectedIcon: Icons.forum_rounded,
+            label: 'Inquiries',
+          ),
           const AppNavItem(
             icon: Icons.person_outline_rounded,
             selectedIcon: Icons.person_rounded,

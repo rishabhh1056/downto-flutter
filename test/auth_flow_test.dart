@@ -9,13 +9,19 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'test_helpers.dart';
 
-Future<SharedPreferences> _pump(WidgetTester tester, Map<String, Object> values) async {
+Future<SharedPreferences> _pump(
+  WidgetTester tester,
+  Map<String, Object> values,
+) async {
   SharedPreferences.setMockInitialValues(values);
   final prefs = await SharedPreferences.getInstance();
   await tester.binding.setSurfaceSize(const Size(400, 900));
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
-    ProviderScope(overrides: [sharedPreferencesProvider.overrideWithValue(prefs)], child: const NukkadMartApp()),
+    ProviderScope(
+      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      child: const NukkadMartApp(),
+    ),
   );
   await tester.pump(const Duration(seconds: 1));
   return prefs;
@@ -32,7 +38,10 @@ Future<void> _sendAndVerify(WidgetTester tester, String mobile) async {
   await tester.tap(find.text('Send OTP'));
   await _settle(tester);
   expect(find.text('Verify your number'), findsOneWidget);
-  expect(find.textContaining('+91 ${mobile.substring(0, 5)} ${mobile.substring(5)}'), findsOneWidget);
+  expect(
+    find.textContaining('+91 ${mobile.substring(0, 5)} ${mobile.substring(5)}'),
+    findsOneWidget,
+  );
 
   // Wrong OTP shows an error and stays on the screen.
   await tester.enterText(find.byType(TextField), '111111');
@@ -44,7 +53,9 @@ Future<void> _sendAndVerify(WidgetTester tester, String mobile) async {
 }
 
 void main() {
-  testWidgets('New customer: send OTP -> verify -> register -> Home', (tester) async {
+  testWidgets('New customer: send OTP -> verify -> register -> Home', (
+    tester,
+  ) async {
     final prefs = await _pump(tester, {});
 
     // Signed out: app opens on Send OTP, not Home.

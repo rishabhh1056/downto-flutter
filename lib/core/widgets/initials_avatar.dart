@@ -10,7 +10,13 @@ class InitialsAvatar extends StatelessWidget {
   final double size;
   final bool bordered;
 
-  const InitialsAvatar({super.key, required this.name, this.imageUrl, this.size = 44, this.bordered = false});
+  const InitialsAvatar({
+    super.key,
+    required this.name,
+    this.imageUrl,
+    this.size = 44,
+    this.bordered = false,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -21,7 +27,9 @@ class InitialsAvatar extends StatelessWidget {
       decoration: BoxDecoration(
         shape: BoxShape.circle,
         color: AppColors.primarySoft,
-        border: bordered ? Border.all(color: AppColors.surface, width: 3) : null,
+        border: bordered
+            ? Border.all(color: AppColors.surface, width: 3)
+            : null,
       ),
       clipBehavior: Clip.antiAlias,
       alignment: Alignment.center,
@@ -29,7 +37,11 @@ class InitialsAvatar extends StatelessWidget {
           ? AppNetworkImage(url: imageUrl, width: size, height: size)
           : Text(
               Formatters.initials(name),
-              style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700, fontSize: size * 0.36),
+              style: TextStyle(
+                color: AppColors.primary,
+                fontWeight: FontWeight.w700,
+                fontSize: size * 0.36,
+              ),
             ),
     );
   }

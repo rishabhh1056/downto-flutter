@@ -38,7 +38,8 @@ class ShopkeeperDemoData {
         customerName: 'Priya Verma',
         mobile: '9000000101',
         city: 'Jaipur',
-        message: 'Is "${p(0).name}" available in stock? Please share the best price and delivery time.',
+        message:
+            'Is "${p(0).name}" available in stock? Please share the best price and delivery time.',
         productId: p(0).id,
         productName: p(0).name,
         createdAt: _base.subtract(const Duration(hours: 2)),
@@ -48,7 +49,8 @@ class ShopkeeperDemoData {
         customerName: 'Amit Kumar',
         mobile: '9000000102',
         city: 'Ajmer',
-        message: 'Do you offer bulk discount for 5 units? I can visit the shop this weekend.',
+        message:
+            'Do you offer bulk discount for 5 units? I can visit the shop this weekend.',
         productId: p(1).id,
         productName: p(1).name,
         createdAt: _base.subtract(const Duration(hours: 20)),
@@ -79,7 +81,12 @@ class ShopkeeperDemoData {
   }
 
   // (name, subcategoryId, price, mrp, description, imageId, specs)
-  static const Map<String, List<(String, String?, double, double?, String, String, List<ShopProductSpec>)>>
+  static const Map<
+    String,
+    List<
+      (String, String?, double, double?, String, String, List<ShopProductSpec>)
+    >
+  >
   _productSeeds = {
     'electronics': [
       (
@@ -89,7 +96,10 @@ class ShopkeeperDemoData {
         5999,
         'Noise-cancelling headphones with 30 hours of playback and soft ear cushions.',
         '1505740420928-5e560c06d30e',
-        [ShopProductSpec('Battery', '30 hours'), ShopProductSpec('Warranty', '1 year')],
+        [
+          ShopProductSpec('Battery', '30 hours'),
+          ShopProductSpec('Warranty', '1 year'),
+        ],
       ),
       (
         '5G Smartphone 8 GB / 128 GB',
@@ -98,7 +108,10 @@ class ShopkeeperDemoData {
         21999,
         '6.6" 120 Hz display, 50 MP camera and 5000 mAh battery.',
         '1511707171634-5f897ff02aa9',
-        [ShopProductSpec('RAM / Storage', '8 GB / 128 GB'), ShopProductSpec('Battery', '5000 mAh')],
+        [
+          ShopProductSpec('RAM / Storage', '8 GB / 128 GB'),
+          ShopProductSpec('Battery', '5000 mAh'),
+        ],
       ),
     ],
     'fashion': [
@@ -109,7 +122,10 @@ class ShopkeeperDemoData {
         799,
         '180 GSM combed cotton t-shirt, sizes S to XXL.',
         '1521572163474-6864f9cf17ab',
-        [ShopProductSpec('Fabric', '100% cotton'), ShopProductSpec('Sizes', 'S - XXL')],
+        [
+          ShopProductSpec('Fabric', '100% cotton'),
+          ShopProductSpec('Sizes', 'S - XXL'),
+        ],
       ),
       (
         'Handwoven Silk Saree',
@@ -129,7 +145,10 @@ class ShopkeeperDemoData {
         41000,
         'Solid wood frame sofa with high-density foam and removable covers.',
         '1555041469-a586c61ea9bc',
-        [ShopProductSpec('Frame', 'Sheesham wood'), ShopProductSpec('Seats', '3')],
+        [
+          ShopProductSpec('Frame', 'Sheesham wood'),
+          ShopProductSpec('Seats', '3'),
+        ],
       ),
       (
         'Ceramic Table Lamp',

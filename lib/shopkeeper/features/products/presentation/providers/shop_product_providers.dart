@@ -5,13 +5,16 @@ import 'package:nukkad_mart/shopkeeper/features/products/domain/shop_product.dar
 
 /// Re-created when a different shop is registered (new id / category).
 final shopProductRepositoryProvider = Provider<ShopProductRepository>((ref) {
-  final key = ref.watch(shopAccountProvider.select((a) => (a?.id, a?.categoryId)));
+  final key = ref.watch(
+    shopAccountProvider.select((a) => (a?.id, a?.categoryId)),
+  );
   return MockShopProductRepository(categoryId: key.$2 ?? '');
 });
 
 class ShopProductsNotifier extends AsyncNotifier<List<ShopProduct>> {
   @override
-  Future<List<ShopProduct>> build() => ref.watch(shopProductRepositoryProvider).getProducts();
+  Future<List<ShopProduct>> build() =>
+      ref.watch(shopProductRepositoryProvider).getProducts();
 
   List<ShopProduct> get _current => state.value ?? const [];
 
@@ -35,10 +38,18 @@ class ShopProductsNotifier extends AsyncNotifier<List<ShopProduct>> {
   }
 }
 
-final shopProductsProvider = AsyncNotifierProvider<ShopProductsNotifier, List<ShopProduct>>(
-  ShopProductsNotifier.new,
-);
+final shopProductsProvider =
+    AsyncNotifierProvider<ShopProductsNotifier, List<ShopProduct>>(
+      ShopProductsNotifier.new,
+    );
 
-final shopProductByIdProvider = Provider.family<ShopProduct?, String>((ref, id) {
-  return ref.watch(shopProductsProvider).value?.where((p) => p.id == id).firstOrNull;
+final shopProductByIdProvider = Provider.family<ShopProduct?, String>((
+  ref,
+  id,
+) {
+  return ref
+      .watch(shopProductsProvider)
+      .value
+      ?.where((p) => p.id == id)
+      .firstOrNull;
 });

@@ -78,7 +78,9 @@ class AppTextField extends StatelessWidget {
                     child: Text(prefixText!, style: AppTextStyles.bodyLarge),
                   )
                 : (prefixIcon == null ? null : Icon(prefixIcon, size: 20)),
-            prefixIconConstraints: prefixText != null ? const BoxConstraints(minWidth: 0, minHeight: 0) : null,
+            prefixIconConstraints: prefixText != null
+                ? const BoxConstraints(minWidth: 0, minHeight: 0)
+                : null,
           ),
         ),
       ],

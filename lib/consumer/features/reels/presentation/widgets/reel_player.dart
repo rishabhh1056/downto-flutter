@@ -20,7 +20,12 @@ class ReelPlayer extends StatefulWidget {
   /// Opened from the shop page: hide "Visit shop" and go back on shop tap.
   final bool inShopView;
 
-  const ReelPlayer({super.key, required this.reel, required this.active, this.inShopView = false});
+  const ReelPlayer({
+    super.key,
+    required this.reel,
+    required this.active,
+    this.inShopView = false,
+  });
 
   @override
   State<ReelPlayer> createState() => _ReelPlayerState();
@@ -38,7 +43,9 @@ class _ReelPlayerState extends State<ReelPlayer> {
   @override
   void initState() {
     super.initState();
-    _controller = VideoPlayerController.networkUrl(Uri.parse(widget.reel.videoUrl));
+    _controller = VideoPlayerController.networkUrl(
+      Uri.parse(widget.reel.videoUrl),
+    );
     _controller
         .initialize()
         .then((_) {
@@ -107,7 +114,10 @@ class _ReelPlayerState extends State<ReelPlayer> {
       fit: StackFit.expand,
       children: [
         // Poster (visible until the video is ready, or if it fails)
-        AppNetworkImage(url: reel.posterUrl, fallbackIcon: Icons.movie_outlined),
+        AppNetworkImage(
+          url: reel.posterUrl,
+          fallbackIcon: Icons.movie_outlined,
+        ),
 
         if (_ready)
           GestureDetector(
@@ -135,7 +145,12 @@ class _ReelPlayerState extends State<ReelPlayer> {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0x66000000), Colors.transparent, Colors.transparent, Color(0xCC000000)],
+                colors: [
+                  Color(0x66000000),
+                  Colors.transparent,
+                  Colors.transparent,
+                  Color(0xCC000000),
+                ],
                 stops: [0, 0.18, 0.55, 1],
               ),
             ),
@@ -147,20 +162,35 @@ class _ReelPlayerState extends State<ReelPlayer> {
             child: SizedBox(
               width: 34,
               height: 34,
-              child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+              child: CircularProgressIndicator(
+                strokeWidth: 2.5,
+                color: Colors.white,
+              ),
             ),
           ),
         if (_failed)
           Center(
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-              decoration: const BoxDecoration(color: AppColors.scrim, borderRadius: AppRadius.pillAll),
-              child: Text('Video unavailable', style: AppTextStyles.bodySmall.copyWith(color: Colors.white)),
+              decoration: const BoxDecoration(
+                color: AppColors.scrim,
+                borderRadius: AppRadius.pillAll,
+              ),
+              child: Text(
+                'Video unavailable',
+                style: AppTextStyles.bodySmall.copyWith(color: Colors.white),
+              ),
             ),
           ),
         if (_ready && _pausedByUser)
           const IgnorePointer(
-            child: Center(child: Icon(Icons.play_arrow_rounded, size: 84, color: Colors.white70)),
+            child: Center(
+              child: Icon(
+                Icons.play_arrow_rounded,
+                size: 84,
+                color: Colors.white70,
+              ),
+            ),
           ),
 
         // Bottom: shop details + product + mute
@@ -180,12 +210,16 @@ class _ReelPlayerState extends State<ReelPlayer> {
                       : () => _openRoute(AppRoutes.vendor(reel.vendorId)),
                   onProductTap: reel.productId == null
                       ? null
-                      : () => _openRoute(AppRoutes.productDetail(reel.productId!)),
+                      : () => _openRoute(
+                          AppRoutes.productDetail(reel.productId!),
+                        ),
                 ),
               ),
               const SizedBox(width: AppSpacing.md),
               _CircleButton(
-                icon: _muted ? Icons.volume_off_rounded : Icons.volume_up_rounded,
+                icon: _muted
+                    ? Icons.volume_off_rounded
+                    : Icons.volume_up_rounded,
                 tooltip: _muted ? 'Unmute' : 'Mute',
                 onTap: _toggleMute,
               ),
@@ -220,7 +254,12 @@ class _ReelInfo extends StatelessWidget {
   final VoidCallback? onProductTap;
   final bool showVisitShop;
 
-  const _ReelInfo({required this.reel, required this.onShopTap, this.onProductTap, this.showVisitShop = true});
+  const _ReelInfo({
+    required this.reel,
+    required this.onShopTap,
+    this.onProductTap,
+    this.showVisitShop = true,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -253,12 +292,19 @@ class _ReelInfo extends StatelessWidget {
                               reel.vendorName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.titleSmall.copyWith(color: Colors.white, fontSize: 15),
+                              style: AppTextStyles.titleSmall.copyWith(
+                                color: Colors.white,
+                                fontSize: 15,
+                              ),
                             ),
                           ),
                           if (reel.vendorVerified) ...[
                             const SizedBox(width: 4),
-                            const Icon(Icons.verified_rounded, size: 15, color: Colors.white),
+                            const Icon(
+                              Icons.verified_rounded,
+                              size: 15,
+                              color: Colors.white,
+                            ),
                           ],
                         ],
                       ),
@@ -272,12 +318,22 @@ class _ReelInfo extends StatelessWidget {
                 if (showVisitShop) ...[
                   const SizedBox(width: AppSpacing.sm),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 5,
+                    ),
                     decoration: BoxDecoration(
                       borderRadius: AppRadius.pillAll,
-                      border: Border.all(color: Colors.white.withValues(alpha: 0.8)),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.8),
+                      ),
                     ),
-                    child: Text('Visit shop', style: AppTextStyles.labelSmall.copyWith(color: Colors.white)),
+                    child: Text(
+                      'Visit shop',
+                      style: AppTextStyles.labelSmall.copyWith(
+                        color: Colors.white,
+                      ),
+                    ),
                   ),
                 ],
               ],
@@ -300,28 +356,45 @@ class _ReelInfo extends StatelessWidget {
               onTap: onProductTap,
               borderRadius: AppRadius.mdAll,
               child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 8,
+                ),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const Icon(Icons.local_offer_outlined, size: 16, color: Colors.white),
+                    const Icon(
+                      Icons.local_offer_outlined,
+                      size: 16,
+                      color: Colors.white,
+                    ),
                     const SizedBox(width: 6),
                     Flexible(
                       child: Text(
                         reel.productName!,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.bodySmall.copyWith(color: Colors.white, fontWeight: FontWeight.w600),
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                     if (reel.productPrice != null) ...[
                       const SizedBox(width: 6),
                       Text(
                         Formatters.inr(reel.productPrice!),
-                        style: AppTextStyles.bodySmall.copyWith(color: Colors.white, fontWeight: FontWeight.w700),
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                     ],
-                    const Icon(Icons.chevron_right_rounded, size: 18, color: Colors.white),
+                    const Icon(
+                      Icons.chevron_right_rounded,
+                      size: 18,
+                      color: Colors.white,
+                    ),
                   ],
                 ),
               ),
@@ -338,7 +411,11 @@ class _CircleButton extends StatelessWidget {
   final String tooltip;
   final VoidCallback onTap;
 
-  const _CircleButton({required this.icon, required this.tooltip, required this.onTap});
+  const _CircleButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {

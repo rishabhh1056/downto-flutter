@@ -55,9 +55,14 @@ class ShopFormData {
     return null;
   }
 
-  String get whatsappNumber => whatsappSameAsMobile ? mobile.text.trim() : whatsapp.text.trim();
+  String get whatsappNumber =>
+      whatsappSameAsMobile ? mobile.text.trim() : whatsapp.text.trim();
 
-  ShopAccount toAccount({required String id, required DateTime createdAt, ShopStatus? status}) {
+  ShopAccount toAccount({
+    required String id,
+    required DateTime createdAt,
+    ShopStatus? status,
+  }) {
     return ShopAccount(
       id: id,
       ownerName: ownerName.text.trim(),
@@ -97,7 +102,10 @@ class ShopFormData {
 }
 
 const _gap = SizedBox(height: AppSpacing.lg);
-final _digitsOnly10 = [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(10)];
+final _digitsOnly10 = [
+  FilteringTextInputFormatter.digitsOnly,
+  LengthLimitingTextInputFormatter(10),
+];
 
 /// Owner name, mobile and email.
 class OwnerDetailsSection extends StatelessWidget {
@@ -106,7 +114,11 @@ class OwnerDetailsSection extends StatelessWidget {
   /// Mobile is the account identity: editable at registration only.
   final bool mobileEditable;
 
-  const OwnerDetailsSection({super.key, required this.data, this.mobileEditable = true});
+  const OwnerDetailsSection({
+    super.key,
+    required this.data,
+    this.mobileEditable = true,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -154,7 +166,11 @@ class ShopDetailsSection extends StatelessWidget {
   final ShopFormData data;
   final VoidCallback onChanged;
 
-  const ShopDetailsSection({super.key, required this.data, required this.onChanged});
+  const ShopDetailsSection({
+    super.key,
+    required this.data,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -173,7 +189,8 @@ class ShopDetailsSection extends StatelessWidget {
         _gap,
         FormField<String>(
           initialValue: data.categoryId,
-          validator: (_) => data.categoryId == null ? 'Select your shop category' : null,
+          validator: (_) =>
+              data.categoryId == null ? 'Select your shop category' : null,
           builder: (field) => Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -208,7 +225,12 @@ class ShopDetailsSection extends StatelessWidget {
               ),
               if (field.hasError) ...[
                 const SizedBox(height: 6),
-                Text(field.errorText!, style: AppTextStyles.bodySmall.copyWith(color: AppColors.error)),
+                Text(
+                  field.errorText!,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.error,
+                  ),
+                ),
               ],
             ],
           ),
@@ -241,7 +263,11 @@ class _CategoryChoice extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  const _CategoryChoice({required this.category, required this.selected, required this.onTap});
+  const _CategoryChoice({
+    required this.category,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -250,7 +276,10 @@ class _CategoryChoice extends StatelessWidget {
       color: selected ? visual.color.withValues(alpha: 0.1) : AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadius.pillAll,
-        side: BorderSide(color: selected ? visual.color : AppColors.border, width: selected ? 1.4 : 1),
+        side: BorderSide(
+          color: selected ? visual.color : AppColors.border,
+          width: selected ? 1.4 : 1,
+        ),
       ),
       child: InkWell(
         onTap: onTap,
@@ -282,7 +311,11 @@ class ShopLocationSection extends StatelessWidget {
   final ShopFormData data;
   final VoidCallback onChanged;
 
-  const ShopLocationSection({super.key, required this.data, required this.onChanged});
+  const ShopLocationSection({
+    super.key,
+    required this.data,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -348,7 +381,10 @@ class ShopLocationSection extends StatelessWidget {
           isExpanded: true,
           style: AppTextStyles.bodyLarge,
           hint: const Text('Select state'),
-          items: [for (final s in IndianStates.all) DropdownMenuItem(value: s, child: Text(s))],
+          items: [
+            for (final s in IndianStates.all)
+              DropdownMenuItem(value: s, child: Text(s)),
+          ],
           validator: (v) => v == null ? 'Select your state' : null,
           onChanged: (v) {
             data.state = v;
@@ -372,7 +408,10 @@ class ShopLocationSection extends StatelessWidget {
             },
             controlAffinity: ListTileControlAffinity.leading,
             activeColor: AppColors.primary,
-            title: Text('WhatsApp number is same as mobile', style: AppTextStyles.bodyMedium),
+            title: Text(
+              'WhatsApp number is same as mobile',
+              style: AppTextStyles.bodyMedium,
+            ),
           ),
         ),
         if (!data.whatsappSameAsMobile) ...[

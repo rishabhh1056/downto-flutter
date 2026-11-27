@@ -15,7 +15,12 @@ class CustomerProfile {
     this.avatarUrl,
   });
 
-  CustomerProfile copyWith({String? name, String? email, String? city, String? pincode}) => CustomerProfile(
+  CustomerProfile copyWith({
+    String? name,
+    String? email,
+    String? city,
+    String? pincode,
+  }) => CustomerProfile(
     name: name ?? this.name,
     mobile: mobile,
     email: email ?? this.email,
@@ -33,12 +38,13 @@ class CustomerProfile {
     'avatarUrl': ?avatarUrl,
   };
 
-  factory CustomerProfile.fromJson(Map<String, dynamic> json) => CustomerProfile(
-    name: json['name'] as String,
-    mobile: json['mobile'] as String,
-    email: json['email'] as String? ?? '',
-    city: json['city'] as String? ?? '',
-    pincode: json['pincode'] as String? ?? '',
-    avatarUrl: json['avatarUrl'] as String?,
-  );
+  factory CustomerProfile.fromJson(Map<String, dynamic> json) =>
+      CustomerProfile(
+        name: json['name'] as String,
+        mobile: json['mobile'] as String,
+        email: json['email'] as String? ?? '',
+        city: json['city'] as String? ?? '',
+        pincode: json['pincode'] as String? ?? '',
+        avatarUrl: json['avatarUrl'] as String?,
+      );
 }

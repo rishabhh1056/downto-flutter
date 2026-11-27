@@ -15,7 +15,9 @@ class AppSpacing {
 
   /// Horizontal padding used by every screen.
   static const double screen = 16;
-  static const EdgeInsets screenPadding = EdgeInsets.symmetric(horizontal: screen);
+  static const EdgeInsets screenPadding = EdgeInsets.symmetric(
+    horizontal: screen,
+  );
 
   /// Gap between grid / list items.
   static const double gridGap = 12;

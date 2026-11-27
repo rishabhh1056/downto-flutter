@@ -32,9 +32,16 @@ class NearbyShopCard extends StatelessWidget {
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
-        onTap: () => context.push(AppRoutes.vendor(vendor.id, subcategoryId: subcategoryId)),
+        onTap: () => context.push(
+          AppRoutes.vendor(vendor.id, subcategoryId: subcategoryId),
+        ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, AppSpacing.sm),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.md,
+            AppSpacing.sm,
+          ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -44,9 +51,15 @@ class NearbyShopCard extends StatelessWidget {
                   Container(
                     decoration: const BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.fromBorderSide(BorderSide(color: AppColors.border)),
+                      border: Border.fromBorderSide(
+                        BorderSide(color: AppColors.border),
+                      ),
                     ),
-                    child: InitialsAvatar(name: vendor.shopName, imageUrl: vendor.logoUrl, size: 52),
+                    child: InitialsAvatar(
+                      name: vendor.shopName,
+                      imageUrl: vendor.logoUrl,
+                      size: 52,
+                    ),
                   ),
                   const SizedBox(width: AppSpacing.md),
                   Expanded(
@@ -65,7 +78,11 @@ class NearbyShopCard extends StatelessWidget {
                             ),
                             if (vendor.isVerified) ...[
                               const SizedBox(width: 4),
-                              const Icon(Icons.verified_rounded, size: 15, color: AppColors.info),
+                              const Icon(
+                                Icons.verified_rounded,
+                                size: 15,
+                                color: AppColors.info,
+                              ),
                             ],
                           ],
                         ),
@@ -78,7 +95,8 @@ class NearbyShopCard extends StatelessWidget {
                               child: Text(
                                 [
                                   vendor.categoryName,
-                                  if (vendor.distanceKm != null) '${vendor.distanceKm!.toStringAsFixed(1)} km',
+                                  if (vendor.distanceKm != null)
+                                    '${vendor.distanceKm!.toStringAsFixed(1)} km',
                                 ].join(' · '),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
@@ -90,14 +108,24 @@ class NearbyShopCard extends StatelessWidget {
                       ],
                     ),
                   ),
-                  const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+                  const Icon(
+                    Icons.chevron_right_rounded,
+                    color: AppColors.textMuted,
+                  ),
                 ],
               ),
               const SizedBox(height: AppSpacing.md),
-              _InfoLine(icon: Icons.location_on_outlined, text: vendor.fullAddress, maxLines: 2),
+              _InfoLine(
+                icon: Icons.location_on_outlined,
+                text: vendor.fullAddress,
+                maxLines: 2,
+              ),
               if (vendor.openHours.isNotEmpty) ...[
                 const SizedBox(height: 6),
-                _InfoLine(icon: Icons.schedule_rounded, text: 'Open ${vendor.openHours}'),
+                _InfoLine(
+                  icon: Icons.schedule_rounded,
+                  text: 'Open ${vendor.openHours}',
+                ),
               ],
               const SizedBox(height: AppSpacing.sm),
               const Divider(height: AppSpacing.lg),
@@ -110,14 +138,16 @@ class NearbyShopCard extends StatelessWidget {
                     onTap: () => ContactLauncher.whatsApp(
                       context,
                       vendor.whatsapp,
-                      message: 'Hi ${vendor.shopName}, I found your shop on Nukkad Mart.',
+                      message:
+                          'Hi ${vendor.shopName}, I found your shop on Nukkad Mart.',
                     ),
                   ),
                   _ActionButton(
                     icon: Icons.directions_rounded,
                     label: 'Directions',
                     color: AppColors.info,
-                    onTap: () => ContactLauncher.directions(context, vendor.mapQuery),
+                    onTap: () =>
+                        ContactLauncher.directions(context, vendor.mapQuery),
                   ),
                   if (website != null)
                     _ActionButton(
@@ -131,7 +161,8 @@ class NearbyShopCard extends StatelessWidget {
                       icon: Icons.camera_alt_outlined,
                       label: 'Instagram',
                       color: AppColors.reels,
-                      onTap: () => ContactLauncher.instagram(context, instagram),
+                      onTap: () =>
+                          ContactLauncher.instagram(context, instagram),
                     ),
                 ],
               ),
@@ -152,13 +183,19 @@ class _RatingBadge extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-      decoration: const BoxDecoration(color: AppColors.successSoft, borderRadius: AppRadius.smAll),
+      decoration: const BoxDecoration(
+        color: AppColors.successSoft,
+        borderRadius: AppRadius.smAll,
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
             rating.toStringAsFixed(1),
-            style: AppTextStyles.labelSmall.copyWith(color: AppColors.success, fontWeight: FontWeight.w700),
+            style: AppTextStyles.labelSmall.copyWith(
+              color: AppColors.success,
+              fontWeight: FontWeight.w700,
+            ),
           ),
           const SizedBox(width: 2),
           const Icon(Icons.star_rounded, size: 13, color: AppColors.success),
@@ -183,7 +220,12 @@ class _InfoLine extends StatelessWidget {
         Icon(icon, size: 16, color: AppColors.textSecondary),
         const SizedBox(width: 6),
         Expanded(
-          child: Text(text, maxLines: maxLines, overflow: TextOverflow.ellipsis, style: AppTextStyles.bodySmall),
+          child: Text(
+            text,
+            maxLines: maxLines,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.bodySmall,
+          ),
         ),
       ],
     );
@@ -197,7 +239,12 @@ class _ActionButton extends StatelessWidget {
   final Color color;
   final VoidCallback onTap;
 
-  const _ActionButton({required this.icon, required this.label, required this.color, required this.onTap});
+  const _ActionButton({
+    required this.icon,
+    required this.label,
+    required this.color,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -215,7 +262,10 @@ class _ActionButton extends StatelessWidget {
                 Container(
                   width: 38,
                   height: 38,
-                  decoration: BoxDecoration(color: color.withValues(alpha: 0.1), shape: BoxShape.circle),
+                  decoration: BoxDecoration(
+                    color: color.withValues(alpha: 0.1),
+                    shape: BoxShape.circle,
+                  ),
                   child: Icon(icon, size: 19, color: color),
                 ),
                 const SizedBox(height: 4),

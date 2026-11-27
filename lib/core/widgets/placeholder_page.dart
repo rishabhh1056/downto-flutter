@@ -21,7 +21,12 @@ class PlaceholderPage extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(title)),
-      body: EmptyState(icon: icon, illustration: illustration, title: title, message: message),
+      body: EmptyState(
+        icon: icon,
+        illustration: illustration,
+        title: title,
+        message: message,
+      ),
     );
   }
 }

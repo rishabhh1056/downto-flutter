@@ -10,11 +10,18 @@ class WishlistButton extends ConsumerWidget {
   final bool overlay;
   final double size;
 
-  const WishlistButton({super.key, required this.productId, this.overlay = true, this.size = 20});
+  const WishlistButton({
+    super.key,
+    required this.productId,
+    this.overlay = true,
+    this.size = 20,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final saved = ref.watch(wishlistProvider.select((s) => s.value?.contains(productId) ?? false));
+    final saved = ref.watch(
+      wishlistProvider.select((s) => s.value?.contains(productId) ?? false),
+    );
 
     Future<void> toggle() async {
       final added = await ref.read(wishlistProvider.notifier).toggle(productId);
@@ -23,7 +30,9 @@ class WishlistButton extends ConsumerWidget {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text(added ? 'Added to wishlist' : 'Removed from wishlist'),
+            content: Text(
+              added ? 'Added to wishlist' : 'Removed from wishlist',
+            ),
             duration: const Duration(milliseconds: 1400),
           ),
         );
@@ -32,7 +41,9 @@ class WishlistButton extends ConsumerWidget {
     final icon = Icon(
       saved ? Icons.favorite_rounded : Icons.favorite_border_rounded,
       size: size,
-      color: saved ? AppColors.wishlist : (overlay ? AppColors.textSecondary : AppColors.textPrimary),
+      color: saved
+          ? AppColors.wishlist
+          : (overlay ? AppColors.textSecondary : AppColors.textPrimary),
     );
 
     if (!overlay) {

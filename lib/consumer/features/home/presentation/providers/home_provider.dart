@@ -6,7 +6,9 @@ import 'package:nukkad_mart/consumer/features/vendors/presentation/providers/ven
 import 'package:nukkad_mart/consumer/features/home/data/banner_repository.dart';
 import 'package:nukkad_mart/consumer/features/home/domain/promo_banner.dart';
 
-final bannerRepositoryProvider = Provider<BannerRepository>((ref) => const MockBannerRepository());
+final bannerRepositoryProvider = Provider<BannerRepository>(
+  (ref) => const MockBannerRepository(),
+);
 
 /// Shops of one category, shown as a section on Home.
 class CategoryShops {
@@ -51,7 +53,10 @@ final homeProvider = FutureProvider<HomeData>((ref) async {
     shopsByCategory: [
       for (final c in categories)
         if (vendors.any((v) => v.categoryId == c.id))
-          CategoryShops(category: c, shops: vendors.where((v) => v.categoryId == c.id).toList()),
+          CategoryShops(
+            category: c,
+            shops: vendors.where((v) => v.categoryId == c.id).toList(),
+          ),
     ],
   );
 });

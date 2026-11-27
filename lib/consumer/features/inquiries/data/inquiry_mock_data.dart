@@ -17,7 +17,8 @@ class InquiryMockData {
       customerName: 'Rohit Sharma',
       mobile: '9876500000',
       city: 'Jaipur',
-      message: 'Is this available in a darker grey fabric? Please share delivery charges to Jaipur.',
+      message:
+          'Is this available in a darker grey fabric? Please share delivery charges to Jaipur.',
       createdAt: DateTime(2026, 11, 16, 18, 20),
       status: InquiryStatus.newInquiry,
     ),
@@ -32,7 +33,8 @@ class InquiryMockData {
       customerName: 'Rohit Sharma',
       mobile: '9876500000',
       city: 'Jaipur',
-      message: 'Do you have the blue colour in stock? Any exchange offer on my old phone?',
+      message:
+          'Do you have the blue colour in stock? Any exchange offer on my old phone?',
       createdAt: DateTime(2026, 11, 12, 11, 5),
       status: InquiryStatus.contacted,
     ),
@@ -47,7 +49,8 @@ class InquiryMockData {
       customerName: 'Rohit Sharma',
       mobile: '9876500000',
       city: 'Jaipur',
-      message: 'Looking for 3 sarees in similar design for a wedding. Please share more colours.',
+      message:
+          'Looking for 3 sarees in similar design for a wedding. Please share more colours.',
       createdAt: DateTime(2026, 11, 3, 16, 40),
       status: InquiryStatus.converted,
     ),
@@ -62,7 +65,8 @@ class InquiryMockData {
       customerName: 'Rohit Sharma',
       mobile: '9876500000',
       city: 'Jaipur',
-      message: 'Need a battery for Maruti Dzire 2019. Do you deliver to Jaipur?',
+      message:
+          'Need a battery for Maruti Dzire 2019. Do you deliver to Jaipur?',
       createdAt: DateTime(2026, 10, 28, 10, 15),
       status: InquiryStatus.rejected,
     ),

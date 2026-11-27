@@ -13,7 +13,9 @@ class MockShopInquiryRepository implements ShopInquiryRepository {
   final List<ShopInquiry> _store;
 
   MockShopInquiryRepository({required String categoryId})
-    : _store = ShopkeeperDemoData.inquiriesFor(ShopkeeperDemoData.productsFor(categoryId));
+    : _store = ShopkeeperDemoData.inquiriesFor(
+        ShopkeeperDemoData.productsFor(categoryId),
+      );
 
   @override
   Future<List<ShopInquiry>> getInquiries() async {

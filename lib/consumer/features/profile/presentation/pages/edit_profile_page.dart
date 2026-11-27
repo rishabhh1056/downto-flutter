@@ -43,7 +43,9 @@ class _EditFormState extends ConsumerState<_EditForm> {
   late final _email = TextEditingController(text: widget.profile.email);
   late final _city = TextEditingController(text: widget.profile.city);
   late final _pincode = TextEditingController(text: widget.profile.pincode);
-  late final _mobile = TextEditingController(text: Formatters.phone(widget.profile.mobile));
+  late final _mobile = TextEditingController(
+    text: Formatters.phone(widget.profile.mobile),
+  );
   bool _saving = false;
 
   @override
@@ -71,7 +73,9 @@ class _EditFormState extends ConsumerState<_EditForm> {
         );
     if (!mounted) return;
     setState(() => _saving = false);
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Profile updated')));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('Profile updated')));
     context.pop();
   }
 
@@ -92,7 +96,11 @@ class _EditFormState extends ConsumerState<_EditForm> {
             textCapitalization: TextCapitalization.words,
           ),
           const SizedBox(height: AppSpacing.lg),
-          AppTextField(label: 'Mobile number', controller: _mobile, enabled: false),
+          AppTextField(
+            label: 'Mobile number',
+            controller: _mobile,
+            enabled: false,
+          ),
           const SizedBox(height: AppSpacing.lg),
           AppTextField(
             label: 'Email',
@@ -115,10 +123,17 @@ class _EditFormState extends ConsumerState<_EditForm> {
             isRequired: true,
             validator: Validators.pincode,
             keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
+            inputFormatters: [
+              FilteringTextInputFormatter.digitsOnly,
+              LengthLimitingTextInputFormatter(6),
+            ],
           ),
           const SizedBox(height: AppSpacing.xxl),
-          PrimaryButton(label: 'Save changes', isLoading: _saving, onPressed: _save),
+          PrimaryButton(
+            label: 'Save changes',
+            isLoading: _saving,
+            onPressed: _save,
+          ),
         ],
       ),
     );

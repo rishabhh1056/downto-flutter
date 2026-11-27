@@ -27,7 +27,11 @@ class VendorProfilePage extends ConsumerWidget {
   /// Product section to open first (e.g. when coming from a subcategory).
   final String? initialSubcategoryId;
 
-  const VendorProfilePage({super.key, required this.vendorId, this.initialSubcategoryId});
+  const VendorProfilePage({
+    super.key,
+    required this.vendorId,
+    this.initialSubcategoryId,
+  });
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -37,7 +41,9 @@ class VendorProfilePage extends ConsumerWidget {
       loading: () => Scaffold(appBar: AppBar(), body: const LoadingState()),
       error: (_, _) => Scaffold(
         appBar: AppBar(),
-        body: ErrorState(onRetry: () => ref.invalidate(vendorByIdProvider(vendorId))),
+        body: ErrorState(
+          onRetry: () => ref.invalidate(vendorByIdProvider(vendorId)),
+        ),
       ),
       data: (vendor) => vendor == null
           ? Scaffold(
@@ -48,7 +54,10 @@ class VendorProfilePage extends ConsumerWidget {
                 message: 'This shop is no longer listed on Nukkad Mart.',
               ),
             )
-          : _VendorView(vendor: vendor, initialSubcategoryId: initialSubcategoryId),
+          : _VendorView(
+              vendor: vendor,
+              initialSubcategoryId: initialSubcategoryId,
+            ),
     );
   }
 }
@@ -111,14 +120,26 @@ class _VendorViewState extends ConsumerState<_VendorView> {
             flexibleSpace: LayoutBuilder(
               builder: (context, constraints) {
                 final collapsed =
-                    constraints.maxHeight <= kToolbarHeight + MediaQuery.paddingOf(context).top + 4;
+                    constraints.maxHeight <=
+                    kToolbarHeight + MediaQuery.paddingOf(context).top + 4;
                 return FlexibleSpaceBar(
                   collapseMode: CollapseMode.parallax,
-                  titlePadding: const EdgeInsetsDirectional.only(start: 64, bottom: 16, end: 16),
+                  titlePadding: const EdgeInsetsDirectional.only(
+                    start: 64,
+                    bottom: 16,
+                    end: 16,
+                  ),
                   title: collapsed
-                      ? Text(vendor.shopName, style: AppTextStyles.titleMedium, maxLines: 1)
+                      ? Text(
+                          vendor.shopName,
+                          style: AppTextStyles.titleMedium,
+                          maxLines: 1,
+                        )
                       : null,
-                  background: AppNetworkImage(url: vendor.bannerUrl, fallbackIcon: Icons.storefront_outlined),
+                  background: AppNetworkImage(
+                    url: vendor.bannerUrl,
+                    fallbackIcon: Icons.storefront_outlined,
+                  ),
                 );
               },
             ),
@@ -129,12 +150,17 @@ class _VendorViewState extends ConsumerState<_VendorView> {
             skipLoadingOnReload: true,
             loading: () => const [
               SliverToBoxAdapter(
-                child: Padding(padding: EdgeInsets.all(AppSpacing.xxxl), child: LoadingState()),
+                child: Padding(
+                  padding: EdgeInsets.all(AppSpacing.xxxl),
+                  child: LoadingState(),
+                ),
               ),
             ],
             error: (_, _) => [
               SliverToBoxAdapter(
-                child: ErrorState(onRetry: () => ref.invalidate(productsProvider(filter))),
+                child: ErrorState(
+                  onRetry: () => ref.invalidate(productsProvider(filter)),
+                ),
               ),
             ],
             data: (list) => list.isEmpty
@@ -158,12 +184,17 @@ class _VendorViewState extends ConsumerState<_VendorView> {
     );
   }
 
-  List<Widget> _productSlivers(List<Product> products, Map<String, String> subNames) {
+  List<Widget> _productSlivers(
+    List<Product> products,
+    Map<String, String> subNames,
+  ) {
     // Group by subcategory, in the order the shop lists its subcategories;
     // anything else goes after.
     final order = [
       ...vendor.subcategoryIds,
-      ...products.map((p) => p.subcategoryId).where((id) => !vendor.subcategoryIds.contains(id)),
+      ...products
+          .map((p) => p.subcategoryId)
+          .where((id) => !vendor.subcategoryIds.contains(id)),
     ];
     final groups = <String, List<Product>>{};
     for (final id in order) {
@@ -174,13 +205,23 @@ class _VendorViewState extends ConsumerState<_VendorView> {
 
     String name(String id) => subNames[id] ?? 'Other';
     final selected = groups.containsKey(_selected) ? _selected : null;
-    const sectionGap = SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md));
+    const sectionGap = SliverToBoxAdapter(
+      child: SizedBox(height: AppSpacing.md),
+    );
 
     return [
       SliverToBoxAdapter(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.lg, AppSpacing.screen, AppSpacing.sm),
-          child: Text('Products (${products.length})', style: AppTextStyles.titleMedium),
+          padding: const EdgeInsets.fromLTRB(
+            AppSpacing.screen,
+            AppSpacing.lg,
+            AppSpacing.screen,
+            AppSpacing.sm,
+          ),
+          child: Text(
+            'Products (${products.length})',
+            style: AppTextStyles.titleMedium,
+          ),
         ),
       ),
       if (groups.length > 1)
@@ -189,10 +230,14 @@ class _VendorViewState extends ConsumerState<_VendorView> {
             height: 48,
             child: ListView(
               scrollDirection: Axis.horizontal,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.screen, vertical: AppSpacing.xs),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.screen,
+                vertical: AppSpacing.xs,
+              ),
               children: [
                 _chip('All', null, selected),
-                for (final e in groups.entries) _chip('${name(e.key)} (${e.value.length})', e.key, selected),
+                for (final e in groups.entries)
+                  _chip('${name(e.key)} (${e.value.length})', e.key, selected),
               ],
             ),
           ),
@@ -205,7 +250,8 @@ class _VendorViewState extends ConsumerState<_VendorView> {
           SliverToBoxAdapter(
             child: SectionHeading(
               title: name(e.key),
-              subtitle: '${e.value.length} ${e.value.length == 1 ? 'product' : 'products'}',
+              subtitle:
+                  '${e.value.length} ${e.value.length == 1 ? 'product' : 'products'}',
             ),
           ),
           sectionGap,
@@ -223,7 +269,9 @@ class _VendorViewState extends ConsumerState<_VendorView> {
         label: Text(label),
         selected: isSelected,
         showCheckmark: false,
-        side: BorderSide(color: isSelected ? AppColors.primary : AppColors.border),
+        side: BorderSide(
+          color: isSelected ? AppColors.primary : AppColors.border,
+        ),
         labelStyle: TextStyle(
           fontSize: 12.5,
           color: isSelected ? AppColors.primary : AppColors.textPrimary,
@@ -260,11 +308,18 @@ class _ShopReelsButton extends ConsumerWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.play_arrow_rounded, color: AppColors.textOnPrimary, size: 20),
+                const Icon(
+                  Icons.play_arrow_rounded,
+                  color: AppColors.textOnPrimary,
+                  size: 20,
+                ),
                 const SizedBox(width: 3),
                 Text(
                   count == null ? 'Reels' : 'Reels ($count)',
-                  style: AppTextStyles.label.copyWith(color: AppColors.textOnPrimary, fontSize: 13.5),
+                  style: AppTextStyles.label.copyWith(
+                    color: AppColors.textOnPrimary,
+                    fontSize: 13.5,
+                  ),
                 ),
               ],
             ),
@@ -284,14 +339,23 @@ class _VendorHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       color: AppColors.surface,
-      padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.lg, AppSpacing.screen, AppSpacing.lg),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screen,
+        AppSpacing.lg,
+        AppSpacing.screen,
+        AppSpacing.lg,
+      ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              InitialsAvatar(name: vendor.shopName, imageUrl: vendor.logoUrl, size: 56),
+              InitialsAvatar(
+                name: vendor.shopName,
+                imageUrl: vendor.logoUrl,
+                size: 56,
+              ),
               const SizedBox(width: AppSpacing.md),
               Expanded(
                 child: Column(
@@ -299,10 +363,19 @@ class _VendorHeader extends StatelessWidget {
                   children: [
                     Row(
                       children: [
-                        Flexible(child: Text(vendor.shopName, style: AppTextStyles.titleLarge)),
+                        Flexible(
+                          child: Text(
+                            vendor.shopName,
+                            style: AppTextStyles.titleLarge,
+                          ),
+                        ),
                         if (vendor.isVerified) ...[
                           const SizedBox(width: 6),
-                          const Icon(Icons.verified_rounded, size: 18, color: AppColors.info),
+                          const Icon(
+                            Icons.verified_rounded,
+                            size: 18,
+                            color: AppColors.info,
+                          ),
                         ],
                       ],
                     ),
@@ -311,7 +384,10 @@ class _VendorHeader extends StatelessWidget {
                       spacing: AppSpacing.sm,
                       runSpacing: AppSpacing.xs,
                       children: [
-                        StatusChip(label: vendor.categoryName, color: AppColors.primary),
+                        StatusChip(
+                          label: vendor.categoryName,
+                          color: AppColors.primary,
+                        ),
                         StatusChip(
                           label: vendor.rating.toStringAsFixed(1),
                           icon: Icons.star_rounded,
@@ -330,12 +406,23 @@ class _VendorHeader extends StatelessWidget {
             ],
           ),
           const SizedBox(height: AppSpacing.lg),
-          Text(vendor.description, style: AppTextStyles.bodyMedium.copyWith(color: AppColors.textPrimary)),
+          Text(
+            vendor.description,
+            style: AppTextStyles.bodyMedium.copyWith(
+              color: AppColors.textPrimary,
+            ),
+          ),
           const SizedBox(height: AppSpacing.lg),
-          _InfoRow(icon: Icons.location_on_outlined, text: '${vendor.location}, ${vendor.state}'),
+          _InfoRow(
+            icon: Icons.location_on_outlined,
+            text: '${vendor.location}, ${vendor.state}',
+          ),
           if (vendor.openHours.isNotEmpty) ...[
             const SizedBox(height: AppSpacing.sm),
-            _InfoRow(icon: Icons.schedule_rounded, text: 'Open ${vendor.openHours}'),
+            _InfoRow(
+              icon: Icons.schedule_rounded,
+              text: 'Open ${vendor.openHours}',
+            ),
           ],
           const SizedBox(height: AppSpacing.lg),
           VendorContactActions(vendor: vendor),

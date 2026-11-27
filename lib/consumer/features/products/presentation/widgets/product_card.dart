@@ -33,7 +33,8 @@ class ProductCard extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: onTap ?? () => context.push(AppRoutes.productDetail(product.id)),
+          onTap:
+              onTap ?? () => context.push(AppRoutes.productDetail(product.id)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -43,7 +44,11 @@ class ProductCard extends StatelessWidget {
                   fit: StackFit.expand,
                   children: [
                     AppNetworkImage(url: product.primaryImage),
-                    Positioned(top: 8, right: 8, child: WishlistButton(productId: product.id, size: 18)),
+                    Positioned(
+                      top: 8,
+                      right: 8,
+                      child: WishlistButton(productId: product.id, size: 18),
+                    ),
                   ],
                 ),
               ),
@@ -63,19 +68,28 @@ class ProductCard extends StatelessWidget {
                         product.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.titleSmall.copyWith(fontSize: 13.5, height: 1.3),
+                        style: AppTextStyles.titleSmall.copyWith(
+                          fontSize: 13.5,
+                          height: 1.3,
+                        ),
                       ),
                       const SizedBox(height: 3),
                       Row(
                         children: [
-                          const Icon(Icons.storefront_outlined, size: 13, color: AppColors.textMuted),
+                          const Icon(
+                            Icons.storefront_outlined,
+                            size: 13,
+                            color: AppColors.textMuted,
+                          ),
                           const SizedBox(width: 4),
                           Expanded(
                             child: Text(
                               product.vendorName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: AppTextStyles.bodySmall.copyWith(fontSize: 11.5),
+                              style: AppTextStyles.bodySmall.copyWith(
+                                fontSize: 11.5,
+                              ),
                             ),
                           ),
                         ],

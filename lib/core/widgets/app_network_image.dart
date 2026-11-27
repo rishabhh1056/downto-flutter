@@ -24,7 +24,11 @@ class AppNetworkImage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final placeholder = Container(width: width, height: height, color: AppColors.surfaceMuted);
+    final placeholder = Container(
+      width: width,
+      height: height,
+      color: AppColors.surfaceMuted,
+    );
     final fallback = Container(
       width: width,
       height: height,

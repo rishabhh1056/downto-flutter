@@ -30,12 +30,15 @@ class MockProductRepository implements ProductRepository {
     final q = f.query.trim().toLowerCase();
     final result = source.where((p) {
       if (f.categoryId != null && p.categoryId != f.categoryId) return false;
-      if (f.subcategoryId != null && p.subcategoryId != f.subcategoryId) return false;
+      if (f.subcategoryId != null && p.subcategoryId != f.subcategoryId)
+        return false;
       if (f.vendorId != null && p.vendorId != f.vendorId) return false;
       if (f.city != null && p.city != f.city) return false;
-      if (f.priceRange != null && !f.priceRange!.contains(p.price)) return false;
+      if (f.priceRange != null && !f.priceRange!.contains(p.price))
+        return false;
       if (q.isNotEmpty) {
-        final haystack = '${p.name} ${p.vendorName} ${p.description} ${p.city}'.toLowerCase();
+        final haystack = '${p.name} ${p.vendorName} ${p.description} ${p.city}'
+            .toLowerCase();
         if (!q.split(RegExp(r'\s+')).every(haystack.contains)) return false;
       }
       return true;
@@ -99,6 +102,9 @@ class MockProductRepository implements ProductRepository {
   @override
   Future<List<Product>> getSimilar(Product product, {int limit = 8}) async {
     await Future<void>.delayed(_latency);
-    return _all.where((p) => p.id != product.id && p.categoryId == product.categoryId).take(limit).toList();
+    return _all
+        .where((p) => p.id != product.id && p.categoryId == product.categoryId)
+        .take(limit)
+        .toList();
   }
 }

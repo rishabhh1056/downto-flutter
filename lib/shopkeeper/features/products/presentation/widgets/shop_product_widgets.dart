@@ -61,7 +61,8 @@ class ShopProductMiniCard extends StatelessWidget {
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
-          onTap: () => context.push(AppRoutes.shopkeeperEditProduct(product.id)),
+          onTap: () =>
+              context.push(AppRoutes.shopkeeperEditProduct(product.id)),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -77,7 +78,11 @@ class ShopProductMiniCard extends StatelessWidget {
                         fallbackIcon: Icons.add_photo_alternate_outlined,
                       ),
                     ),
-                    Positioned(top: 6, left: 6, child: ActiveChip(active: product.isActive)),
+                    Positioned(
+                      top: 6,
+                      left: 6,
+                      child: ActiveChip(active: product.isActive),
+                    ),
                   ],
                 ),
               ),
@@ -90,7 +95,10 @@ class ShopProductMiniCard extends StatelessWidget {
                       product.name,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.titleSmall.copyWith(fontSize: 13, height: 1.3),
+                      style: AppTextStyles.titleSmall.copyWith(
+                        fontSize: 13,
+                        height: 1.3,
+                      ),
                     ),
                     const SizedBox(height: 4),
                     PriceText(price: product.price, mrp: product.mrp),

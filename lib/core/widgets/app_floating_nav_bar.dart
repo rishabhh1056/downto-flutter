@@ -8,7 +8,12 @@ class AppNavItem {
   final String label;
   final int badgeCount;
 
-  const AppNavItem({required this.icon, required this.selectedIcon, required this.label, this.badgeCount = 0});
+  const AppNavItem({
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+    this.badgeCount = 0,
+  });
 }
 
 /// Floating, rounded bottom navigation shared by the Consumer and
@@ -18,7 +23,12 @@ class AppFloatingNavBar extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onTap;
 
-  const AppFloatingNavBar({super.key, required this.items, required this.currentIndex, required this.onTap});
+  const AppFloatingNavBar({
+    super.key,
+    required this.items,
+    required this.currentIndex,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -26,19 +36,34 @@ class AppFloatingNavBar extends StatelessWidget {
       top: false,
       minimum: const EdgeInsets.only(bottom: AppSpacing.sm),
       child: Container(
-        margin: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.xs, AppSpacing.md, AppSpacing.xs),
+        margin: const EdgeInsets.fromLTRB(
+          AppSpacing.md,
+          AppSpacing.xs,
+          AppSpacing.md,
+          AppSpacing.xs,
+        ),
         padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
           color: AppColors.surface,
           borderRadius: AppRadius.pillAll,
           border: Border.all(color: AppColors.border),
-          boxShadow: const [BoxShadow(color: Color(0x14000000), blurRadius: 18, offset: Offset(0, 6))],
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x14000000),
+              blurRadius: 18,
+              offset: Offset(0, 6),
+            ),
+          ],
         ),
         child: Row(
           children: [
             for (var i = 0; i < items.length; i++)
               Expanded(
-                child: _NavItem(item: items[i], selected: currentIndex == i, onTap: () => onTap(i)),
+                child: _NavItem(
+                  item: items[i],
+                  selected: currentIndex == i,
+                  onTap: () => onTap(i),
+                ),
               ),
           ],
         ),
@@ -52,7 +77,11 @@ class _NavItem extends StatelessWidget {
   final bool selected;
   final VoidCallback onTap;
 
-  const _NavItem({required this.item, required this.selected, required this.onTap});
+  const _NavItem({
+    required this.item,
+    required this.selected,
+    required this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -79,7 +108,11 @@ class _NavItem extends StatelessWidget {
                 isLabelVisible: item.badgeCount > 0,
                 label: Text('${item.badgeCount}'),
                 backgroundColor: AppColors.wishlist,
-                child: Icon(selected ? item.selectedIcon : item.icon, size: 24, color: color),
+                child: Icon(
+                  selected ? item.selectedIcon : item.icon,
+                  size: 24,
+                  color: color,
+                ),
               ),
               const SizedBox(height: 3),
               FittedBox(

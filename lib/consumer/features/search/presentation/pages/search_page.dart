@@ -61,7 +61,10 @@ class _SearchPageState extends ConsumerState<SearchPage> {
     ref.read(recentSearchesProvider.notifier).add(t);
     setState(() {
       _typed = t;
-      _submitted = ProductFilter(query: t, sort: _submitted?.sort ?? ProductSort.relevance);
+      _submitted = ProductFilter(
+        query: t,
+        sort: _submitted?.sort ?? ProductSort.relevance,
+      );
     });
   }
 
@@ -92,7 +95,10 @@ class _SearchPageState extends ConsumerState<SearchPage> {
         toolbarHeight: 64,
       ),
       body: _submitted != null
-          ? _Results(filter: _submitted!, onFilterChanged: (f) => setState(() => _submitted = f))
+          ? _Results(
+              filter: _submitted!,
+              onFilterChanged: (f) => setState(() => _submitted = f),
+            )
           : _typed.isEmpty
           ? _Idle(onPick: _submit)
           : _Suggestions(query: _typed, onPick: _submit),
@@ -116,9 +122,12 @@ class _Idle extends ConsumerWidget {
         if (recent.isNotEmpty) ...[
           Row(
             children: [
-              const Expanded(child: Text('Recent searches', style: AppTextStyles.titleSmall)),
+              const Expanded(
+                child: Text('Recent searches', style: AppTextStyles.titleSmall),
+              ),
               TextButton(
-                onPressed: () => ref.read(recentSearchesProvider.notifier).clear(),
+                onPressed: () =>
+                    ref.read(recentSearchesProvider.notifier).clear(),
                 child: const Text('Clear'),
               ),
             ],
@@ -129,7 +138,11 @@ class _Idle extends ConsumerWidget {
               dense: true,
               leading: const Icon(Icons.history_rounded, size: 20),
               title: Text(term, style: AppTextStyles.bodyLarge),
-              trailing: const Icon(Icons.north_west_rounded, size: 16, color: AppColors.textMuted),
+              trailing: const Icon(
+                Icons.north_west_rounded,
+                size: 16,
+                color: AppColors.textMuted,
+              ),
               onTap: () => onPick(term),
             ),
           ),
@@ -143,7 +156,11 @@ class _Idle extends ConsumerWidget {
           children: popular
               .map(
                 (p) => ActionChip(
-                  avatar: const Icon(Icons.trending_up_rounded, size: 16, color: AppColors.primary),
+                  avatar: const Icon(
+                    Icons.trending_up_rounded,
+                    size: 16,
+                    color: AppColors.primary,
+                  ),
                   label: Text(p),
                   onPressed: () => onPick(p),
                 ),
@@ -187,8 +204,17 @@ class _Suggestions extends ConsumerWidget {
         ...items.map(
           (s) => ListTile(
             leading: const Icon(Icons.search_rounded, size: 20),
-            title: Text(s, style: AppTextStyles.bodyLarge, maxLines: 1, overflow: TextOverflow.ellipsis),
-            trailing: const Icon(Icons.north_west_rounded, size: 16, color: AppColors.textMuted),
+            title: Text(
+              s,
+              style: AppTextStyles.bodyLarge,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+            trailing: const Icon(
+              Icons.north_west_rounded,
+              size: 16,
+              color: AppColors.textMuted,
+            ),
             onTap: () => onPick(s),
           ),
         ),
@@ -276,9 +302,13 @@ class _Results extends ConsumerWidget {
                                 )
                               : CustomScrollView(
                                   slivers: [
-                                    const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
+                                    const SliverToBoxAdapter(
+                                      child: SizedBox(height: AppSpacing.md),
+                                    ),
                                     ProductSliverGrid(products: r.products),
-                                    const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xxl)),
+                                    const SliverToBoxAdapter(
+                                      child: SizedBox(height: AppSpacing.xxl),
+                                    ),
                                   ],
                                 ),
                         ),
@@ -288,13 +318,16 @@ class _Results extends ConsumerWidget {
                         ? const EmptyState(
                             icon: Icons.storefront_outlined,
                             title: 'No matching shops',
-                            message: 'Try searching by shop name, category or city.',
+                            message:
+                                'Try searching by shop name, category or city.',
                           )
                         : ListView.separated(
                             padding: const EdgeInsets.all(AppSpacing.screen),
                             itemCount: r.vendors.length,
-                            separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.gridGap),
-                            itemBuilder: (_, i) => VendorListTile(vendor: r.vendors[i]),
+                            separatorBuilder: (_, _) =>
+                                const SizedBox(height: AppSpacing.gridGap),
+                            itemBuilder: (_, i) =>
+                                VendorListTile(vendor: r.vendors[i]),
                           ),
                   ],
                 ),

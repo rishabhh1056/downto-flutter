@@ -18,11 +18,16 @@ class ReferralDashboardPage extends StatelessWidget {
   void _copyLink(BuildContext context) {
     Clipboard.setData(
       const ClipboardData(
-        text: 'https://${ReferralPlaceholder.sampleLinkHost}${ReferralPlaceholder.sampleCode}',
+        text:
+            'https://${ReferralPlaceholder.sampleLinkHost}${ReferralPlaceholder.sampleCode}',
       ),
     );
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(content: Text('Sample link copied. Your personal link will be available at launch.')),
+      const SnackBar(
+        content: Text(
+          'Sample link copied. Your personal link will be available at launch.',
+        ),
+      ),
     );
   }
 
@@ -39,16 +44,24 @@ class ReferralDashboardPage extends StatelessWidget {
             decoration: BoxDecoration(
               color: AppColors.secondarySoft,
               borderRadius: AppRadius.mdAll,
-              border: Border.all(color: AppColors.secondary.withValues(alpha: 0.3)),
+              border: Border.all(
+                color: AppColors.secondary.withValues(alpha: 0.3),
+              ),
             ),
             child: Row(
               children: [
-                const Icon(Icons.info_outline_rounded, color: AppColors.secondary, size: 20),
+                const Icon(
+                  Icons.info_outline_rounded,
+                  color: AppColors.secondary,
+                  size: 20,
+                ),
                 const SizedBox(width: AppSpacing.sm),
                 Expanded(
                   child: Text(
                     'The referral program is launching soon. Figures below are placeholders.',
-                    style: AppTextStyles.bodySmall.copyWith(color: AppColors.textPrimary),
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: AppColors.textPrimary,
+                    ),
                   ),
                 ),
               ],
@@ -59,7 +72,10 @@ class ReferralDashboardPage extends StatelessWidget {
           // Referral code card
           Container(
             padding: const EdgeInsets.all(AppSpacing.xl),
-            decoration: const BoxDecoration(color: AppColors.primary, borderRadius: AppRadius.lgAll),
+            decoration: const BoxDecoration(
+              color: AppColors.primary,
+              borderRadius: AppRadius.lgAll,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
@@ -67,21 +83,32 @@ class ReferralDashboardPage extends StatelessWidget {
                   children: [
                     Text(
                       'Your referral code',
-                      style: AppTextStyles.bodySmall.copyWith(color: Colors.white.withValues(alpha: 0.8)),
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: Colors.white.withValues(alpha: 0.8),
+                      ),
                     ),
                     const Spacer(),
-                    const StatusChip(label: 'Sample', color: Colors.white, background: Color(0x33FFFFFF)),
+                    const StatusChip(
+                      label: 'Sample',
+                      color: Colors.white,
+                      background: Color(0x33FFFFFF),
+                    ),
                   ],
                 ),
                 const SizedBox(height: AppSpacing.sm),
                 Text(
                   ReferralPlaceholder.sampleCode,
-                  style: AppTextStyles.headline.copyWith(color: Colors.white, letterSpacing: 1.5),
+                  style: AppTextStyles.headline.copyWith(
+                    color: Colors.white,
+                    letterSpacing: 1.5,
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.xs),
                 Text(
                   'Invite friends and family to discover shops on Nukkad Mart.',
-                  style: AppTextStyles.bodySmall.copyWith(color: Colors.white.withValues(alpha: 0.8)),
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: Colors.white.withValues(alpha: 0.8),
+                  ),
                 ),
                 const SizedBox(height: AppSpacing.lg),
                 SizedBox(
@@ -128,14 +155,19 @@ class ReferralDashboardPage extends StatelessWidget {
           _StatCard(
             icon: Icons.trending_up_rounded,
             label: 'Referral earnings',
-            value: ReferralPlaceholder.earnings == null ? '—' : '${ReferralPlaceholder.earnings}',
+            value: ReferralPlaceholder.earnings == null
+                ? '—'
+                : '${ReferralPlaceholder.earnings}',
             caption: 'Available after launch',
           ),
           const SizedBox(height: AppSpacing.xl),
 
           Text('Team levels', style: AppTextStyles.titleMedium),
           const SizedBox(height: 2),
-          Text('Members joined through your network, by level', style: AppTextStyles.bodySmall),
+          Text(
+            'Members joined through your network, by level',
+            style: AppTextStyles.bodySmall,
+          ),
           const SizedBox(height: AppSpacing.md),
           for (var level = 1; level <= ReferralPlaceholder.levels; level++) ...[
             _LevelCard(level: level),
@@ -145,9 +177,11 @@ class ReferralDashboardPage extends StatelessWidget {
           SecondaryButton(
             label: 'How referrals work',
             icon: Icons.help_outline_rounded,
-            onPressed: () => ScaffoldMessenger.of(
-              context,
-            ).showSnackBar(const SnackBar(content: Text('Program details will be published at launch'))),
+            onPressed: () => ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Program details will be published at launch'),
+              ),
+            ),
           ),
           const SizedBox(height: AppSpacing.xl),
         ],
@@ -162,7 +196,12 @@ class _StatCard extends StatelessWidget {
   final String value;
   final String? caption;
 
-  const _StatCard({required this.icon, required this.label, required this.value, this.caption});
+  const _StatCard({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.caption,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -178,7 +217,10 @@ class _StatCard extends StatelessWidget {
           Container(
             width: 40,
             height: 40,
-            decoration: const BoxDecoration(color: AppColors.primarySoft, borderRadius: AppRadius.mdAll),
+            decoration: const BoxDecoration(
+              color: AppColors.primarySoft,
+              borderRadius: AppRadius.mdAll,
+            ),
             child: Icon(icon, color: AppColors.primary, size: 20),
           ),
           const SizedBox(width: AppSpacing.md),
@@ -189,7 +231,12 @@ class _StatCard extends StatelessWidget {
                 Text(label, style: AppTextStyles.bodySmall),
                 Text(value, style: AppTextStyles.titleLarge),
                 if (caption != null)
-                  Text(caption!, style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted)),
+                  Text(
+                    caption!,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: AppColors.textMuted,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -207,7 +254,10 @@ class _LevelCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg, vertical: AppSpacing.md),
+      padding: const EdgeInsets.symmetric(
+        horizontal: AppSpacing.lg,
+        vertical: AppSpacing.md,
+      ),
       decoration: BoxDecoration(
         color: AppColors.surface,
         borderRadius: AppRadius.mdAll,
@@ -219,11 +269,21 @@ class _LevelCard extends StatelessWidget {
             width: 34,
             height: 34,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(color: AppColors.primarySoft, shape: BoxShape.circle),
-            child: Text('L$level', style: AppTextStyles.labelSmall.copyWith(color: AppColors.primary)),
+            decoration: const BoxDecoration(
+              color: AppColors.primarySoft,
+              shape: BoxShape.circle,
+            ),
+            child: Text(
+              'L$level',
+              style: AppTextStyles.labelSmall.copyWith(
+                color: AppColors.primary,
+              ),
+            ),
           ),
           const SizedBox(width: AppSpacing.md),
-          Expanded(child: Text('Level $level', style: AppTextStyles.titleSmall)),
+          Expanded(
+            child: Text('Level $level', style: AppTextStyles.titleSmall),
+          ),
           _miniStat('Members', '—'),
           const SizedBox(width: AppSpacing.lg),
           _miniStat('Earnings', '—'),

@@ -24,12 +24,19 @@ class FilterSortBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.sm, AppSpacing.screen, AppSpacing.sm),
+      padding: const EdgeInsets.fromLTRB(
+        AppSpacing.screen,
+        AppSpacing.sm,
+        AppSpacing.screen,
+        AppSpacing.sm,
+      ),
       child: Row(
         children: [
           Expanded(
             child: Text(
-              resultCount == null ? '' : '$resultCount ${resultCount == 1 ? 'product' : 'products'}',
+              resultCount == null
+                  ? ''
+                  : '$resultCount ${resultCount == 1 ? 'product' : 'products'}',
               style: AppTextStyles.bodySmall,
             ),
           ),
@@ -72,7 +79,11 @@ class _ToolButton extends StatelessWidget {
       color: highlighted ? AppColors.primarySoft : AppColors.surface,
       shape: RoundedRectangleBorder(
         borderRadius: AppRadius.pillAll,
-        side: BorderSide(color: highlighted ? AppColors.primary.withValues(alpha: 0.3) : AppColors.border),
+        side: BorderSide(
+          color: highlighted
+              ? AppColors.primary.withValues(alpha: 0.3)
+              : AppColors.border,
+        ),
       ),
       child: InkWell(
         onTap: onTap,
@@ -90,7 +101,10 @@ class _ToolButton extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: AppTextStyles.bodySmall.copyWith(color: color, fontWeight: FontWeight.w600),
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: color,
+                    fontWeight: FontWeight.w600,
+                  ),
                 ),
               ),
             ],

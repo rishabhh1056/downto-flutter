@@ -13,13 +13,18 @@ import 'test_helpers.dart';
 /// Categories tab follows the shop-first flow: pick a category -> its nearby
 /// shops appear right away, filterable by subcategory.
 void main() {
-  testWidgets('Categories tab lists shops of the selected category', (tester) async {
+  testWidgets('Categories tab lists shops of the selected category', (
+    tester,
+  ) async {
     SharedPreferences.setMockInitialValues(signedInPrefs());
     final prefs = await SharedPreferences.getInstance();
     await tester.binding.setSurfaceSize(const Size(400, 900));
     addTearDown(() => tester.binding.setSurfaceSize(null));
     await tester.pumpWidget(
-      ProviderScope(overrides: [sharedPreferencesProvider.overrideWithValue(prefs)], child: const NukkadMartApp()),
+      ProviderScope(
+        overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+        child: const NukkadMartApp(),
+      ),
     );
     await tester.pump(const Duration(seconds: 1));
 
@@ -37,8 +42,15 @@ void main() {
     expect(find.text('Gupta General Store'), findsOneWidget);
 
     // Subcategory filter: only Annapurna sells spices.
-    final chipRow = find.ancestor(of: find.text('All'), matching: find.byType(ListView));
-    await tester.dragUntilVisible(find.textContaining('Spices & Masala'), chipRow, const Offset(-120, 0));
+    final chipRow = find.ancestor(
+      of: find.text('All'),
+      matching: find.byType(ListView),
+    );
+    await tester.dragUntilVisible(
+      find.textContaining('Spices & Masala'),
+      chipRow,
+      const Offset(-120, 0),
+    );
     await tester.ensureVisible(find.textContaining('Spices & Masala'));
     await tester.pump(const Duration(milliseconds: 300));
     await tester.tap(find.textContaining('Spices & Masala'));

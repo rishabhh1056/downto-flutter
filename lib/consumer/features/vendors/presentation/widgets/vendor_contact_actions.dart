@@ -10,7 +10,11 @@ class VendorContactActions extends StatelessWidget {
   final Vendor vendor;
   final String? whatsAppMessage;
 
-  const VendorContactActions({super.key, required this.vendor, this.whatsAppMessage});
+  const VendorContactActions({
+    super.key,
+    required this.vendor,
+    this.whatsAppMessage,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -32,7 +36,9 @@ class VendorContactActions extends StatelessWidget {
             onPressed: () => ContactLauncher.whatsApp(
               context,
               vendor.whatsapp,
-              message: whatsAppMessage ?? 'Hi ${vendor.shopName}, I found your shop on Nukkad Mart.',
+              message:
+                  whatsAppMessage ??
+                  'Hi ${vendor.shopName}, I found your shop on Nukkad Mart.',
             ),
           ),
         ),

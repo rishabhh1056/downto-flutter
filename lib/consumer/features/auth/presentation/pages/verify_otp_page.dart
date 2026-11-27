@@ -68,13 +68,16 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
       _error = null;
     });
     try {
-      final existing = await ref.read(authProvider.notifier).verifyOtp(_otp.text);
+      final existing = await ref
+          .read(authProvider.notifier)
+          .verifyOtp(_otp.text);
       if (!mounted) return;
       context.go(existing ? AppRoutes.home : AppRoutes.register);
     } on InvalidOtpException catch (e) {
       if (mounted) setState(() => _error = e.toString());
     } catch (_) {
-      if (mounted) setState(() => _error = 'Could not verify OTP. Please try again.');
+      if (mounted)
+        setState(() => _error = 'Could not verify OTP. Please try again.');
     } finally {
       if (mounted) setState(() => _verifying = false);
     }
@@ -88,13 +91,16 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
       _otp.clear();
       setState(() => _error = null);
       _startTimer();
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('OTP sent again')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(const SnackBar(content: Text('OTP sent again')));
     } finally {
       if (mounted) setState(() => _resending = false);
     }
   }
 
-  void _changeNumber() => context.canPop() ? context.pop() : context.go(AppRoutes.login);
+  void _changeNumber() =>
+      context.canPop() ? context.pop() : context.go(AppRoutes.login);
 
   @override
   Widget build(BuildContext context) {
@@ -128,15 +134,24 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
           ),
           if (_error != null) ...[
             const SizedBox(height: AppSpacing.sm),
-            Text(_error!, style: AppTextStyles.bodySmall.copyWith(color: AppColors.error)),
+            Text(
+              _error!,
+              style: AppTextStyles.bodySmall.copyWith(color: AppColors.error),
+            ),
           ],
           if (isMock) ...[
             const SizedBox(height: AppSpacing.md),
             // MOCK — remove with MockAuthRepository; no SMS is sent yet.
             Container(
               width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: AppSpacing.sm),
-              decoration: const BoxDecoration(color: AppColors.infoSoft, borderRadius: AppRadius.smAll),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.md,
+                vertical: AppSpacing.sm,
+              ),
+              decoration: const BoxDecoration(
+                color: AppColors.infoSoft,
+                borderRadius: AppRadius.smAll,
+              ),
               child: Text(
                 'Demo mode: SMS is not connected yet. Use OTP ${MockAuthRepository.demoOtp}',
                 style: AppTextStyles.bodySmall.copyWith(color: AppColors.info),
@@ -144,20 +159,28 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
             ),
           ],
           const SizedBox(height: AppSpacing.xl),
-          PrimaryButton(label: 'Verify & continue', isLoading: _verifying, onPressed: _verify),
+          PrimaryButton(
+            label: 'Verify & continue',
+            isLoading: _verifying,
+            onPressed: _verify,
+          ),
           const SizedBox(height: AppSpacing.md),
           Row(
             children: [
               Expanded(
                 child: Text(
                   "Didn't get the code?",
-                  style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted),
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: AppColors.textMuted,
+                  ),
                 ),
               ),
               _secondsLeft > 0
                   ? Text(
                       'Resend in 0:${_secondsLeft.toString().padLeft(2, '0')}',
-                      style: AppTextStyles.bodySmall.copyWith(color: AppColors.textSecondary),
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: AppColors.textSecondary,
+                      ),
                     )
                   : TextButton(
                       onPressed: _resending ? null : () => _resend(mobile),

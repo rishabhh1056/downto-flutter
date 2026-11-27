@@ -32,8 +32,14 @@ class LocalSearchRepository implements SearchRepository {
   @override
   Future<SearchResults> search(ProductFilter filter) async {
     if (filter.query.trim().isEmpty) return const SearchResults();
-    final results = await Future.wait([_products.getProducts(filter), _vendors.searchVendors(filter.query)]);
-    return SearchResults(products: results[0] as List<Product>, vendors: results[1] as List<Vendor>);
+    final results = await Future.wait([
+      _products.getProducts(filter),
+      _vendors.searchVendors(filter.query),
+    ]);
+    return SearchResults(
+      products: results[0] as List<Product>,
+      vendors: results[1] as List<Vendor>,
+    );
   }
 
   @override
@@ -70,12 +76,16 @@ class RecentSearchStore {
 
   const RecentSearchStore(this._prefs);
 
-  List<String> read() => _prefs.getStringList(PrefKeys.recentSearches) ?? const [];
+  List<String> read() =>
+      _prefs.getStringList(PrefKeys.recentSearches) ?? const [];
 
   Future<List<String>> add(String term) async {
     final t = term.trim();
     if (t.isEmpty) return read();
-    final updated = [t, ...read().where((e) => e.toLowerCase() != t.toLowerCase())].take(_max).toList();
+    final updated = [
+      t,
+      ...read().where((e) => e.toLowerCase() != t.toLowerCase()),
+    ].take(_max).toList();
     await _prefs.setStringList(PrefKeys.recentSearches, updated);
     return updated;
   }

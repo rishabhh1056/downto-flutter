@@ -54,7 +54,11 @@ class AppHeader extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [AppColors.headerWarm, AppColors.headerWarmSoft, AppColors.background],
+          colors: [
+            AppColors.headerWarm,
+            AppColors.headerWarmSoft,
+            AppColors.background,
+          ],
           stops: [0, 0.6, 1],
         ),
       ),
@@ -75,7 +79,10 @@ class AppHeader extends StatelessWidget {
                   const Expanded(
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
-                      child: FittedBox(fit: BoxFit.scaleDown, child: AppLogo(height: 34)),
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: AppLogo(height: 34),
+                      ),
                     ),
                   ),
                   ..._actions(),
@@ -97,9 +104,19 @@ class AppHeader extends StatelessWidget {
               DecoratedBox(
                 decoration: const BoxDecoration(
                   borderRadius: AppRadius.lgAll,
-                  boxShadow: [BoxShadow(color: Color(0x0F000000), blurRadius: 12, offset: Offset(0, 4))],
+                  boxShadow: [
+                    BoxShadow(
+                      color: Color(0x0F000000),
+                      blurRadius: 12,
+                      offset: Offset(0, 4),
+                    ),
+                  ],
                 ),
-                child: AppSearchBar(onTap: onSearchTap, hint: searchHint, filled: false),
+                child: AppSearchBar(
+                  onTap: onSearchTap,
+                  hint: searchHint,
+                  filled: false,
+                ),
               ),
             ],
           ],
@@ -120,7 +137,11 @@ extension on AppHeader {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(leadingIcon, size: compact ? 20 : 22, color: AppColors.textPrimary),
+            Icon(
+              leadingIcon,
+              size: compact ? 20 : 22,
+              color: AppColors.textPrimary,
+            ),
             const SizedBox(width: 6),
             Flexible(
               child: Column(
@@ -135,14 +156,22 @@ extension on AppHeader {
                           title,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.headline.copyWith(fontSize: compact ? 17 : 21),
+                          style: AppTextStyles.headline.copyWith(
+                            fontSize: compact ? 17 : 21,
+                          ),
                         ),
                       ),
-                      if (onTitleTap != null) const Icon(Icons.keyboard_arrow_down_rounded, size: 22),
+                      if (onTitleTap != null)
+                        const Icon(Icons.keyboard_arrow_down_rounded, size: 22),
                     ],
                   ),
                   if (subtitle != null)
-                    Text(subtitle!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AppTextStyles.bodySmall),
+                    Text(
+                      subtitle!,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.bodySmall,
+                    ),
                 ],
               ),
             ),
@@ -154,7 +183,10 @@ extension on AppHeader {
 
   /// Actions are shown only when they do something.
   List<Widget> _actions() => [
-    if (onReelsTap != null) ...[const SizedBox(width: AppSpacing.sm), _ReelsButton(onTap: onReelsTap!)],
+    if (onReelsTap != null) ...[
+      const SizedBox(width: AppSpacing.sm),
+      _ReelsButton(onTap: onReelsTap!),
+    ],
     if (onNotificationsTap != null) ...[
       const SizedBox(width: AppSpacing.sm),
       _RoundAction(
@@ -166,7 +198,11 @@ extension on AppHeader {
     ],
     if (onProfileTap != null) ...[
       const SizedBox(width: AppSpacing.sm),
-      _RoundAction(icon: Icons.person_outline_rounded, tooltip: 'Profile', onTap: onProfileTap),
+      _RoundAction(
+        icon: Icons.person_outline_rounded,
+        tooltip: 'Profile',
+        onTap: onProfileTap,
+      ),
     ],
   ];
 }
@@ -191,9 +227,19 @@ class _ReelsButton extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.play_arrow_rounded, color: AppColors.textOnPrimary, size: 20),
+                const Icon(
+                  Icons.play_arrow_rounded,
+                  color: AppColors.textOnPrimary,
+                  size: 20,
+                ),
                 const SizedBox(width: 3),
-                Text('Reels', style: AppTextStyles.label.copyWith(color: AppColors.textOnPrimary, fontSize: 13.5)),
+                Text(
+                  'Reels',
+                  style: AppTextStyles.label.copyWith(
+                    color: AppColors.textOnPrimary,
+                    fontSize: 13.5,
+                  ),
+                ),
               ],
             ),
           ),
@@ -209,7 +255,12 @@ class _RoundAction extends StatelessWidget {
   final bool badge;
   final VoidCallback? onTap;
 
-  const _RoundAction({required this.icon, required this.tooltip, this.badge = false, this.onTap});
+  const _RoundAction({
+    required this.icon,
+    required this.tooltip,
+    this.badge = false,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {

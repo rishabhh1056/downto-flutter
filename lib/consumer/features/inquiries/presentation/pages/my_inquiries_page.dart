@@ -33,12 +33,15 @@ class _MyInquiriesPageState extends ConsumerState<MyInquiriesPage> {
             return EmptyState(
               icon: Icons.forum_outlined,
               title: 'No inquiries yet',
-              message: 'Tap "Enquiry Now" on any product to ask the vendor about price or availability.',
+              message:
+                  'Tap "Enquiry Now" on any product to ask the vendor about price or availability.',
               actionLabel: 'Browse products',
               onAction: () => context.go(AppRoutes.home),
             );
           }
-          final list = _status == null ? all : all.where((i) => i.status == _status).toList();
+          final list = _status == null
+              ? all
+              : all.where((i) => i.status == _status).toList();
           return Column(
             children: [
               Container(
@@ -53,7 +56,10 @@ class _MyInquiriesPageState extends ConsumerState<MyInquiriesPage> {
                   children: [
                     _chip('All (${all.length})', null),
                     for (final s in InquiryStatus.values)
-                      _chip('${s.label} (${all.where((i) => i.status == s).length})', s),
+                      _chip(
+                        '${s.label} (${all.where((i) => i.status == s).length})',
+                        s,
+                      ),
                   ],
                 ),
               ),
@@ -63,14 +69,16 @@ class _MyInquiriesPageState extends ConsumerState<MyInquiriesPage> {
                     ? EmptyState(
                         icon: Icons.filter_alt_off_outlined,
                         title: 'Nothing here',
-                        message: 'No inquiries with status "${_status!.label}".',
+                        message:
+                            'No inquiries with status "${_status!.label}".',
                       )
                     : RefreshIndicator(
                         onRefresh: () => ref.refresh(inquiriesProvider.future),
                         child: ListView.separated(
                           padding: const EdgeInsets.all(AppSpacing.screen),
                           itemCount: list.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.gridGap),
+                          separatorBuilder: (_, _) =>
+                              const SizedBox(height: AppSpacing.gridGap),
                           itemBuilder: (_, i) => InquiryCard(inquiry: list[i]),
                         ),
                       ),

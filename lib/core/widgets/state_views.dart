@@ -38,16 +38,31 @@ class EmptyState extends StatelessWidget {
                 Container(
                   width: 72,
                   height: 72,
-                  decoration: const BoxDecoration(color: AppColors.primarySoft, shape: BoxShape.circle),
+                  decoration: const BoxDecoration(
+                    color: AppColors.primarySoft,
+                    shape: BoxShape.circle,
+                  ),
                   child: Icon(icon, size: 32, color: AppColors.primary),
                 ),
             const SizedBox(height: AppSpacing.lg),
-            Text(title, style: AppTextStyles.titleMedium, textAlign: TextAlign.center),
+            Text(
+              title,
+              style: AppTextStyles.titleMedium,
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: AppSpacing.xs),
-            Text(message, style: AppTextStyles.bodyMedium, textAlign: TextAlign.center),
+            Text(
+              message,
+              style: AppTextStyles.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
             if (actionLabel != null && onAction != null) ...[
               const SizedBox(height: AppSpacing.xl),
-              PrimaryButton(label: actionLabel!, onPressed: onAction, expand: false),
+              PrimaryButton(
+                label: actionLabel!,
+                onPressed: onAction,
+                expand: false,
+              ),
             ],
           ],
         ),
@@ -70,7 +85,10 @@ class LoadingState extends StatelessWidget {
           const SizedBox(
             width: 28,
             height: 28,
-            child: CircularProgressIndicator(strokeWidth: 2.5, color: AppColors.primary),
+            child: CircularProgressIndicator(
+              strokeWidth: 2.5,
+              color: AppColors.primary,
+            ),
           ),
           if (message != null) ...[
             const SizedBox(height: AppSpacing.md),
@@ -86,7 +104,11 @@ class ErrorState extends StatelessWidget {
   final String message;
   final VoidCallback? onRetry;
 
-  const ErrorState({super.key, this.message = 'Something went wrong. Please try again.', this.onRetry});
+  const ErrorState({
+    super.key,
+    this.message = 'Something went wrong. Please try again.',
+    this.onRetry,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -107,7 +129,13 @@ class AsyncValueView<T> extends StatelessWidget {
   final VoidCallback? onRetry;
   final Widget? loading;
 
-  const AsyncValueView({super.key, required this.value, required this.data, this.onRetry, this.loading});
+  const AsyncValueView({
+    super.key,
+    required this.value,
+    required this.data,
+    this.onRetry,
+    this.loading,
+  });
 
   @override
   Widget build(BuildContext context) {

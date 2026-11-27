@@ -34,7 +34,11 @@ class AuthScaffold extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [AppColors.headerWarm, AppColors.headerWarmSoft, AppColors.background],
+            colors: [
+              AppColors.headerWarm,
+              AppColors.headerWarmSoft,
+              AppColors.background,
+            ],
             stops: [0, 0.35, 0.7],
           ),
         ),
@@ -61,14 +65,22 @@ class AuthScaffold extends StatelessWidget {
               ),
               Expanded(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.fromLTRB(AppSpacing.screen, AppSpacing.xxl, AppSpacing.screen, AppSpacing.xxl),
+                  padding: const EdgeInsets.fromLTRB(
+                    AppSpacing.screen,
+                    AppSpacing.xxl,
+                    AppSpacing.screen,
+                    AppSpacing.xxl,
+                  ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (step != null) ...[
                         Text(
                           step!.toUpperCase(),
-                          style: AppTextStyles.labelSmall.copyWith(color: AppColors.secondary, letterSpacing: 0.6),
+                          style: AppTextStyles.labelSmall.copyWith(
+                            color: AppColors.secondary,
+                            letterSpacing: 0.6,
+                          ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
                       ],

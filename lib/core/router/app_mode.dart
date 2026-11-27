@@ -20,5 +20,7 @@ enum AppMode {
 
   /// Mode is derived from the current location, so no extra global state is needed.
   static AppMode fromLocation(String location) =>
-      location.startsWith(AppRoutes.shopkeeperPrefix) ? AppMode.shopkeeper : AppMode.consumer;
+      location.startsWith(AppRoutes.shopkeeperPrefix)
+      ? AppMode.shopkeeper
+      : AppMode.consumer;
 }

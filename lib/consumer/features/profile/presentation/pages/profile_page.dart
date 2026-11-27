@@ -22,9 +22,14 @@ class ProfilePage extends ConsumerWidget {
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Log out?'),
-        content: const Text('You will need to sign in again to send enquiries.'),
+        content: const Text(
+          'You will need to sign in again to send enquiries.',
+        ),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
           TextButton(
             onPressed: () => Navigator.pop(context, true),
             style: TextButton.styleFrom(foregroundColor: AppColors.error),
@@ -56,15 +61,27 @@ class ProfilePage extends ConsumerWidget {
             _Group(
               title: 'My activity',
               items: [
-                _Item(Icons.forum_outlined, 'My Inquiries', () => context.go(AppRoutes.inquiries)),
-                _Item(Icons.favorite_border_rounded, 'Wishlist', () => context.go(AppRoutes.wishlist)),
+                _Item(
+                  Icons.forum_outlined,
+                  'My Inquiries',
+                  () => context.go(AppRoutes.inquiries),
+                ),
+                _Item(
+                  Icons.favorite_border_rounded,
+                  'Wishlist',
+                  () => context.go(AppRoutes.wishlist),
+                ),
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
             _Group(
               title: 'Referral program',
               items: [
-                _Item(Icons.group_add_outlined, 'My Referral', () => context.push(AppRoutes.referral)),
+                _Item(
+                  Icons.group_add_outlined,
+                  'My Referral',
+                  () => context.push(AppRoutes.referral),
+                ),
                 _Item(
                   Icons.trending_up_rounded,
                   'My Earnings',
@@ -83,8 +100,16 @@ class ProfilePage extends ConsumerWidget {
             _Group(
               title: 'App',
               items: [
-                _Item(Icons.settings_outlined, 'Settings', () => context.push(AppRoutes.info(InfoPageType.settings))),
-                _Item(Icons.storefront_outlined, 'About Us', () => context.push(AppRoutes.info(InfoPageType.about))),
+                _Item(
+                  Icons.settings_outlined,
+                  'Settings',
+                  () => context.push(AppRoutes.info(InfoPageType.settings)),
+                ),
+                _Item(
+                  Icons.storefront_outlined,
+                  'About Us',
+                  () => context.push(AppRoutes.info(InfoPageType.about)),
+                ),
                 _Item(
                   Icons.privacy_tip_outlined,
                   'Privacy Policy',
@@ -98,12 +123,26 @@ class ProfilePage extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: AppSpacing.lg),
-            _Group(items: [_Item(Icons.logout_rounded, 'Logout', () => _logout(context, ref), destructive: true)]),
+            _Group(
+              items: [
+                _Item(
+                  Icons.logout_rounded,
+                  'Logout',
+                  () => _logout(context, ref),
+                  destructive: true,
+                ),
+              ],
+            ),
             const SizedBox(height: AppSpacing.xl),
             const Center(child: AppLogo(height: 30)),
             const SizedBox(height: AppSpacing.xs),
             Center(
-              child: Text('Version 1.0.0', style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted)),
+              child: Text(
+                'Version 1.0.0',
+                style: AppTextStyles.bodySmall.copyWith(
+                  color: AppColors.textMuted,
+                ),
+              ),
             ),
             const SizedBox(height: AppSpacing.lg),
           ],
@@ -129,7 +168,11 @@ class _ProfileHeader extends StatelessWidget {
       ),
       child: Row(
         children: [
-          InitialsAvatar(name: profile.name, imageUrl: profile.avatarUrl, size: 60),
+          InitialsAvatar(
+            name: profile.name,
+            imageUrl: profile.avatarUrl,
+            size: 60,
+          ),
           const SizedBox(width: AppSpacing.lg),
           Expanded(
             child: Column(
@@ -137,9 +180,19 @@ class _ProfileHeader extends StatelessWidget {
               children: [
                 Text(profile.name, style: AppTextStyles.titleMedium),
                 const SizedBox(height: 2),
-                Text(Formatters.phone(profile.mobile), style: AppTextStyles.bodyMedium),
+                Text(
+                  Formatters.phone(profile.mobile),
+                  style: AppTextStyles.bodyMedium,
+                ),
                 if (profile.city.isNotEmpty)
-                  Text(profile.pincode.isEmpty ? profile.city : '${profile.city} - ${profile.pincode}', style: AppTextStyles.bodySmall.copyWith(color: AppColors.textMuted)),
+                  Text(
+                    profile.pincode.isEmpty
+                        ? profile.city
+                        : '${profile.city} - ${profile.pincode}',
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: AppColors.textMuted,
+                    ),
+                  ),
               ],
             ),
           ),
@@ -164,7 +217,13 @@ class _Item {
   final String? badge;
   final bool destructive;
 
-  const _Item(this.icon, this.label, this.onTap, {this.badge, this.destructive = false});
+  const _Item(
+    this.icon,
+    this.label,
+    this.onTap, {
+    this.badge,
+    this.destructive = false,
+  });
 }
 
 class _Group extends StatelessWidget {
@@ -180,10 +239,16 @@ class _Group extends StatelessWidget {
       children: [
         if (title != null)
           Padding(
-            padding: const EdgeInsets.only(left: AppSpacing.xs, bottom: AppSpacing.sm),
+            padding: const EdgeInsets.only(
+              left: AppSpacing.xs,
+              bottom: AppSpacing.sm,
+            ),
             child: Text(
               title!.toUpperCase(),
-              style: AppTextStyles.labelSmall.copyWith(color: AppColors.textMuted, letterSpacing: 0.6),
+              style: AppTextStyles.labelSmall.copyWith(
+                color: AppColors.textMuted,
+                letterSpacing: 0.6,
+              ),
             ),
           ),
         Container(
@@ -198,12 +263,19 @@ class _Group extends StatelessWidget {
               for (var i = 0; i < items.length; i++) ...[
                 if (i > 0) const Divider(indent: 56),
                 ListTile(
-                  leading: Icon(items[i].icon, color: items[i].destructive ? AppColors.error : AppColors.textSecondary),
+                  leading: Icon(
+                    items[i].icon,
+                    color: items[i].destructive
+                        ? AppColors.error
+                        : AppColors.textSecondary,
+                  ),
                   title: Text(
                     items[i].label,
                     style: AppTextStyles.titleSmall.copyWith(
                       fontWeight: FontWeight.w500,
-                      color: items[i].destructive ? AppColors.error : AppColors.textPrimary,
+                      color: items[i].destructive
+                          ? AppColors.error
+                          : AppColors.textPrimary,
                     ),
                   ),
                   trailing: items[i].destructive
@@ -211,9 +283,16 @@ class _Group extends StatelessWidget {
                       : Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            if (items[i].badge != null) StatusChip(label: items[i].badge!, color: AppColors.secondary),
+                            if (items[i].badge != null)
+                              StatusChip(
+                                label: items[i].badge!,
+                                color: AppColors.secondary,
+                              ),
                             const SizedBox(width: AppSpacing.xs),
-                            const Icon(Icons.chevron_right_rounded, color: AppColors.textMuted),
+                            const Icon(
+                              Icons.chevron_right_rounded,
+                              color: AppColors.textMuted,
+                            ),
                           ],
                         ),
                   onTap: items[i].onTap,
