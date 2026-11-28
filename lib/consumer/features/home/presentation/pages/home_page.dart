@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nukkad_mart/consumer/features/auth/presentation/providers/auth_provider.dart';
 import 'package:nukkad_mart/core/constants/app_constants.dart';
 import 'package:nukkad_mart/core/router/app_mode.dart';
 import 'package:nukkad_mart/core/router/app_routes.dart';
@@ -21,13 +22,19 @@ import 'package:nukkad_mart/consumer/features/home/presentation/widgets/quick_ac
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
+  /// Signed-in user's city; falls back to the default until location is built.
+  static String _city(WidgetRef ref) {
+    final city = ref.watch(authProvider.select((s) => s.user?.city)) ?? '';
+    return city.isEmpty ? AppConstants.defaultLocation : city;
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final home = ref.watch(homeProvider);
 
     final header = AppHeader(
       mode: AppMode.consumer,
-      title: AppConstants.defaultLocation,
+      title: _city(ref),
       subtitle: 'Showing shops near you',
       onTitleTap: () => ScaffoldMessenger.of(context)
         ..hideCurrentSnackBar()

@@ -29,9 +29,6 @@ jobs:
       - name: Flutter Version
         run: flutter --version
 
-      - name: Install Dependencies
-        run: flutter pub get
-
       - name: Check Formatting
         run:  dart format --output=none --set-exit-if-changed lib test
 

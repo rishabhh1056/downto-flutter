@@ -72,12 +72,19 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
           .read(authProvider.notifier)
           .verifyOtp(_otp.text);
       if (!mounted) return;
-      context.go(existing ? AppRoutes.home : AppRoutes.register);
-    } on InvalidOtpException catch (e) {
-      if (mounted) setState(() => _error = e.toString());
+      if (existing == null) {
+        context.go(AppRoutes.register);
+      } else {
+        context.go(
+          existing.isShopkeeper ? AppRoutes.shopkeeperHome : AppRoutes.home,
+        );
+      }
+    } on AuthException catch (e) {
+      if (mounted) setState(() => _error = e.message);
     } catch (_) {
-      if (mounted)
+      if (mounted) {
         setState(() => _error = 'Could not verify OTP. Please try again.');
+      }
     } finally {
       if (mounted) setState(() => _verifying = false);
     }
@@ -94,6 +101,12 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('OTP sent again')));
+    } on AuthException catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(SnackBar(content: Text(e.message)));
+      }
     } finally {
       if (mounted) setState(() => _resending = false);
     }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nukkad_mart/consumer/features/auth/data/auth_repository.dart';
 import 'package:nukkad_mart/consumer/features/auth/presentation/providers/auth_provider.dart';
 import 'package:nukkad_mart/consumer/features/auth/presentation/widgets/auth_scaffold.dart';
 import 'package:nukkad_mart/consumer/features/profile/domain/customer_profile.dart';
@@ -31,6 +32,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     text: Formatters.phone(_mobile),
   );
   bool _saving = false;
+  String _role = AccountRole.consumer;
 
   @override
   void dispose() {
@@ -45,7 +47,7 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _saving = true);
     try {
-      await ref
+      final user = await ref
           .read(authProvider.notifier)
           .register(
             CustomerProfile(
@@ -54,14 +56,23 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
               city: _city.text.trim(),
               email: _email.text.trim(),
               pincode: _pincode.text.trim(),
+              role: _role,
             ),
           );
-      if (mounted) context.go(AppRoutes.home);
-    } catch (_) {
+      if (mounted) {
+        context.go(
+          user.isShopkeeper ? AppRoutes.shopkeeperHome : AppRoutes.home,
+        );
+      }
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not create your account. Please try again.'),
+          SnackBar(
+            content: Text(
+              e is AuthException
+                  ? e.message
+                  : 'Could not create your account. Please try again.',
+            ),
           ),
         );
       }
@@ -84,6 +95,27 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
         key: _formKey,
         child: Column(
           children: [
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<String>(
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(
+                    value: AccountRole.consumer,
+                    icon: Icon(Icons.person_outline_rounded),
+                    label: Text('Consumer'),
+                  ),
+                  ButtonSegment(
+                    value: AccountRole.shopkeeper,
+                    icon: Icon(Icons.storefront_outlined),
+                    label: Text('Shopkeeper'),
+                  ),
+                ],
+                selected: {_role},
+                onSelectionChanged: (s) => setState(() => _role = s.first),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
             AppTextField(
               label: 'Full name',
               hint: 'e.g. Rohit Sharma',

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nukkad_mart/consumer/features/auth/data/auth_repository.dart';
 import 'package:nukkad_mart/consumer/features/auth/presentation/providers/auth_provider.dart';
 import 'package:nukkad_mart/consumer/features/auth/presentation/widgets/auth_scaffold.dart';
 import 'package:nukkad_mart/core/constants/app_constants.dart';
@@ -39,11 +40,15 @@ class _SendOtpPageState extends ConsumerState<SendOtpPage> {
     try {
       await ref.read(authProvider.notifier).sendOtp(_mobile.text.trim());
       if (mounted) context.push(AppRoutes.verifyOtp);
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not send OTP. Please try again.'),
+          SnackBar(
+            content: Text(
+              e is AuthException
+                  ? e.message
+                  : 'Could not send OTP. Please try again.',
+            ),
           ),
         );
       }

@@ -181,7 +181,10 @@ Future<void> _pumpApp(
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        ...mockRepoOverrides(),
+      ],
       child: const NukkadMartApp(),
     ),
   );

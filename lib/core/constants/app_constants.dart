@@ -14,6 +14,10 @@ class AppConstants {
 class AppConfig {
   AppConfig._();
 
-  /// Backend base URL. Empty until the API is available.
-  static const String apiBaseUrl = String.fromEnvironment('API_BASE_URL');
+  /// Backend base URL. Override per environment with
+  /// `--dart-define=API_BASE_URL=...`.
+  static const String apiBaseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://nukkadbackend.bhoomitechzone.shop/api',
+  );
 }

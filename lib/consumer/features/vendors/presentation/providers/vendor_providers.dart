@@ -1,10 +1,12 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nukkad_mart/core/constants/app_constants.dart';
+import 'package:nukkad_mart/consumer/features/vendors/data/api_vendor_repository.dart';
 import 'package:nukkad_mart/consumer/features/vendors/data/vendor_repository.dart';
+import 'package:nukkad_mart/core/network/dio_provider.dart';
 import 'package:nukkad_mart/consumer/features/vendors/domain/vendor.dart';
 
 final vendorRepositoryProvider = Provider<VendorRepository>(
-  (ref) => const MockVendorRepository(),
+  (ref) => ApiVendorRepository(ShopApi(ref.watch(dioProvider))),
 );
 
 final vendorsProvider = FutureProvider<List<Vendor>>(

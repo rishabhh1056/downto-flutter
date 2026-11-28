@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nukkad_mart/app.dart';
 import 'package:nukkad_mart/consumer/features/auth/data/auth_repository.dart';
+import 'package:nukkad_mart/consumer/features/auth/presentation/providers/auth_provider.dart';
 import 'package:nukkad_mart/consumer/features/home/presentation/pages/home_page.dart';
 import 'package:nukkad_mart/core/storage/preferences_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,7 +20,12 @@ Future<SharedPreferences> _pump(
   addTearDown(() => tester.binding.setSurfaceSize(null));
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [sharedPreferencesProvider.overrideWithValue(prefs)],
+      overrides: [
+        sharedPreferencesProvider.overrideWithValue(prefs),
+        ...mockRepoOverrides(),
+        // The OTP flow is tested against the offline mock, not the live API.
+        authRepositoryProvider.overrideWith((ref) => MockAuthRepository(prefs)),
+      ],
       child: const NukkadMartApp(),
     ),
   );

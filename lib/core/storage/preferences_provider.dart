@@ -17,4 +17,5 @@ class PrefKeys {
   static const String shopAccount = 'shopkeeper_account';
   static const String customerAccounts = 'customer_accounts';
   static const String customerSession = 'customer_session_mobile';
+  static const String authToken = 'auth_token';
 }
