@@ -152,6 +152,45 @@ class ShopApi {
 
   static String _str(Object? v) => v == null ? '' : v.toString();
 
+  /// Shop banner image (registered as `detailimage`; the key may come back as
+  /// `detailImage` / `bannerImage`), or null.
+  static String? _banner(Map<String, dynamic> json) {
+    for (final key in ['detailimage', 'detailImage', 'bannerImage']) {
+      final s = _str(json[key]);
+      if (s.startsWith('http')) return s;
+    }
+    return null;
+  }
+
+  /// Coordinates if the API sends any: `latitude`/`longitude`, `lat`/`lng`,
+  /// or a GeoJSON `location.coordinates` = [lng, lat].
+  static ({double lat, double lng})? _coords(Map<String, dynamic> json) {
+    double? num0(Object? v) =>
+        v is num ? v.toDouble() : double.tryParse(_str(v));
+    final lat = num0(json['latitude'] ?? json['lat']);
+    final lng = num0(json['longitude'] ?? json['lng']);
+    if (lat != null && lng != null) return (lat: lat, lng: lng);
+    final loc = json['location'];
+    if (loc is Map) {
+      final c = loc['coordinates'];
+      if (c is List && c.length >= 2) {
+        final lo = num0(c[0]);
+        final la = num0(c[1]);
+        if (la != null && lo != null) return (lat: la, lng: lo);
+      }
+      final la = num0(loc['latitude'] ?? loc['lat']);
+      final lo = num0(loc['longitude'] ?? loc['lng']);
+      if (la != null && lo != null) return (lat: la, lng: lo);
+    }
+    return null;
+  }
+
+  /// Website / Instagram link, or null when empty.
+  static String? _link(Object? v) {
+    final s = _str(v).trim();
+    return s.isEmpty ? null : s;
+  }
+
   /// Shop logo URL, or null (the API sends "" until a logo is uploaded).
   static String? _logo(Object? v) {
     final s = _str(v);
@@ -176,7 +215,12 @@ class ShopApi {
       logoUrl: _logo(json['image']),
       colorHex: ShopTheme.normalize(_str(json['color'])),
       // No shop cover image in the API: use the category image as the cover.
-      bannerUrl: _str(category['image']),
+      // Shop's own banner (`detailimage`), else the category image as cover.
+      bannerUrl: _banner(json) ?? _str(category['image']),
+      latitude: _coords(json)?.lat,
+      longitude: _coords(json)?.lng,
+      website: _link(json['website']),
+      instagram: _link(json['instagram']),
       description: _str(json['description']),
       categoryId: _str(category['_id']),
       categoryName: _str(category['name']),

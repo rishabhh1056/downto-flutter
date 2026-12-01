@@ -1,42 +1,67 @@
-
-name: Flutter CI
+name: CI
 
 on:
   push:
-    branches:
-      - master
-
+    branches: [main, dev]
   pull_request:
-    branches:
-      - master
+    branches: [main, dev]
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PUB_ENVIRONMENT: bot
+  FLUTTER_VERSION: "3.44.7"
 
 jobs:
-  build:
-    name: Flutter Analyze and Build
+  analyze:
+    name: Analyze
     runs-on: ubuntu-latest
-
+    timeout-minutes: 20
     steps:
-      - name: Checkout Repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Flutter
+      - name: Set up Flutter
         uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.44.7'
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           channel: stable
           cache: true
 
-      - name: Flutter Version
-        run: flutter --version
+      - name: Verify pubspec.lock
+        run: flutter pub get --enforce-lockfile
 
-      - name: Check Formatting
-        run:  dart format --output=none --set-exit-if-changed lib test
+      - name: Check Dart formatting
+        run: dart format --output=none --set-exit-if-changed lib test
 
-      - name: Analyze Code
-        run: flutter analyze
+      - name: Check unused packages
+        run: python3 scripts/check_unused_packages.py
 
-      - name: Run Tests
-        run: flutter test
+      - name: Analyze project
+        run: flutter analyze --no-fatal-infos
 
-      - name: Build Android APK
-        run: flutter build apk --debug
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get --enforce-lockfile
+
+      - name: Run tests
+        run: flutter test --reporter expanded

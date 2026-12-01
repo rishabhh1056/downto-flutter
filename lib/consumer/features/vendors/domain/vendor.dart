@@ -38,6 +38,11 @@ class Vendor {
   /// available. null = unknown (not shown).
   final double? distanceKm;
 
+  /// Shop coordinates when the backend sends them (else the address is
+  /// geocoded on the device to measure the distance).
+  final double? latitude;
+  final double? longitude;
+
   const Vendor({
     required this.id,
     required this.shopName,
@@ -63,6 +68,8 @@ class Vendor {
     this.website,
     this.instagram,
     this.distanceKm,
+    this.latitude,
+    this.longitude,
   });
 
   String get location => '$area, $city';

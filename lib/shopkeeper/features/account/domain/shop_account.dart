@@ -38,6 +38,11 @@ class ShopAccount {
   /// Shop brand colour `#RRGGBB` (card / shop page theme) and logo URL.
   final String colorHex;
   final String logoUrl;
+
+  /// Shop banner image (`detailimage`) and social links shown to customers.
+  final String bannerUrl;
+  final String website;
+  final String instagram;
   final String? aadharCardPath;
   final String? panCardPath;
 
@@ -62,6 +67,9 @@ class ShopAccount {
     this.gstNumber = '',
     this.colorHex = '',
     this.logoUrl = '',
+    this.bannerUrl = '',
+    this.website = '',
+    this.instagram = '',
     this.aadharCardPath,
     this.panCardPath,
     this.status = ShopStatus.underReview,
@@ -88,6 +96,9 @@ class ShopAccount {
     String? gstNumber,
     String? colorHex,
     String? logoUrl,
+    String? bannerUrl,
+    String? website,
+    String? instagram,
   }) {
     return ShopAccount(
       id: id ?? this.id,
@@ -107,6 +118,9 @@ class ShopAccount {
       gstNumber: gstNumber ?? this.gstNumber,
       colorHex: colorHex ?? this.colorHex,
       logoUrl: logoUrl ?? this.logoUrl,
+      bannerUrl: bannerUrl ?? this.bannerUrl,
+      website: website ?? this.website,
+      instagram: instagram ?? this.instagram,
       aadharCardPath: aadharCardPath,
       panCardPath: panCardPath,
       status: status ?? this.status,
@@ -132,6 +146,9 @@ class ShopAccount {
     'gstNumber': gstNumber,
     'colorHex': colorHex,
     'logoUrl': logoUrl,
+    'bannerUrl': bannerUrl,
+    'website': website,
+    'instagram': instagram,
     'aadharCardPath': aadharCardPath,
     'panCardPath': panCardPath,
     'status': status.name,
@@ -183,6 +200,14 @@ class ShopAccount {
       gstNumber: s(shop['gstNumber']),
       colorHex: ShopTheme.normalize(s(shop['color'])) ?? '',
       logoUrl: s(shop['image']).startsWith('http') ? s(shop['image']) : '',
+      bannerUrl:
+          [
+            for (final k in ['detailimage', 'detailImage', 'bannerImage'])
+              if (s(shop[k]).startsWith('http')) s(shop[k]),
+          ].firstOrNull ??
+          '',
+      website: s(shop['website']),
+      instagram: s(shop['instagram']),
       status: status,
       createdAt: DateTime.tryParse(s(shop['createdAt'])) ?? DateTime.now(),
     );
@@ -206,6 +231,9 @@ class ShopAccount {
     gstNumber: json['gstNumber'] as String? ?? '',
     colorHex: json['colorHex'] as String? ?? '',
     logoUrl: json['logoUrl'] as String? ?? '',
+    bannerUrl: json['bannerUrl'] as String? ?? '',
+    website: json['website'] as String? ?? '',
+    instagram: json['instagram'] as String? ?? '',
     aadharCardPath: json['aadharCardPath'] as String?,
     panCardPath: json['panCardPath'] as String?,
     status:

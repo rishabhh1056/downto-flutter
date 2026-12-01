@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- Network images, product data and reel videos (release builds need this too). -->
     <uses-permission android:name="android.permission.INTERNET"/>
+    <!-- Distance to nearby shops (approximate location is enough) -->
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
     <application
         android:label="Nukkad Market"
         android:name="${applicationName}"

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:nukkad_mart/core/theme/app_colors.dart';
 import 'package:nukkad_mart/core/theme/app_spacing.dart';
 import 'package:nukkad_mart/core/utils/contact_launcher.dart';
@@ -31,7 +32,7 @@ class VendorContactActions extends StatelessWidget {
         Expanded(
           child: SecondaryButton(
             label: 'WhatsApp',
-            icon: Icons.chat_outlined,
+            icon: FontAwesomeIcons.whatsapp,
             color: AppColors.whatsapp,
             onPressed: () => ContactLauncher.whatsApp(
               context,

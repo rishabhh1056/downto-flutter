@@ -165,4 +165,75 @@ void main() {
       expect(updated.colorHex, '#E24A84');
     },
   );
+
+  test(
+    'Shop update: website / Instagram are normalised, banner is detailimage',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        PrefKeys.shopkeeperMe: jsonEncode({
+          'user': {'name': 'Owner', 'phone': '9000000000'},
+          'shop': {'_id': 's1', 'name': 'Shop', 'status': 'active'},
+        }),
+      });
+      final prefs = await SharedPreferences.getInstance();
+      final adapter = _Adapter({
+        'PUT /api/shops/s1': {'success': true},
+        'GET /api/auth/me': {
+          'success': true,
+          'data': {
+            'user': {'name': 'Owner', 'phone': '9000000000'},
+            'shop': {
+              '_id': 's1',
+              'name': 'Shop',
+              'website': 'https://shop.com',
+              'instagram': 'https://instagram.com/shop',
+              'detailimage': 'https://img/banner.jpg',
+            },
+          },
+        },
+      });
+      final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api'))
+        ..httpClientAdapter = adapter;
+      final repo = ApiShopAccountRepository(dio, prefs);
+
+      final updated = await repo.update(
+        repo.current()!.copyWith(website: 'shop.com', instagram: '@shop'),
+      );
+
+      final put = adapter.requests.firstWhere((r) => r.method == 'PUT');
+      final sent = {
+        for (final f in (put.data as FormData).fields) f.key: f.value,
+      };
+      expect(sent['website'], 'https://shop.com');
+      expect(sent['instagram'], 'https://instagram.com/shop');
+      // What the server stored is what the app shows (banner included).
+      expect(updated.bannerUrl, 'https://img/banner.jpg');
+      expect(updated.website, 'https://shop.com');
+    },
+  );
+
+  test(
+    'Shops: website, Instagram and banner come from the API (or are null)',
+    () {
+      final v = ShopApi.tryParse({
+        '_id': 's1',
+        'name': 'Shop',
+        'website': 'https://amitelectronics.com',
+        'instagram': 'https://instagram.com/amitelectronics',
+        'detailimage': 'https://img/detail.jpg',
+      })!;
+      expect(v.website, 'https://amitelectronics.com');
+      expect(v.instagram, 'https://instagram.com/amitelectronics');
+      expect(v.bannerUrl, 'https://img/detail.jpg');
+
+      final none = ShopApi.tryParse({
+        '_id': 's2',
+        'name': 'Shop',
+        'website': '',
+        'instagram': '',
+      })!;
+      expect(none.website, isNull);
+      expect(none.instagram, isNull);
+    },
+  );
 }

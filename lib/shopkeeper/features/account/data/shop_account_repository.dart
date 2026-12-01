@@ -16,11 +16,16 @@ abstract class ShopAccountRepository {
     String? aadharCardPath,
     String? panCardPath,
     String? logoPath,
+    String? bannerPath,
   });
 
   /// Saves the editable shop details (everything except the mobile number and
   /// the Aadhaar / PAN documents). [logoPath] uploads a new logo.
-  Future<ShopAccount> update(ShopAccount account, {String? logoPath});
+  Future<ShopAccount> update(
+    ShopAccount account, {
+    String? logoPath,
+    String? bannerPath,
+  });
   Future<void> signOut();
 }
 
@@ -52,13 +57,18 @@ class LocalShopAccountRepository implements ShopAccountRepository {
     String? aadharCardPath,
     String? panCardPath,
     String? logoPath,
+    String? bannerPath,
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 1000));
     return _save(account);
   }
 
   @override
-  Future<ShopAccount> update(ShopAccount account, {String? logoPath}) async {
+  Future<ShopAccount> update(
+    ShopAccount account, {
+    String? logoPath,
+    String? bannerPath,
+  }) async {
     await Future<void>.delayed(const Duration(milliseconds: 600));
     return _save(account);
   }
@@ -106,6 +116,7 @@ class ApiShopAccountRepository implements ShopAccountRepository {
     String? aadharCardPath,
     String? panCardPath,
     String? logoPath,
+    String? bannerPath,
   }) async {
     if (aadharCardPath == null || panCardPath == null) {
       throw Exception('Aadhaar card and PAN card are required');
@@ -125,6 +136,12 @@ class ApiShopAccountRepository implements ShopAccountRepository {
       // Shop theme colour (`#RRGGBB`) and optional logo.
       'color': ShopTheme.normalize(account.colorHex) ?? ShopTheme.defaultHex,
       if (logoPath != null) 'image': await _file(logoPath),
+      // Shop banner (shown on the shop page) and social links.
+      if (bannerPath != null) 'detailimage': await _file(bannerPath),
+      if (account.website.trim().isNotEmpty)
+        'website': _website(account.website),
+      if (account.instagram.trim().isNotEmpty)
+        'instagram': _instagram(account.instagram),
       'aadharCard': await MultipartFile.fromFile(
         aadharCardPath,
         filename: aadharCardPath.split(RegExp(r'[\\/]')).last,
@@ -182,6 +199,23 @@ class ApiShopAccountRepository implements ShopAccountRepository {
     return message;
   }
 
+  /// `https://` is added when missing; empty stays empty.
+  static String _website(String v) {
+    final s = v.trim();
+    if (s.isEmpty) return '';
+    return s.startsWith('http') ? s : 'https://$s';
+  }
+
+  /// A bare @handle becomes its instagram.com link (the API stores links).
+  static String _instagram(String v) {
+    final s = v.trim();
+    if (s.isEmpty) return '';
+    if (s.contains('/') || s.contains('.')) {
+      return s.startsWith('http') ? s : 'https://$s';
+    }
+    return 'https://instagram.com/${s.replaceFirst('@', '')}';
+  }
+
   static Future<MultipartFile> _file(String path) =>
       MultipartFile.fromFile(path, filename: path.split(RegExp(r'[\\/]')).last);
 
@@ -191,7 +225,11 @@ class ApiShopAccountRepository implements ShopAccountRepository {
   /// re-read so the app shows exactly what the server saved (e.g. the new
   /// logo URL).
   @override
-  Future<ShopAccount> update(ShopAccount account, {String? logoPath}) async {
+  Future<ShopAccount> update(
+    ShopAccount account, {
+    String? logoPath,
+    String? bannerPath,
+  }) async {
     final id = account.id;
     if (id.isEmpty || id.startsWith('shop_')) {
       throw Exception(
@@ -221,7 +259,14 @@ class ApiShopAccountRepository implements ShopAccountRepository {
       ShopTheme.normalize(account.colorHex) ?? ShopTheme.defaultHex,
       ShopTheme.normalize(old?.colorHex),
     );
+    put('website', _website(account.website), _website(old?.website ?? ''));
+    put(
+      'instagram',
+      _instagram(account.instagram),
+      _instagram(old?.instagram ?? ''),
+    );
     if (logoPath != null) fields['image'] = await _file(logoPath);
+    if (bannerPath != null) fields['detailimage'] = await _file(bannerPath);
     if (fields.isEmpty) return account;
 
     try {

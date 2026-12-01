@@ -43,6 +43,9 @@ dependencies:
   video_player: ^2.14.1
   image_picker: ^1.2.4
   file_picker: ^13.4.1
+  geolocator: ^14.0.1
+  geocoding: ^5.0.1
+  font_awesome_flutter: ^11.0.0
 
 dev_dependencies:
   flutter_test:

@@ -56,6 +56,7 @@ class _EditShopFormState extends ConsumerState<_EditShopForm> {
           .update(
             _data.toAccount(id: a.id, createdAt: a.createdAt, status: a.status),
             logoPath: _data.logo?.path,
+            bannerPath: _data.banner?.path,
           );
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -91,7 +92,11 @@ class _EditShopFormState extends ConsumerState<_EditShopForm> {
                 ShopDetailsSection(data: _data, onChanged: refresh),
                 const SizedBox(height: AppSpacing.xxl),
                 const _SectionTitle('Location & contact'),
-                ShopLocationSection(data: _data, onChanged: refresh),
+                ShopLocationSection(
+                  data: _data,
+                  onChanged: refresh,
+                  showDocuments: false,
+                ),
                 const SizedBox(height: AppSpacing.lg),
               ],
             ),

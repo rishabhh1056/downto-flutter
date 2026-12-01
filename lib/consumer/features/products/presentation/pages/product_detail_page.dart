@@ -7,11 +7,14 @@ import 'package:nukkad_mart/core/theme/app_spacing.dart';
 import 'package:nukkad_mart/core/theme/app_text_styles.dart';
 import 'package:nukkad_mart/core/utils/contact_launcher.dart';
 import 'package:nukkad_mart/core/widgets/app_buttons.dart';
+import 'package:nukkad_mart/core/widgets/app_icon.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:nukkad_mart/core/widgets/app_network_image.dart';
 import 'package:nukkad_mart/core/widgets/initials_avatar.dart';
 import 'package:nukkad_mart/core/widgets/price_text.dart';
 import 'package:nukkad_mart/core/widgets/section_heading.dart';
 import 'package:nukkad_mart/core/widgets/state_views.dart';
+import 'package:nukkad_mart/core/widgets/shimmer.dart';
 import 'package:nukkad_mart/consumer/features/wishlist/domain/wishlist.dart';
 import 'package:nukkad_mart/consumer/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:nukkad_mart/consumer/features/cart/presentation/widgets/cart_icon_button.dart';
@@ -35,7 +38,7 @@ class ProductDetailPage extends ConsumerWidget {
     final productAsync = ref.watch(productByIdProvider(productId));
 
     return productAsync.when(
-      loading: () => Scaffold(appBar: AppBar(), body: const LoadingState()),
+      loading: () => Scaffold(appBar: AppBar(), body: const DetailSkeleton()),
       error: (_, _) => Scaffold(
         appBar: AppBar(),
         body: ErrorState(
@@ -494,7 +497,7 @@ class _ActionBar extends ConsumerWidget {
                   ),
                   const SizedBox(width: AppSpacing.sm),
                   _SquareAction(
-                    icon: Icons.chat_outlined,
+                    icon: FontAwesomeIcons.whatsapp,
                     tooltip: 'WhatsApp vendor',
                     color: AppColors.whatsapp,
                     onTap: v == null
@@ -526,7 +529,7 @@ class _ActionBar extends ConsumerWidget {
 }
 
 class _SquareAction extends StatelessWidget {
-  final IconData icon;
+  final Object icon;
   final String tooltip;
   final Color color;
   final VoidCallback? onTap;
@@ -556,7 +559,7 @@ class _SquareAction extends StatelessWidget {
           child: SizedBox(
             width: 48,
             height: 48,
-            child: Icon(icon, color: color, size: 22),
+            child: AppIcon(icon, color: color, size: 22),
           ),
         ),
       ),

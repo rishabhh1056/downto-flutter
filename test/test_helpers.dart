@@ -19,6 +19,8 @@ import 'package:nukkad_mart/consumer/features/wishlist/presentation/providers/wi
 import 'package:nukkad_mart/core/storage/preferences_provider.dart';
 import 'package:nukkad_mart/shopkeeper/features/account/data/shop_account_repository.dart';
 import 'package:nukkad_mart/shopkeeper/features/account/presentation/providers/shop_account_provider.dart';
+import 'package:nukkad_mart/shopkeeper/features/inquiries/data/shop_inquiry_repository.dart';
+import 'package:nukkad_mart/shopkeeper/features/inquiries/presentation/providers/shop_inquiry_providers.dart';
 import 'package:nukkad_mart/shopkeeper/features/products/data/shop_product_repository.dart';
 import 'package:nukkad_mart/shopkeeper/features/products/presentation/providers/shop_product_providers.dart';
 
@@ -67,6 +69,11 @@ List<Override> mockRepoOverrides() => [
   ),
   shopAccountRepositoryProvider.overrideWith(
     (ref) => LocalShopAccountRepository(ref.watch(sharedPreferencesProvider)),
+  ),
+  shopInquiryRepositoryProvider.overrideWith(
+    (ref) => MockShopInquiryRepository(
+      categoryId: ref.watch(shopAccountProvider)?.categoryId ?? '',
+    ),
   ),
   shopProductRepositoryProvider.overrideWith(
     (ref) => MockShopProductRepository(

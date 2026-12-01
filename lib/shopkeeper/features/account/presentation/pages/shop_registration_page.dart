@@ -104,6 +104,7 @@ class _ShopRegistrationPageState extends ConsumerState<ShopRegistrationPage> {
             aadharCardPath: _data.aadharCard?.path,
             panCardPath: _data.panCard?.path,
             logoPath: _data.logo?.path,
+            bannerPath: _data.banner?.path,
           );
       if (mounted) setState(() => _done = true);
     } catch (e) {

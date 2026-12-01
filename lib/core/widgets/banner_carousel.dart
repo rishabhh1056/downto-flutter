@@ -30,7 +30,7 @@ class BannerCarousel extends StatefulWidget {
   const BannerCarousel({
     super.key,
     required this.slides,
-    this.aspectRatio = 2.2,
+    this.aspectRatio = 1.9,
   });
 
   @override
@@ -38,7 +38,10 @@ class BannerCarousel extends StatefulWidget {
 }
 
 class _BannerCarouselState extends State<BannerCarousel> {
-  final _controller = PageController(viewportFraction: 0.92);
+  /// Share of the screen width one banner takes (the rest shows the next one).
+  static const _fraction = 1.0;
+
+  final _controller = PageController(viewportFraction: _fraction);
   int _index = 0;
 
   @override
@@ -50,7 +53,7 @@ class _BannerCarouselState extends State<BannerCarousel> {
   @override
   Widget build(BuildContext context) {
     if (widget.slides.isEmpty) return const SizedBox.shrink();
-    final width = MediaQuery.sizeOf(context).width * 0.92;
+    final width = MediaQuery.sizeOf(context).width * _fraction;
 
     return Column(
       children: [
@@ -61,12 +64,12 @@ class _BannerCarouselState extends State<BannerCarousel> {
             itemCount: widget.slides.length,
             onPageChanged: (i) => setState(() => _index = i),
             itemBuilder: (context, i) => Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
+              padding: const EdgeInsets.symmetric(horizontal: 6),
               child: _Slide(slide: widget.slides[i]),
             ),
           ),
         ),
-        const SizedBox(height: AppSpacing.md),
+        const SizedBox(height: AppSpacing.sm),
         Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: List.generate(widget.slides.length, (i) {
@@ -105,6 +108,42 @@ class _Slide extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               AppNetworkImage(url: slide.imageUrl),
+              // Image-only banner of a shop: just a small button -> shop page.
+              if (slide.title.isEmpty && slide.ctaLabel != null)
+                Positioned(
+                  left: AppSpacing.md,
+                  bottom: AppSpacing.md,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 12,
+                      vertical: 6,
+                    ),
+                    decoration: const BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: AppRadius.pillAll,
+                      boxShadow: [
+                        BoxShadow(color: Color(0x33000000), blurRadius: 6),
+                      ],
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          slide.ctaLabel!,
+                          style: AppTextStyles.labelSmall.copyWith(
+                            color: AppColors.primary,
+                          ),
+                        ),
+                        const SizedBox(width: 4),
+                        const Icon(
+                          Icons.arrow_forward_rounded,
+                          size: 14,
+                          color: AppColors.primary,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               // Image-only banners (no text) keep the picture clean.
               if (slide.title.isNotEmpty)
                 const DecoratedBox(

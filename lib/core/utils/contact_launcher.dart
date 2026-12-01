@@ -46,11 +46,16 @@ class ContactLauncher {
     if (!ok && context.mounted) _fail(context, 'Unable to open the website');
   }
 
+  /// [handle] is a full link (as the API stores it) or a bare @handle.
   static Future<void> instagram(BuildContext context, String handle) async {
-    final uri = Uri.https(
-      'www.instagram.com',
-      '/${handle.replaceFirst('@', '')}/',
-    );
+    final h = handle.trim();
+    final uri = h.contains('/') || h.contains('.')
+        ? Uri.tryParse(h.startsWith('http') ? h : 'https://$h')
+        : Uri.https('www.instagram.com', '/${h.replaceFirst('@', '')}/');
+    if (uri == null) {
+      _fail(context, 'Unable to open Instagram');
+      return;
+    }
     final ok = await _launch(uri);
     if (!ok && context.mounted) _fail(context, 'Unable to open Instagram');
   }

@@ -12,6 +12,7 @@ import 'package:nukkad_mart/core/widgets/app_network_image.dart';
 import 'package:nukkad_mart/core/widgets/initials_avatar.dart';
 import 'package:nukkad_mart/core/widgets/section_heading.dart';
 import 'package:nukkad_mart/core/widgets/state_views.dart';
+import 'package:nukkad_mart/core/widgets/shimmer.dart';
 import 'package:nukkad_mart/core/widgets/status_chip.dart';
 import 'package:nukkad_mart/consumer/features/categories/presentation/providers/category_providers.dart';
 import 'package:nukkad_mart/consumer/features/products/domain/product.dart';
@@ -155,12 +156,7 @@ class _VendorViewState extends ConsumerState<_VendorView> {
           ...products.when(
             skipLoadingOnReload: true,
             loading: () => const [
-              SliverToBoxAdapter(
-                child: Padding(
-                  padding: EdgeInsets.all(AppSpacing.xxxl),
-                  child: LoadingState(),
-                ),
-              ),
+              SliverToBoxAdapter(child: GridSkeleton(scrollable: false)),
             ],
             error: (_, _) => [
               SliverToBoxAdapter(

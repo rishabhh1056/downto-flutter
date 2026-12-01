@@ -31,13 +31,24 @@ class ApiBannerRepository implements BannerRepository {
     final id = json['_id']?.toString() ?? '';
     final image = json['image']?.toString() ?? '';
     if (id.isEmpty || !image.startsWith('http')) return null;
+    // A banner belongs to a shop (`shop` object, or just its id): tapping it
+    // opens that shop. `link` is only a fallback for banners without a shop.
+    final rawShop = json['shop'];
+    final shopId = rawShop is Map
+        ? rawShop['_id']?.toString() ?? ''
+        : (rawShop?.toString() ?? '');
     final link = json['link']?.toString().trim() ?? '';
     return PromoBanner(
       id: id,
       imageUrl: image,
       title: json['title']?.toString() ?? '',
       subtitle: json['subtitle']?.toString(),
-      linkUrl: link.isEmpty ? null : link,
+      ctaLabel: shopId.isEmpty ? null : 'Visit shop',
+      targetType: shopId.isEmpty
+          ? BannerTargetType.none
+          : BannerTargetType.vendor,
+      targetId: shopId.isEmpty ? null : shopId,
+      linkUrl: shopId.isEmpty && link.isNotEmpty ? link : null,
     );
   }
 }

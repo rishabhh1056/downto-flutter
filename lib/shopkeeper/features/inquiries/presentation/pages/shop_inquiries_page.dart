@@ -52,7 +52,7 @@ class _ShopInquiriesPageState extends ConsumerState<ShopInquiriesPage> {
                   ),
                   children: [
                     _chip('All (${all.length})', null),
-                    for (final s in ShopInquiryStatus.values)
+                    for (final s in ShopInquiryStatus.selectable)
                       _chip(
                         '${s.label} (${all.where((e) => e.status == s).length})',
                         s,

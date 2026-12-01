@@ -1,4 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
+import 'package:nukkad_mart/core/location/distance.dart';
+import 'package:nukkad_mart/core/location/location_providers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nukkad_mart/core/router/app_routes.dart';
 import 'package:nukkad_mart/core/theme/app_colors.dart';
@@ -12,7 +16,7 @@ import 'package:nukkad_mart/consumer/features/vendors/domain/vendor.dart';
 /// Shop card for the "nearby shops" list of a category: logo, name, rating,
 /// full address and quick actions (WhatsApp, Directions, Website, Instagram).
 /// Tapping the card opens the shop page.
-class NearbyShopCard extends StatelessWidget {
+class NearbyShopCard extends ConsumerWidget {
   final Vendor vendor;
 
   /// When set, the shop opens on this product subcategory.
@@ -21,7 +25,7 @@ class NearbyShopCard extends StatelessWidget {
   const NearbyShopCard({super.key, required this.vendor, this.subcategoryId});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final website = vendor.website;
     final instagram = vendor.instagram;
     final theme = ShopTheme.fromHex(vendor.colorHex);
@@ -61,7 +65,7 @@ class NearbyShopCard extends StatelessWidget {
                       name: vendor.shopName,
                       imageUrl: vendor.logoUrl,
                       tint: theme?.accent,
-                      size: 52,
+                      size: 66,
                     ),
                   ),
                   const SizedBox(width: AppSpacing.md),
@@ -76,7 +80,9 @@ class NearbyShopCard extends StatelessWidget {
                                 vendor.shopName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTextStyles.titleSmall,
+                                style: AppTextStyles.titleMedium.copyWith(
+                                  fontSize: 17,
+                                ),
                               ),
                             ),
                             if (vendor.isVerified) ...[
@@ -96,18 +102,15 @@ class NearbyShopCard extends StatelessWidget {
                             const SizedBox(width: AppSpacing.sm),
                             Flexible(
                               child: Text(
-                                [
-                                  vendor.categoryName,
-                                  if (vendor.distanceKm != null)
-                                    '${vendor.distanceKm!.toStringAsFixed(1)} km',
-                                ].join(' · '),
+                                vendor.categoryName,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: AppTextStyles.bodySmall,
+                                style: AppTextStyles.bodyMedium,
                               ),
                             ),
                           ],
                         ),
+                        _DistanceLine(vendor: vendor),
                       ],
                     ),
                   ),
@@ -135,7 +138,7 @@ class NearbyShopCard extends StatelessWidget {
               Row(
                 children: [
                   _ActionButton(
-                    icon: Icons.chat_rounded,
+                    icon: FontAwesomeIcons.whatsapp,
                     label: 'WhatsApp',
                     color: AppColors.whatsapp,
                     onTap: () => ContactLauncher.whatsApp(
@@ -152,26 +155,84 @@ class NearbyShopCard extends StatelessWidget {
                     onTap: () =>
                         ContactLauncher.directions(context, vendor.mapQuery),
                   ),
-                  if (website != null)
-                    _ActionButton(
-                      icon: Icons.language_rounded,
-                      label: 'Website',
-                      color: AppColors.primary,
-                      onTap: () => ContactLauncher.website(context, website),
-                    ),
-                  if (instagram != null)
-                    _ActionButton(
-                      icon: Icons.camera_alt_outlined,
-                      label: 'Instagram',
-                      color: AppColors.reels,
-                      onTap: () =>
-                          ContactLauncher.instagram(context, instagram),
-                    ),
+                  // Always shown; without data the button is dimmed and a tap
+                  // explains that the shop has not added the link.
+                  _ActionButton(
+                    icon: Icons.language_rounded,
+                    label: 'Website',
+                    color: AppColors.primary,
+                    enabled: website != null,
+                    onTap: () => website != null
+                        ? ContactLauncher.website(context, website)
+                        : _notAdded(context, 'website'),
+                  ),
+                  _ActionButton(
+                    icon: FontAwesomeIcons.instagram,
+                    label: 'Instagram',
+                    color: _instagramColor,
+                    enabled: instagram != null,
+                    onTap: () => instagram != null
+                        ? ContactLauncher.instagram(context, instagram)
+                        : _notAdded(context, 'Instagram page'),
+                  ),
                 ],
               ),
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+extension on NearbyShopCard {
+  void _notAdded(BuildContext context, String what) {
+    ScaffoldMessenger.of(context)
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(content: Text('${vendor.shopName} has not added a $what yet')),
+      );
+  }
+}
+
+/// Instagram brand pink.
+const _instagramColor = Color(0xFFE1306C);
+
+/// "1 km 900 m away": distance from the user to the shop. Shown only when the
+/// user's location and the shop's position are known (location allowed,
+/// address found); nothing is shown otherwise.
+class _DistanceLine extends ConsumerWidget {
+  final Vendor vendor;
+
+  const _DistanceLine({required this.vendor});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final meters = ref
+        .watch(
+          shopDistanceProvider((
+            id: vendor.id,
+            address: vendor.fullAddress,
+            lat: vendor.latitude,
+            lng: vendor.longitude,
+          )),
+        )
+        .value;
+    if (meters == null) return const SizedBox.shrink();
+    return Padding(
+      padding: const EdgeInsets.only(top: 4),
+      child: Row(
+        children: [
+          const Icon(Icons.near_me_rounded, size: 15, color: AppColors.primary),
+          const SizedBox(width: 4),
+          Text(
+            '${Distance.format(meters)} away',
+            style: AppTextStyles.bodyMedium.copyWith(
+              color: AppColors.primary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -220,14 +281,14 @@ class _InfoLine extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Icon(icon, size: 16, color: AppColors.textSecondary),
+        Icon(icon, size: 18, color: AppColors.textSecondary),
         const SizedBox(width: 6),
         Expanded(
           child: Text(
             text,
             maxLines: maxLines,
             overflow: TextOverflow.ellipsis,
-            style: AppTextStyles.bodySmall,
+            style: AppTextStyles.bodyMedium,
           ),
         ),
       ],
@@ -237,20 +298,26 @@ class _InfoLine extends StatelessWidget {
 
 /// Round tinted icon with a small label underneath.
 class _ActionButton extends StatelessWidget {
-  final IconData icon;
+  /// A Material [IconData] or a Font Awesome brand icon ([FaIconData]).
+  final Object icon;
   final String label;
   final Color color;
   final VoidCallback onTap;
+
+  /// false = no data for this action: shown greyed out (tap explains why).
+  final bool enabled;
 
   const _ActionButton({
     required this.icon,
     required this.label,
     required this.color,
     required this.onTap,
+    this.enabled = true,
   });
 
   @override
   Widget build(BuildContext context) {
+    final tone = enabled ? color : AppColors.textMuted;
     return Expanded(
       child: Semantics(
         button: true,
@@ -263,13 +330,16 @@ class _ActionButton extends StatelessWidget {
             child: Column(
               children: [
                 Container(
-                  width: 38,
-                  height: 38,
+                  width: 32,
+                  height: 32,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: color.withValues(alpha: 0.1),
+                    color: tone.withValues(alpha: 0.1),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(icon, size: 19, color: color),
+                  child: icon is FaIconData
+                      ? FaIcon(icon as FaIconData, size: 16, color: tone)
+                      : Icon(icon as IconData, size: 16, color: tone),
                 ),
                 const SizedBox(height: 4),
                 Text(
@@ -277,8 +347,10 @@ class _ActionButton extends StatelessWidget {
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: AppTextStyles.bodySmall.copyWith(
-                    color: AppColors.textPrimary,
-                    fontSize: 11.5,
+                    color: enabled
+                        ? AppColors.textPrimary
+                        : AppColors.textMuted,
+                    fontSize: 10.5,
                     fontWeight: FontWeight.w500,
                   ),
                 ),

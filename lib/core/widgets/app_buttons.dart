@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:nukkad_mart/core/widgets/app_icon.dart';
 import 'package:nukkad_mart/core/theme/app_colors.dart';
 
 /// Filled brand button. Shows a spinner and blocks taps while [isLoading].
 class PrimaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
-  final IconData? icon;
+  final Object? icon;
   final bool isLoading;
   final bool expand;
 
@@ -50,7 +51,7 @@ class PrimaryButton extends StatelessWidget {
 class SecondaryButton extends StatelessWidget {
   final String label;
   final VoidCallback? onPressed;
-  final IconData? icon;
+  final Object? icon;
   final Color? color;
   final bool expand;
 
@@ -81,7 +82,7 @@ class SecondaryButton extends StatelessWidget {
 
 class _ButtonContent extends StatelessWidget {
   final String label;
-  final IconData? icon;
+  final Object? icon;
 
   const _ButtonContent({required this.label, this.icon});
 
@@ -92,7 +93,7 @@ class _ButtonContent extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 18),
+        AppIcon(icon!, size: 18),
         const SizedBox(width: 8),
         Flexible(
           child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),

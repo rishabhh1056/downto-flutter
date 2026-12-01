@@ -7,6 +7,7 @@ import 'package:nukkad_mart/core/theme/app_colors.dart';
 import 'package:nukkad_mart/core/theme/app_spacing.dart';
 import 'package:nukkad_mart/core/theme/app_text_styles.dart';
 import 'package:nukkad_mart/core/widgets/state_views.dart';
+import 'package:nukkad_mart/core/widgets/shimmer.dart';
 import 'package:nukkad_mart/core/catalog/category.dart';
 import 'package:nukkad_mart/consumer/features/categories/presentation/providers/category_providers.dart';
 import 'package:nukkad_mart/consumer/features/vendors/domain/vendor.dart';
@@ -178,6 +179,7 @@ class _CategoryShopsPanelState extends ConsumerState<_CategoryShopsPanel> {
 
     return AsyncValueView<List<Vendor>>(
       value: shopsAsync,
+      loading: const ShopCardsSkeleton(),
       onRetry: () => ref.invalidate(shopsByCategoryProvider(query)),
       data: (all) {
         int countFor(String subId) =>

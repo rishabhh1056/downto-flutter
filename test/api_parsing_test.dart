@@ -5,6 +5,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:nukkad_mart/consumer/features/auth/data/auth_repository.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nukkad_mart/consumer/features/categories/data/api_category_repository.dart';
+import 'package:nukkad_mart/shopkeeper/features/inquiries/data/shop_inquiry_repository.dart';
+import 'package:nukkad_mart/shopkeeper/features/inquiries/domain/shop_inquiry.dart';
 import 'package:nukkad_mart/consumer/features/home/data/api_banner_repository.dart';
 import 'package:nukkad_mart/consumer/features/vendors/data/api_vendor_repository.dart';
 
@@ -293,6 +295,112 @@ void _authTests() {
       expect(
         () => bad.verifyOtp('9000000000', '000000'),
         throwsA(isA<InvalidOtpException>()),
+      );
+    },
+  );
+
+  test('Banner with a shop opens that shop; link is only a fallback', () async {
+    final dio = _dio({
+      '/banners': (
+        200,
+        {
+          'success': true,
+          'data': {
+            'banners': [
+              {
+                '_id': 'b1',
+                'image': 'https://img/a.jpg',
+                'shop': {'_id': 'shop1', 'name': 'Kumar Electronics'},
+                'link': 'https://ignored.example',
+              },
+              {
+                '_id': 'b2',
+                'image': 'https://img/b.jpg',
+                'shop': 'shop2',
+                'link': '',
+              },
+              {
+                '_id': 'b3',
+                'image': 'https://img/c.jpg',
+                'link': 'https://nukkad.com/offers',
+              },
+            ],
+          },
+        },
+      ),
+    });
+    final b = await ApiBannerRepository(dio).getHomeBanners();
+    expect(b[0].targetId, 'shop1');
+    expect(b[0].linkUrl, isNull);
+    expect(b[0].ctaLabel, 'Visit shop');
+    expect(b[1].targetId, 'shop2');
+    expect(b[2].targetId, isNull);
+    expect(b[2].linkUrl, 'https://nukkad.com/offers');
+  });
+
+  test(
+    'Shop inquiries: list is parsed, status update sends new/contacted/converted',
+    () async {
+      final dio = _dio({
+        '/inquiries': (
+          200,
+          {
+            'success': true,
+            'data': {
+              'inquiries': [
+                {
+                  '_id': 'i1',
+                  'product': {'_id': 'p1', 'name': 'Dal', 'sellingPrice': 120},
+                  'products': [
+                    {
+                      '_id': 'p1',
+                      'name': 'Dal',
+                      'image': 'https://img/dal.jpg',
+                      'sellingPrice': 120,
+                    },
+                    {'_id': 'p2', 'name': 'Rice', 'sellingPrice': 60},
+                  ],
+                  'consumer': {'name': 'Rahul', 'phone': '8368135808'},
+                  'name': 'Rahul Sharma',
+                  'phone': '8368135808',
+                  'city': 'Delhi',
+                  'message': 'Price?',
+                  'status': 'answered',
+                  'createdAt': '2026-12-01T08:21:02.886Z',
+                },
+                'garbage',
+                {
+                  '_id': 'i2',
+                  'name': 'Sita',
+                  'status': 'new',
+                  'createdAt': '2026-12-02T08:00:00.000Z',
+                },
+              ],
+              'pagination': {'pages': 1},
+            },
+          },
+        ),
+        '/inquiries/i1/status': (200, {'success': true}),
+      });
+      final repo = ApiShopInquiryRepository(dio);
+
+      final list = await repo.getInquiries();
+      expect(list.map((e) => e.id), ['i2', 'i1']); // newest first, junk skipped
+      final i1 = list.last;
+      expect(i1.customerName, 'Rahul Sharma');
+      expect(i1.productName, 'Dal +1 more');
+      expect(i1.items.length, 2);
+      expect(i1.status, ShopInquiryStatus.contacted); // "answered" = contacted
+      expect(list.first.status, ShopInquiryStatus.newInquiry);
+
+      expect(
+        await repo.updateStatus('i1', ShopInquiryStatus.converted),
+        isNull,
+      );
+      // "Rejected" is not accepted by the server: never sent.
+      expect(
+        () => repo.updateStatus('i1', ShopInquiryStatus.rejected),
+        throwsA(isA<ApiException>()),
       );
     },
   );

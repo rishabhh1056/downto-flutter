@@ -12,6 +12,7 @@ import 'package:nukkad_mart/core/widgets/app_header.dart';
 import 'package:nukkad_mart/core/widgets/banner_carousel.dart';
 import 'package:nukkad_mart/core/widgets/section_heading.dart';
 import 'package:nukkad_mart/core/widgets/state_views.dart';
+import 'package:nukkad_mart/core/widgets/shimmer.dart';
 import 'package:nukkad_mart/core/catalog/category.dart';
 import 'package:nukkad_mart/consumer/features/categories/presentation/widgets/category_tile.dart';
 import 'package:nukkad_mart/consumer/features/vendors/domain/vendor.dart';
@@ -62,12 +63,7 @@ class HomePage extends ConsumerWidget {
             ...home.when(
               skipLoadingOnReload: true,
               data: (data) => _homeSlivers(context, data),
-              loading: () => const [
-                SliverFillRemaining(
-                  hasScrollBody: false,
-                  child: LoadingState(),
-                ),
-              ],
+              loading: () => const [SliverToBoxAdapter(child: HomeSkeleton())],
               error: (_, _) => [
                 SliverFillRemaining(
                   hasScrollBody: false,
@@ -131,11 +127,13 @@ class HomePage extends ConsumerWidget {
               .toList(),
         ),
       ),
-      const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.lg)),
+      const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
       SliverToBoxAdapter(child: ExploreBento(categories: data.categories)),
-      const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.md)),
+      const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xs + 2)),
       const SliverToBoxAdapter(child: QuickActions()),
-      gap,
+      // Tighter than the other sections: the category block belongs to the
+      // quick-actions card right above it.
+      const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
       SliverToBoxAdapter(
         child: SectionHeading(
           title: 'Shop by category',

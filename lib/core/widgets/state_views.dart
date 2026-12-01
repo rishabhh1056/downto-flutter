@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nukkad_mart/core/widgets/shimmer.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nukkad_mart/core/theme/app_colors.dart';
 import 'package:nukkad_mart/core/theme/app_spacing.dart';
@@ -78,25 +79,8 @@ class LoadingState extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Center(
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const SizedBox(
-            width: 28,
-            height: 28,
-            child: CircularProgressIndicator(
-              strokeWidth: 2.5,
-              color: AppColors.primary,
-            ),
-          ),
-          if (message != null) ...[
-            const SizedBox(height: AppSpacing.md),
-            Text(message!, style: AppTextStyles.bodySmall),
-          ],
-        ],
-      ),
-    );
+    // Shimmer skeleton instead of a spinner. [message] is no longer shown.
+    return const ListSkeleton();
   }
 }
 

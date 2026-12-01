@@ -26,6 +26,7 @@ class ShopAccountNotifier extends Notifier<ShopAccount?> {
     String? aadharCardPath,
     String? panCardPath,
     String? logoPath,
+    String? bannerPath,
   }) async {
     state = await ref
         .read(shopAccountRepositoryProvider)
@@ -34,13 +35,18 @@ class ShopAccountNotifier extends Notifier<ShopAccount?> {
           aadharCardPath: aadharCardPath,
           panCardPath: panCardPath,
           logoPath: logoPath,
+          bannerPath: bannerPath,
         );
   }
 
-  Future<void> update(ShopAccount account, {String? logoPath}) async {
+  Future<void> update(
+    ShopAccount account, {
+    String? logoPath,
+    String? bannerPath,
+  }) async {
     state = await ref
         .read(shopAccountRepositoryProvider)
-        .update(account, logoPath: logoPath);
+        .update(account, logoPath: logoPath, bannerPath: bannerPath);
   }
 
   Future<void> signOut() async {

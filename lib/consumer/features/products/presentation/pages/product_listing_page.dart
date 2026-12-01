@@ -6,6 +6,7 @@ import 'package:nukkad_mart/core/theme/app_colors.dart';
 import 'package:nukkad_mart/core/theme/app_spacing.dart';
 import 'package:nukkad_mart/core/widgets/app_search_bar.dart';
 import 'package:nukkad_mart/core/widgets/state_views.dart';
+import 'package:nukkad_mart/core/widgets/shimmer.dart';
 import 'package:nukkad_mart/core/catalog/category.dart';
 import 'package:nukkad_mart/consumer/features/categories/presentation/providers/category_providers.dart';
 import 'package:nukkad_mart/consumer/features/vendors/presentation/providers/vendor_providers.dart';
@@ -141,6 +142,7 @@ class _ProductListingPageState extends ConsumerState<ProductListingPage> {
           Expanded(
             child: AsyncValueView(
               value: products,
+              loading: const GridSkeleton(),
               onRetry: () => ref.invalidate(productsProvider(_filter)),
               data: (list) {
                 if (list.isEmpty) {

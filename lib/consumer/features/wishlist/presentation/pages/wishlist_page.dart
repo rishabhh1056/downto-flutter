@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -204,7 +205,7 @@ class WishlistPage extends ConsumerWidget {
                         const SizedBox(height: AppSpacing.sm),
                         SecondaryButton(
                           label: 'WhatsApp Shopkeeper',
-                          icon: Icons.chat_bubble_outline_rounded,
+                          icon: FontAwesomeIcons.whatsapp,
                           onPressed: () {
                             final msg =
                                 'Hello ${shop.name}, I am interested in ${wishlistData.totalItems} products in my inquiry list on Nukkad Mart. Please confirm availability & best price.';

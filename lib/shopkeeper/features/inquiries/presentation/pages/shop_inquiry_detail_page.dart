@@ -69,6 +69,13 @@ class _DetailsState extends ConsumerState<_Details> {
           ..hideCurrentSnackBar()
           ..showSnackBar(SnackBar(content: Text('Marked as ${status.label}')));
       }
+    } catch (e) {
+      // e.g. no internet / server refused: the status stays as it was.
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(SnackBar(content: Text(e.toString())));
+      }
     } finally {
       if (mounted) setState(() => _updating = null);
     }
@@ -177,35 +184,59 @@ class _DetailsState extends ConsumerState<_Details> {
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              InkWell(
-                onTap: e.productId == null
-                    ? null
-                    : () => context.push(
-                        AppRoutes.shopkeeperEditProduct(e.productId!),
-                      ),
-                borderRadius: AppRadius.smAll,
-                child: Row(
-                  children: [
-                    const Icon(
-                      Icons.inventory_2_outlined,
-                      size: 18,
-                      color: AppColors.primary,
+              if (e.items.length > 1)
+                for (final p in e.items)
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 4),
+                    child: Row(
+                      children: [
+                        const Icon(
+                          Icons.inventory_2_outlined,
+                          size: 18,
+                          color: AppColors.primary,
+                        ),
+                        const SizedBox(width: AppSpacing.sm),
+                        Expanded(
+                          child: Text(p.name, style: AppTextStyles.titleSmall),
+                        ),
+                        if (p.price > 0)
+                          Text(
+                            Formatters.inr(p.price),
+                            style: AppTextStyles.bodySmall,
+                          ),
+                      ],
                     ),
-                    const SizedBox(width: AppSpacing.sm),
-                    Expanded(
-                      child: Text(
-                        e.productName,
-                        style: AppTextStyles.titleSmall,
-                      ),
-                    ),
-                    if (e.productId != null)
+                  )
+              else
+                InkWell(
+                  onTap: e.productId == null
+                      ? null
+                      : () => context.push(
+                          AppRoutes.shopkeeperEditProduct(e.productId!),
+                        ),
+                  borderRadius: AppRadius.smAll,
+                  child: Row(
+                    children: [
                       const Icon(
-                        Icons.chevron_right_rounded,
-                        color: AppColors.textMuted,
+                        Icons.inventory_2_outlined,
+                        size: 18,
+                        color: AppColors.primary,
                       ),
-                  ],
+                      const SizedBox(width: AppSpacing.sm),
+                      Expanded(
+                        child: Text(
+                          e.productName,
+                          style: AppTextStyles.titleSmall,
+                        ),
+                      ),
+                      if (e.productId != null)
+                        const Icon(
+                          Icons.chevron_right_rounded,
+                          color: AppColors.textMuted,
+                        ),
+                    ],
+                  ),
                 ),
-              ),
             ],
           ),
         ),
@@ -232,7 +263,7 @@ class _DetailsState extends ConsumerState<_Details> {
                 spacing: AppSpacing.sm,
                 runSpacing: AppSpacing.sm,
                 children: [
-                  for (final s in ShopInquiryStatus.values)
+                  for (final s in ShopInquiryStatus.selectable)
                     ChoiceChip(
                       avatar: _updating == s
                           ? const SizedBox(

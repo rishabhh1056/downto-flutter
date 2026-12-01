@@ -10,6 +10,7 @@ import 'package:nukkad_mart/core/theme/app_text_styles.dart';
 import 'package:nukkad_mart/core/theme/app_colors.dart';
 import 'package:nukkad_mart/core/theme/app_spacing.dart';
 import 'package:nukkad_mart/core/widgets/state_views.dart';
+import 'package:nukkad_mart/core/widgets/shimmer.dart';
 
 /// Shop listing.
 /// - Without [categoryId]: "All shops", filterable by category.
@@ -52,6 +53,7 @@ class _VendorListPageState extends ConsumerState<VendorListPage> {
       ),
       body: AsyncValueView<List<Vendor>>(
         value: shops,
+        loading: const ShopCardsSkeleton(),
         onRetry: () => ref.invalidate(
           shopsByCategoryProvider((
             categoryId: categoryId,
@@ -92,6 +94,7 @@ class _VendorListPageState extends ConsumerState<VendorListPage> {
       appBar: AppBar(title: const Text('All shops')),
       body: AsyncValueView<List<Vendor>>(
         value: vendors,
+        loading: const ShopCardsSkeleton(),
         onRetry: () => ref.invalidate(vendorsProvider),
         data: (all) {
           final withShops = categories.where(

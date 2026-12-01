@@ -11,6 +11,7 @@ import 'package:nukkad_mart/core/theme/app_spacing.dart';
 import 'package:nukkad_mart/core/theme/app_text_styles.dart';
 import 'package:nukkad_mart/core/theme/shop_theme.dart';
 import 'package:nukkad_mart/core/widgets/initials_avatar.dart';
+import 'package:nukkad_mart/core/widgets/app_network_image.dart';
 import 'package:nukkad_mart/core/utils/validators.dart';
 import 'package:nukkad_mart/core/widgets/app_text_field.dart';
 import 'package:nukkad_mart/shopkeeper/features/account/domain/shop_account.dart';
@@ -29,12 +30,18 @@ class ShopFormData {
   final pincode = TextEditingController();
   final whatsapp = TextEditingController();
   final gstNumber = TextEditingController();
+  final website = TextEditingController();
+  final instagram = TextEditingController();
   PlatformFile? aadharCard;
   PlatformFile? panCard;
 
   /// Shop logo picked now (uploaded as `image`) and the one already saved.
   PlatformFile? logo;
   String logoUrl = '';
+
+  /// Shop banner image (uploaded as `detailimage`) picked now / already saved.
+  PlatformFile? banner;
+  String bannerUrl = '';
 
   /// Shop colour `#RRGGBB`, one of [ShopTheme.palette] (soft tones only).
   String colorHex = ShopTheme.defaultHex;
@@ -49,6 +56,7 @@ class ShopFormData {
       ..categoryId = a.categoryId
       ..state = a.state
       ..logoUrl = a.logoUrl
+      ..bannerUrl = a.bannerUrl
       ..colorHex = ShopTheme.normalize(a.colorHex) ?? ShopTheme.defaultHex
       ..whatsappSameAsMobile = a.whatsapp == a.mobile;
     d.ownerName.text = a.ownerName;
@@ -62,6 +70,8 @@ class ShopFormData {
     d.pincode.text = a.pincode;
     d.whatsapp.text = a.whatsapp;
     d.gstNumber.text = a.gstNumber;
+    d.website.text = a.website;
+    d.instagram.text = a.instagram;
     return d;
   }
 
@@ -101,6 +111,9 @@ class ShopFormData {
       gstNumber: gstNumber.text.trim(),
       colorHex: colorHex,
       logoUrl: logoUrl,
+      bannerUrl: bannerUrl,
+      website: website.text.trim(),
+      instagram: instagram.text.trim(),
       status: status ?? ShopStatus.underReview,
       createdAt: createdAt,
     );
@@ -119,6 +132,8 @@ class ShopFormData {
       pincode,
       whatsapp,
       gstNumber,
+      website,
+      instagram,
     ]) {
       c.dispose();
     }
@@ -126,6 +141,26 @@ class ShopFormData {
 }
 
 const _gap = SizedBox(height: AppSpacing.lg);
+
+/// Optional website: empty is fine, otherwise it must look like a web address.
+String? _optionalWebsite(String? v) {
+  final value = v?.trim() ?? '';
+  if (value.isEmpty) return null;
+  final uri = Uri.tryParse(value.startsWith('http') ? value : 'https://$value');
+  final ok = uri != null && uri.host.contains('.') && !uri.host.contains(' ');
+  return ok ? null : 'Enter a valid website link';
+}
+
+/// Optional Instagram: a link or a @handle.
+String? _optionalInstagram(String? v) {
+  final value = v?.trim() ?? '';
+  if (value.isEmpty) return null;
+  if (RegExp(r'^@?[A-Za-z0-9._]{1,30}$').hasMatch(value)) return null;
+  return _optionalWebsite(value) == null && value.contains('instagram.com')
+      ? null
+      : 'Enter your Instagram link or @handle';
+}
+
 final _digitsOnly10 = [
   FilteringTextInputFormatter.digitsOnly,
   LengthLimitingTextInputFormatter(10),
@@ -308,6 +343,55 @@ class ShopBrandingSection extends StatelessWidget {
     }
   }
 
+  Future<void> _pickBanner() async {
+    final file = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp'],
+    );
+    if (file != null) {
+      data.banner = file;
+      onChanged();
+    }
+  }
+
+  /// Wide preview of the shop banner (shown on the shop page).
+  Widget _bannerPreview() {
+    final path = data.banner?.path;
+    Widget child;
+    if (path != null) {
+      child = Image.file(
+        File(path),
+        fit: BoxFit.cover,
+        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+      );
+    } else if (data.bannerUrl.isNotEmpty) {
+      child = AppNetworkImage(url: data.bannerUrl);
+    } else {
+      child = const Center(
+        child: Icon(
+          Icons.add_photo_alternate_outlined,
+          color: AppColors.textMuted,
+          size: 32,
+        ),
+      );
+    }
+    return InkWell(
+      onTap: _pickBanner,
+      borderRadius: AppRadius.mdAll,
+      child: Container(
+        height: 120,
+        width: double.infinity,
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(
+          color: AppColors.surfaceMuted,
+          borderRadius: AppRadius.mdAll,
+          border: Border.all(color: AppColors.border),
+        ),
+        child: child,
+      ),
+    );
+  }
+
   Widget _logoPreview(ShopTheme? theme) {
     const size = 72.0;
     final path = data.logo?.path;
@@ -357,6 +441,15 @@ class ShopBrandingSection extends StatelessWidget {
             ),
           ],
         ),
+        _gap,
+        Text('Shop banner image (optional)', style: AppTextStyles.titleSmall),
+        const SizedBox(height: 2),
+        Text(
+          'Wide photo of your shop, shown at the top of your shop page.',
+          style: AppTextStyles.bodySmall,
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        _bannerPreview(),
         _gap,
         Text('Shop colour', style: AppTextStyles.titleSmall),
         const SizedBox(height: 2),
@@ -575,10 +668,14 @@ class ShopLocationSection extends StatelessWidget {
   final ShopFormData data;
   final VoidCallback onChanged;
 
+  /// Aadhaar / PAN uploads: registration only (they cannot be edited later).
+  final bool showDocuments;
+
   const ShopLocationSection({
     super.key,
     required this.data,
     required this.onChanged,
+    this.showDocuments = true,
   });
 
   @override
@@ -675,66 +772,68 @@ class ShopLocationSection extends StatelessWidget {
           inputFormatters: [LengthLimitingTextInputFormatter(15)],
         ),
         _gap,
-        FormField<PlatformFile>(
-          initialValue: data.aadharCard,
-          validator: (_) =>
-              data.aadharCard == null ? 'Upload your Aadhaar card' : null,
-          builder: (field) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _DocumentPicker(
-                label: 'Aadhaar card',
-                file: data.aadharCard,
-                onPick: (file) {
-                  data.aadharCard = file;
-                  field.didChange(file);
-                  onChanged();
-                },
-              ),
-              if (field.hasError)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    field.errorText!,
-                    style: AppTextStyles.bodySmall.copyWith(
-                      color: AppColors.error,
+        if (showDocuments) ...[
+          FormField<PlatformFile>(
+            initialValue: data.aadharCard,
+            validator: (_) =>
+                data.aadharCard == null ? 'Upload your Aadhaar card' : null,
+            builder: (field) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _DocumentPicker(
+                  label: 'Aadhaar card',
+                  file: data.aadharCard,
+                  onPick: (file) {
+                    data.aadharCard = file;
+                    field.didChange(file);
+                    onChanged();
+                  },
+                ),
+                if (field.hasError)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      field.errorText!,
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: AppColors.error,
+                      ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
-        ),
-        _gap,
-        FormField<PlatformFile>(
-          initialValue: data.panCard,
-          validator: (_) =>
-              data.panCard == null ? 'Upload your PAN card' : null,
-          builder: (field) => Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              _DocumentPicker(
-                label: 'PAN card',
-                file: data.panCard,
-                onPick: (file) {
-                  data.panCard = file;
-                  field.didChange(file);
-                  onChanged();
-                },
-              ),
-              if (field.hasError)
-                Padding(
-                  padding: const EdgeInsets.only(top: 6),
-                  child: Text(
-                    field.errorText!,
-                    style: AppTextStyles.bodySmall.copyWith(
-                      color: AppColors.error,
+          _gap,
+          FormField<PlatformFile>(
+            initialValue: data.panCard,
+            validator: (_) =>
+                data.panCard == null ? 'Upload your PAN card' : null,
+            builder: (field) => Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _DocumentPicker(
+                  label: 'PAN card',
+                  file: data.panCard,
+                  onPick: (file) {
+                    data.panCard = file;
+                    field.didChange(file);
+                    onChanged();
+                  },
+                ),
+                if (field.hasError)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      field.errorText!,
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: AppColors.error,
+                      ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
-        ),
-        _gap,
+          _gap,
+        ],
         Material(
           // Material (not a coloured Container) so the tile's ink ripple stays visible.
           color: AppColors.surface,
@@ -770,6 +869,24 @@ class ShopLocationSection extends StatelessWidget {
             prefixText: '+91  ',
           ),
         ],
+        _gap,
+        AppTextField(
+          label: 'Website (optional)',
+          hint: 'https://yourshop.com',
+          controller: data.website,
+          keyboardType: TextInputType.url,
+          validator: _optionalWebsite,
+          prefixIcon: Icons.language_rounded,
+        ),
+        _gap,
+        AppTextField(
+          label: 'Instagram (optional)',
+          hint: 'https://instagram.com/yourshop',
+          controller: data.instagram,
+          keyboardType: TextInputType.url,
+          validator: _optionalInstagram,
+          prefixIcon: Icons.camera_alt_outlined,
+        ),
       ],
     );
   }
