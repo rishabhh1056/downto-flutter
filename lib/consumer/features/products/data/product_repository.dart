@@ -30,12 +30,14 @@ class MockProductRepository implements ProductRepository {
     final q = f.query.trim().toLowerCase();
     final result = source.where((p) {
       if (f.categoryId != null && p.categoryId != f.categoryId) return false;
-      if (f.subcategoryId != null && p.subcategoryId != f.subcategoryId)
+      if (f.subcategoryId != null && p.subcategoryId != f.subcategoryId) {
         return false;
+      }
       if (f.vendorId != null && p.vendorId != f.vendorId) return false;
       if (f.city != null && p.city != f.city) return false;
-      if (f.priceRange != null && !f.priceRange!.contains(p.price))
+      if (f.priceRange != null && !f.priceRange!.contains(p.price)) {
         return false;
+      }
       if (q.isNotEmpty) {
         final haystack = '${p.name} ${p.vendorName} ${p.description} ${p.city}'
             .toLowerCase();

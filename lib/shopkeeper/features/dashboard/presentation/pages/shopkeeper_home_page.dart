@@ -28,8 +28,9 @@ class ShopkeeperHomePage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final account = ref.watch(shopAccountProvider);
-    if (account == null)
+    if (account == null) {
       return const SizedBox.shrink(); // router redirects to onboarding
+    }
 
     final products =
         ref.watch(shopProductsProvider).value ?? const <ShopProduct>[];

@@ -88,8 +88,9 @@ class _ButtonContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (icon == null)
+    if (icon == null) {
       return Text(label, maxLines: 1, overflow: TextOverflow.ellipsis);
+    }
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [

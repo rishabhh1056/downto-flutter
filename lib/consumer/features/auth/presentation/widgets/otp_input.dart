@@ -83,8 +83,9 @@ class _OtpInputState extends State<OtpInput> {
               contentPadding: EdgeInsets.zero,
             ),
             onChanged: (value) {
-              if (value.length == widget.length)
+              if (value.length == widget.length) {
                 widget.onCompleted?.call(value);
+              }
             },
           ),
         ),

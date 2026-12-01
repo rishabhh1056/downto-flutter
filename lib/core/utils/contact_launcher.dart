@@ -14,8 +14,9 @@ class ContactLauncher {
 
   static Future<void> call(BuildContext context, String phone) async {
     final ok = await _launch(Uri(scheme: 'tel', path: '+${_digits(phone)}'));
-    if (!ok && context.mounted)
+    if (!ok && context.mounted) {
       _fail(context, 'Unable to open the dialer on this device');
+    }
   }
 
   static Future<void> whatsApp(

@@ -83,8 +83,9 @@ class _DetailsState extends ConsumerState<_Details> {
 
   /// Contacting a new lead moves it to "Contacted" automatically.
   void _afterContact() {
-    if (widget.inquiry.status == ShopInquiryStatus.newInquiry)
+    if (widget.inquiry.status == ShopInquiryStatus.newInquiry) {
       _setStatus(ShopInquiryStatus.contacted);
+    }
   }
 
   @override
