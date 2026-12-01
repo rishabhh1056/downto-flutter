@@ -17,5 +17,15 @@ class PrefKeys {
   static const String shopAccount = 'shopkeeper_account';
   static const String customerAccounts = 'customer_accounts';
   static const String customerSession = 'customer_session_mobile';
+
+  /// Consumer token (kept under the old key so existing sessions survive).
   static const String authToken = 'auth_token';
+  static const String shopkeeperToken = 'auth_token_shopkeeper';
+
+  /// Role whose token the HTTP client sends: 'consumer' or 'shopkeeper'.
+  static const String activeRole = 'active_role';
+
+  /// Raw `/auth/me` data of the shopkeeper session (user + shop), so the shop
+  /// account can be built without a second login.
+  static const String shopkeeperMe = 'shopkeeper_me';
 }

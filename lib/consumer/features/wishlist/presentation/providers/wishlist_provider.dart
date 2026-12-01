@@ -1,45 +1,85 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:nukkad_mart/core/storage/preferences_provider.dart';
+import 'package:nukkad_mart/core/network/dio_provider.dart';
 import 'package:nukkad_mart/consumer/features/products/domain/product.dart';
-import 'package:nukkad_mart/consumer/features/products/presentation/providers/product_providers.dart';
 import 'package:nukkad_mart/consumer/features/wishlist/data/wishlist_repository.dart';
+import 'package:nukkad_mart/consumer/features/wishlist/data/api_wishlist_repository.dart';
+import 'package:nukkad_mart/consumer/features/wishlist/domain/wishlist.dart';
 
 final wishlistRepositoryProvider = Provider<WishlistRepository>(
-  (ref) => LocalWishlistRepository(ref.watch(sharedPreferencesProvider)),
+  (ref) => ApiWishlistRepository(ref.watch(dioProvider)),
 );
 
-/// Set of wishlisted product IDs. Updates optimistically, then persists.
-class WishlistNotifier extends AsyncNotifier<Set<String>> {
+/// State notifier for Wishlist data (Shop details, Items, Total count).
+class WishlistNotifier extends AsyncNotifier<WishlistData> {
   @override
-  Future<Set<String>> build() => ref.watch(wishlistRepositoryProvider).getIds();
+  Future<WishlistData> build() async {
+    return ref.watch(wishlistRepositoryProvider).getWishlist();
+  }
 
-  bool contains(String productId) => state.value?.contains(productId) ?? false;
+  bool contains(String productId) {
+    return state.value?.productIds.contains(productId) ?? false;
+  }
 
-  /// Returns true when the product is now in the wishlist.
-  Future<bool> toggle(String productId) async {
+  /// Toggle product in wishlist. Throws [DifferentShopWishlistException] if product
+  /// belongs to another shop and [clearPrevious] is false.
+  Future<bool> toggle(String productId, {bool clearPrevious = false}) async {
     final repo = ref.read(wishlistRepositoryProvider);
-    final current = {...?state.value};
-    final adding = !current.contains(productId);
+    final isAlreadySaved = contains(productId);
 
-    adding ? current.add(productId) : current.remove(productId);
-    state = AsyncData(current);
+    if (isAlreadySaved) {
+      await repo.remove(productId);
+    } else {
+      await repo.add(productId, clearPrevious: clearPrevious);
+    }
 
-    adding ? await repo.add(productId) : await repo.remove(productId);
-    return adding;
+    // Refresh state from backend
+    ref.invalidateSelf();
+    await future;
+
+    return !isAlreadySaved;
+  }
+
+  /// Clears all items in the wishlist.
+  Future<void> clear() async {
+    final repo = ref.read(wishlistRepositoryProvider);
+    await repo.clearWishlist();
+    state = const AsyncData(WishlistData());
+  }
+
+  /// Sends inquiry for all wishlist items or specific product IDs.
+  Future<void> sendInquiry({
+    required String name,
+    required String phone,
+    required String city,
+    required String message,
+    List<String>? productIds,
+  }) async {
+    final repo = ref.read(wishlistRepositoryProvider);
+    await repo.sendInquiryFromWishlist(
+      name: name,
+      phone: phone,
+      city: city,
+      message: message,
+      productIds: productIds,
+    );
   }
 }
 
-final wishlistProvider = AsyncNotifierProvider<WishlistNotifier, Set<String>>(
+final wishlistProvider = AsyncNotifierProvider<WishlistNotifier, WishlistData>(
   WishlistNotifier.new,
 );
 
-/// Wishlisted products, in the same order as the catalogue.
-final wishlistProductsProvider = FutureProvider<List<Product>>((ref) async {
-  final ids = await ref.watch(wishlistProvider.future);
-  if (ids.isEmpty) return const [];
-  return ref.watch(productRepositoryProvider).getProductsByIds(ids);
+/// List of products in the wishlist.
+final wishlistProductsProvider = Provider<AsyncValue<List<Product>>>((ref) {
+  return ref.watch(wishlistProvider).whenData((data) => data.products);
 });
 
+/// Wishlist Shop Details provider.
+final wishlistShopProvider = Provider<WishlistShop?>((ref) {
+  return ref.watch(wishlistProvider).value?.shop;
+});
+
+/// Total number of items in wishlist.
 final wishlistCountProvider = Provider<int>(
-  (ref) => ref.watch(wishlistProvider).value?.length ?? 0,
+  (ref) => ref.watch(wishlistProvider).value?.totalItems ?? 0,
 );

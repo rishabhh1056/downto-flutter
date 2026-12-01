@@ -19,6 +19,9 @@ class Reel {
   final String? productName;
   final double? productPrice;
 
+  final int likesCount;
+  final int views;
+
   const Reel({
     required this.id,
     required this.videoUrl,
@@ -32,5 +35,7 @@ class Reel {
     this.productId,
     this.productName,
     this.productPrice,
+    this.likesCount = 0,
+    this.views = 0,
   });
 }

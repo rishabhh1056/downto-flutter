@@ -9,6 +9,24 @@ Nukkad Mart is a **multi-vendor product discovery + referral marketplace**. It i
 product payment, order placement or delivery tracking. Customers discover
 products/vendors and send an **Enquiry**, or call / WhatsApp the vendor.
 
+**Inquiry Bag (2026-11-28/30):** the only "cart" allowed is the *Inquiry Bag* = the Wishlist tab
+(server-backed `/wishlist`, one shop at a time; adding another shop's product asks to replace the
+bag). It has NO checkout, payment, order or delivery — shops just reply to the inquiry
+(`POST /inquiries`). The old local cart was removed; `/cart` redirects to the wishlist.
+
+**Dual role, one number (2026-11-30):** a phone number can be a consumer AND a shopkeeper. The
+backend keeps one user per (phone, role) and one token per role; `verify-otp` takes `role`
+(`consumer`|`shopkeeper`) and an OTP is single-use; there is no switch-role endpoint yet.
+Client: `AuthSessionStore` keeps a token per role (`PrefKeys.authToken` = consumer,
+`PrefKeys.shopkeeperToken`), `PrefKeys.activeRole` (set by the router from the screen) picks the
+token the Dio client sends, 401 -> `sessionExpiryProvider` ends that role's session.
+`consumerAuthRedirect` (consumer_routes) is the single access gate: opening a dashboard whose role
+has no session -> `/switch-role?to=<role>` (OTP once for that role); new number for a role ->
+consumer `/register` or shop onboarding/registration. Login screen has a Consumer|Shopkeeper
+selector. Shopkeeper logout ends only the shopkeeper session. Shop account is built from
+`GET /auth/me` (`ShopAccount.fromMe`) at shopkeeper login. Shopkeeper code never imports auth
+(it only reads core `session_providers` / prefs).
+
 ## Roles / modules (overall project)
 - **Customer App** – current focus (milestone 1).
 - **Vendor module** – later milestone.
@@ -207,3 +225,11 @@ product listing, referral dashboard, etc.
 - No web/desktop platform folders in the repo (only android/ios). For a browser
   preview, copy `lib` to a scratch folder and run `flutter create . --platforms web` there.
 - Riverpod 3: use `Notifier`/`AsyncNotifier`, `.value` (nullable), no StateProvider.
+
+**Shop branding (2026-11-30):** shop registration/edit has a logo (`image`) and a colour (`color`,
+`#RRGGBB`) picked from `ShopTheme.palette` (`core/theme/shop_theme.dart`: soft/mid tones only, no
+dark colours; `ShopTheme.fromHex` also lightens any dark value the server sends). The colour tints the
+shop card (`NearbyShopCard`, `VendorCard`), the shop page (`VendorProfilePage`) and My Shop; the logo
+shows in the avatar. Edit = `PUT /shops/:id` multipart with only CHANGED fields, never mobile or
+Aadhaar/PAN; field names other than `color`/`aboutShop`/`image` are the registration names (backend to
+confirm). After a save `/auth/me` is re-read so the app shows what the server stored.

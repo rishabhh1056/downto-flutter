@@ -12,6 +12,9 @@ import 'package:nukkad_mart/core/widgets/initials_avatar.dart';
 import 'package:nukkad_mart/core/widgets/price_text.dart';
 import 'package:nukkad_mart/core/widgets/section_heading.dart';
 import 'package:nukkad_mart/core/widgets/state_views.dart';
+import 'package:nukkad_mart/consumer/features/wishlist/domain/wishlist.dart';
+import 'package:nukkad_mart/consumer/features/wishlist/presentation/providers/wishlist_provider.dart';
+import 'package:nukkad_mart/consumer/features/cart/presentation/widgets/cart_icon_button.dart';
 import 'package:nukkad_mart/consumer/features/categories/presentation/providers/category_providers.dart';
 import 'package:nukkad_mart/consumer/features/vendors/domain/vendor.dart';
 import 'package:nukkad_mart/consumer/features/vendors/presentation/providers/vendor_providers.dart';
@@ -77,6 +80,7 @@ class _ProductDetailView extends ConsumerWidget {
         title: const Text('Product details'),
         actions: [
           WishlistButton(productId: product.id, overlay: false, size: 24),
+          const CartIconButton(),
         ],
       ),
       body: ListView(
@@ -372,15 +376,87 @@ class _VendorSection extends StatelessWidget {
   }
 }
 
-class _ActionBar extends StatelessWidget {
+class _ActionBar extends ConsumerWidget {
   final Product product;
   final Vendor? vendor;
 
   const _ActionBar({required this.product, required this.vendor});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final v = vendor;
+    final inWishlist = ref.watch(
+      wishlistProvider.select(
+        (s) => s.value?.productIds.contains(product.id) ?? false,
+      ),
+    );
+
+    Future<void> handleInquiryBagAction() async {
+      if (inWishlist) {
+        context.go(AppRoutes.wishlist);
+        return;
+      }
+      try {
+        await ref.read(wishlistProvider.notifier).toggle(product.id);
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context)
+          ..hideCurrentSnackBar()
+          ..showSnackBar(
+            SnackBar(
+              content: const Text('Added to Inquiry Bag'),
+              action: SnackBarAction(
+                label: 'VIEW BAG',
+                onPressed: () => context.push(AppRoutes.wishlist),
+              ),
+            ),
+          );
+      } on DifferentShopWishlistException catch (ex) {
+        if (!context.mounted) return;
+        final confirm = await showDialog<bool>(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            title: const Text('Change Shop in Inquiry Bag?'),
+            content: Text(
+              'Aapki wishlist me already "${ex.currentShopName}" ke products hain. '
+              'Kya aap purani wishlist clear karke "${ex.newShopName}" ka product add karna chahte hain?',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(false),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.of(ctx).pop(true),
+                child: const Text('Clear & Add'),
+              ),
+            ],
+          ),
+        );
+        if (confirm == true && context.mounted) {
+          await ref
+              .read(wishlistProvider.notifier)
+              .toggle(product.id, clearPrevious: true);
+          if (!context.mounted) return;
+          ScaffoldMessenger.of(context)
+            ..hideCurrentSnackBar()
+            ..showSnackBar(
+              SnackBar(
+                content: const Text('Inquiry Bag updated with new shop item'),
+                action: SnackBarAction(
+                  label: 'VIEW BAG',
+                  onPressed: () => context.push(AppRoutes.wishlist),
+                ),
+              ),
+            );
+        }
+      } catch (e) {
+        if (!context.mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not update Inquiry Bag: $e')),
+        );
+      }
+    }
+
     return Container(
       decoration: const BoxDecoration(
         color: AppColors.surface,
@@ -395,37 +471,51 @@ class _ActionBar extends StatelessWidget {
             AppSpacing.screen,
             AppSpacing.md,
           ),
-          child: Row(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
             children: [
-              _SquareAction(
-                icon: Icons.call_outlined,
-                tooltip: 'Call vendor',
-                color: AppColors.primary,
-                onTap: v == null
-                    ? null
-                    : () => ContactLauncher.call(context, v.phone),
+              SecondaryButton(
+                label: inWishlist ? 'View Inquiry Bag' : 'Add to Inquiry Bag',
+                icon: inWishlist
+                    ? Icons.shopping_bag_rounded
+                    : Icons.add_shopping_cart_rounded,
+                onPressed: handleInquiryBagAction,
               ),
-              const SizedBox(width: AppSpacing.sm),
-              _SquareAction(
-                icon: Icons.chat_outlined,
-                tooltip: 'WhatsApp vendor',
-                color: AppColors.whatsapp,
-                onTap: v == null
-                    ? null
-                    : () => ContactLauncher.whatsApp(
-                        context,
-                        v.whatsapp,
-                        message:
-                            'Hi ${v.shopName}, I\'m interested in "${product.name}" listed on Nukkad Mart.',
-                      ),
-              ),
-              const SizedBox(width: AppSpacing.md),
-              Expanded(
-                child: PrimaryButton(
-                  label: 'Enquiry Now',
-                  icon: Icons.send_rounded,
-                  onPressed: () => context.push(AppRoutes.enquire(product.id)),
-                ),
+              const SizedBox(height: AppSpacing.sm),
+              Row(
+                children: [
+                  _SquareAction(
+                    icon: Icons.call_outlined,
+                    tooltip: 'Call vendor',
+                    color: AppColors.primary,
+                    onTap: v == null
+                        ? null
+                        : () => ContactLauncher.call(context, v.phone),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  _SquareAction(
+                    icon: Icons.chat_outlined,
+                    tooltip: 'WhatsApp vendor',
+                    color: AppColors.whatsapp,
+                    onTap: v == null
+                        ? null
+                        : () => ContactLauncher.whatsApp(
+                            context,
+                            v.whatsapp,
+                            message:
+                                'Hi ${v.shopName}, I\'m interested in "${product.name}" listed on Nukkad Mart.',
+                          ),
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: PrimaryButton(
+                      label: 'Enquiry Now',
+                      icon: Icons.send_rounded,
+                      onPressed: () =>
+                          context.push(AppRoutes.enquire(product.id)),
+                    ),
+                  ),
+                ],
               ),
             ],
           ),

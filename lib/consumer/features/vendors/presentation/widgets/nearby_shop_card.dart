@@ -4,6 +4,7 @@ import 'package:nukkad_mart/core/router/app_routes.dart';
 import 'package:nukkad_mart/core/theme/app_colors.dart';
 import 'package:nukkad_mart/core/theme/app_spacing.dart';
 import 'package:nukkad_mart/core/theme/app_text_styles.dart';
+import 'package:nukkad_mart/core/theme/shop_theme.dart';
 import 'package:nukkad_mart/core/utils/contact_launcher.dart';
 import 'package:nukkad_mart/core/widgets/initials_avatar.dart';
 import 'package:nukkad_mart/consumer/features/vendors/domain/vendor.dart';
@@ -23,12 +24,13 @@ class NearbyShopCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final website = vendor.website;
     final instagram = vendor.instagram;
+    final theme = ShopTheme.fromHex(vendor.colorHex);
 
     return Material(
-      color: AppColors.surface,
-      shape: const RoundedRectangleBorder(
+      color: theme?.background ?? AppColors.surface,
+      shape: RoundedRectangleBorder(
         borderRadius: AppRadius.lgAll,
-        side: BorderSide(color: AppColors.border),
+        side: BorderSide(color: theme?.border ?? AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -58,6 +60,7 @@ class NearbyShopCard extends StatelessWidget {
                     child: InitialsAvatar(
                       name: vendor.shopName,
                       imageUrl: vendor.logoUrl,
+                      tint: theme?.accent,
                       size: 52,
                     ),
                   ),

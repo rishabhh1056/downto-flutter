@@ -109,4 +109,60 @@ void main() {
     expect(find.byType(HomePage), findsOneWidget);
     expect(find.text('Welcome to Nukkad Mart'), findsNothing);
   });
+
+  testWidgets(
+    'Same number as shopkeeper: Shopkeeper toggle asks for OTP once, then '
+    'shop onboarding (no shopkeeper account yet)',
+    (tester) async {
+      await _pump(tester, signedInPrefs());
+      expect(find.byType(HomePage), findsOneWidget);
+
+      // Consumer is signed in, shopkeeper session is missing -> verify first.
+      await tester.tap(find.text('Shopkeeper'));
+      await _settle(tester);
+      expect(find.text('Continue as Shopkeeper'), findsOneWidget);
+      expect(find.text('+91 98765 00000'), findsOneWidget);
+
+      await tester.tap(find.text('Send OTP'));
+      await _settle(tester);
+      expect(find.text('Verify your number'), findsOneWidget);
+
+      await tester.enterText(
+        find.byType(TextField),
+        MockAuthRepository.demoOtp,
+      );
+      await _settle(tester);
+
+      // No shop account for this number -> shop onboarding / registration.
+      // Straight to the shop registration form, number locked.
+      expect(find.text('Register your shop'), findsOneWidget);
+      expect(find.text('Skip'), findsNothing);
+      expect(find.byType(HomePage), findsNothing);
+    },
+  );
+
+  testWidgets('Shopkeeper login on the login screen for a new number goes to '
+      'shop onboarding, not consumer registration', (tester) async {
+    await _pump(tester, {});
+    await tester.tap(find.text('Shopkeeper'));
+    await _settle(tester);
+
+    await tester.enterText(find.byType(TextFormField), '9812345678');
+    await tester.tap(find.text('Send OTP'));
+    await _settle(tester);
+    await tester.enterText(find.byType(TextField), MockAuthRepository.demoOtp);
+    await _settle(tester);
+
+    expect(find.text('Create your account'), findsNothing);
+    // Straight to the shop registration form, number locked.
+    expect(find.text('Register your shop'), findsOneWidget);
+    expect(find.text('Skip'), findsNothing);
+
+    // The verified number is pre-filled and cannot be edited.
+    expect(find.text('9812345678'), findsOneWidget);
+    final mobile = tester.widget<TextField>(
+      find.widgetWithText(TextField, '9812345678'),
+    );
+    expect(mobile.enabled, isFalse);
+  });
 }

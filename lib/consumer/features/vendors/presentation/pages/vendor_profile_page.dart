@@ -7,6 +7,7 @@ import 'package:nukkad_mart/core/catalog/category.dart';
 import 'package:nukkad_mart/core/theme/app_colors.dart';
 import 'package:nukkad_mart/core/theme/app_spacing.dart';
 import 'package:nukkad_mart/core/theme/app_text_styles.dart';
+import 'package:nukkad_mart/core/theme/shop_theme.dart';
 import 'package:nukkad_mart/core/widgets/app_network_image.dart';
 import 'package:nukkad_mart/core/widgets/initials_avatar.dart';
 import 'package:nukkad_mart/core/widgets/section_heading.dart';
@@ -88,13 +89,16 @@ class _VendorViewState extends ConsumerState<_VendorView> {
         for (final s in c.subcategories) s.id: s.name,
     };
 
+    // Shop colour chosen by the shopkeeper: soft page + header tint, accent chips.
+    final theme = ShopTheme.fromHex(vendor.colorHex);
     return Scaffold(
+      backgroundColor: theme?.background,
       body: CustomScrollView(
         slivers: [
           SliverAppBar(
             pinned: true,
             expandedHeight: 190,
-            backgroundColor: AppColors.surface,
+            backgroundColor: theme?.header ?? AppColors.surface,
             foregroundColor: AppColors.textPrimary,
             leading: Navigator.canPop(context)
                 ? Padding(
@@ -144,7 +148,9 @@ class _VendorViewState extends ConsumerState<_VendorView> {
               },
             ),
           ),
-          SliverToBoxAdapter(child: _VendorHeader(vendor: vendor)),
+          SliverToBoxAdapter(
+            child: _VendorHeader(vendor: vendor, theme: theme),
+          ),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.sm)),
           ...products.when(
             skipLoadingOnReload: true,
@@ -176,7 +182,7 @@ class _VendorViewState extends ConsumerState<_VendorView> {
                       ),
                     ),
                   ]
-                : _productSlivers(list, subNames),
+                : _productSlivers(list, subNames, theme),
           ),
           const SliverToBoxAdapter(child: SizedBox(height: AppSpacing.xxxl)),
         ],
@@ -187,6 +193,7 @@ class _VendorViewState extends ConsumerState<_VendorView> {
   List<Widget> _productSlivers(
     List<Product> products,
     Map<String, String> subNames,
+    ShopTheme? theme,
   ) {
     // Group by subcategory, in the order the shop lists its subcategories;
     // anything else goes after.
@@ -235,9 +242,14 @@ class _VendorViewState extends ConsumerState<_VendorView> {
                 vertical: AppSpacing.xs,
               ),
               children: [
-                _chip('All', null, selected),
+                _chip('All', null, selected, theme),
                 for (final e in groups.entries)
-                  _chip('${name(e.key)} (${e.value.length})', e.key, selected),
+                  _chip(
+                    '${name(e.key)} (${e.value.length})',
+                    e.key,
+                    selected,
+                    theme,
+                  ),
               ],
             ),
           ),
@@ -261,8 +273,14 @@ class _VendorViewState extends ConsumerState<_VendorView> {
     ];
   }
 
-  Widget _chip(String label, String? value, String? selected) {
+  Widget _chip(
+    String label,
+    String? value,
+    String? selected,
+    ShopTheme? theme,
+  ) {
     final isSelected = selected == value;
+    final accent = theme?.accent ?? AppColors.primary;
     return Padding(
       padding: const EdgeInsets.only(right: AppSpacing.sm),
       child: ChoiceChip(
@@ -270,11 +288,13 @@ class _VendorViewState extends ConsumerState<_VendorView> {
         selected: isSelected,
         showCheckmark: false,
         side: BorderSide(
-          color: isSelected ? AppColors.primary : AppColors.border,
+          color: isSelected ? accent : (theme?.border ?? AppColors.border),
         ),
+        backgroundColor: theme == null ? null : Colors.white,
+        selectedColor: theme == null ? null : accent.withValues(alpha: 0.16),
         labelStyle: TextStyle(
           fontSize: 12.5,
-          color: isSelected ? AppColors.primary : AppColors.textPrimary,
+          color: isSelected ? accent : AppColors.textPrimary,
           fontWeight: isSelected ? FontWeight.w600 : FontWeight.w500,
         ),
         onSelected: (_) => setState(() => _selected = value),
@@ -332,13 +352,14 @@ class _ShopReelsButton extends ConsumerWidget {
 
 class _VendorHeader extends StatelessWidget {
   final Vendor vendor;
+  final ShopTheme? theme;
 
-  const _VendorHeader({required this.vendor});
+  const _VendorHeader({required this.vendor, this.theme});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      color: AppColors.surface,
+      color: theme?.header ?? AppColors.surface,
       padding: const EdgeInsets.fromLTRB(
         AppSpacing.screen,
         AppSpacing.lg,
@@ -354,6 +375,7 @@ class _VendorHeader extends StatelessWidget {
               InitialsAvatar(
                 name: vendor.shopName,
                 imageUrl: vendor.logoUrl,
+                tint: theme?.accent,
                 size: 56,
               ),
               const SizedBox(width: AppSpacing.md),
@@ -386,7 +408,7 @@ class _VendorHeader extends StatelessWidget {
                       children: [
                         StatusChip(
                           label: vendor.categoryName,
-                          color: AppColors.primary,
+                          color: theme?.accent ?? AppColors.primary,
                         ),
                         StatusChip(
                           label: vendor.rating.toStringAsFixed(1),

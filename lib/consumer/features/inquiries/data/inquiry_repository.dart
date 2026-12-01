@@ -35,18 +35,30 @@ class MockInquiryRepository implements InquiryRepository {
   @override
   Future<Inquiry> submitInquiry(InquiryRequest request) async {
     // Product / vendor snapshot is resolved server-side in the real API.
-    final product = await _products.getProductById(request.productId);
+    final items = request.items;
+    final product = items.isEmpty
+        ? await _products.getProductById(request.productId)
+        : null;
     final vendor = await _vendors.getVendorById(request.vendorId);
     await Future<void>.delayed(const Duration(milliseconds: 900));
 
+    final first = items.isEmpty ? null : items.first;
     final inquiry = Inquiry(
-      id: 'inq_${DateTime.now().millisecondsSinceEpoch}',
+      // Microseconds keep ids unique when several shops are sent together.
+      id: 'inq_${DateTime.now().microsecondsSinceEpoch}',
       productId: request.productId,
-      productName: product?.name ?? 'Product',
-      productImage: product?.primaryImage ?? '',
-      productPrice: product?.price ?? 0,
+      productName: first == null
+          ? (product?.name ?? 'Product')
+          : items.length == 1
+          ? first.name
+          : '${first.name} +${items.length - 1} more',
+      productImage: first?.image ?? product?.primaryImage ?? '',
+      productPrice: first == null
+          ? (product?.price ?? 0)
+          : items.fold<double>(0, (s, i) => s + i.price * i.quantity),
+      items: items,
       vendorId: request.vendorId,
-      vendorName: vendor?.shopName ?? product?.vendorName ?? 'Vendor',
+      vendorName: vendor?.shopName ?? product?.vendorName ?? request.vendorName,
       customerName: request.customerName,
       mobile: request.mobile,
       city: request.city,

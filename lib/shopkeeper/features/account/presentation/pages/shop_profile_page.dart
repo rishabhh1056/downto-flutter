@@ -8,6 +8,7 @@ import 'package:nukkad_mart/core/router/app_routes.dart';
 import 'package:nukkad_mart/core/theme/app_colors.dart';
 import 'package:nukkad_mart/core/theme/app_spacing.dart';
 import 'package:nukkad_mart/core/theme/app_text_styles.dart';
+import 'package:nukkad_mart/core/theme/shop_theme.dart';
 import 'package:nukkad_mart/core/utils/formatters.dart';
 import 'package:nukkad_mart/core/widgets/app_mode_switch.dart';
 import 'package:nukkad_mart/core/widgets/initials_avatar.dart';
@@ -57,6 +58,8 @@ class ShopProfilePage extends ConsumerWidget {
             ?.iconKey ??
         '';
     final visual = CategoryVisual.of(iconKey);
+    // The shop's own colour: the same tint customers see on its card.
+    final theme = ShopTheme.fromHex(a.colorHex);
     return Scaffold(
       appBar: AppBar(title: const Text('My Shop')),
       body: ListView(
@@ -68,16 +71,21 @@ class ShopProfilePage extends ConsumerWidget {
           Container(
             padding: const EdgeInsets.all(AppSpacing.lg),
             decoration: BoxDecoration(
-              color: AppColors.surface,
+              color: theme?.background ?? AppColors.surface,
               borderRadius: AppRadius.lgAll,
-              border: Border.all(color: AppColors.border),
+              border: Border.all(color: theme?.border ?? AppColors.border),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
                   children: [
-                    InitialsAvatar(name: a.shopName, size: 60),
+                    InitialsAvatar(
+                      name: a.shopName,
+                      imageUrl: a.logoUrl,
+                      tint: theme?.accent,
+                      size: 60,
+                    ),
                     const SizedBox(width: AppSpacing.md),
                     Expanded(
                       child: Column(

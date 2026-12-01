@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nukkad_mart/consumer/features/reels/data/reel_repository.dart';
 import 'package:nukkad_mart/consumer/features/reels/presentation/pages/reels_page.dart';
+import 'package:nukkad_mart/consumer/features/reels/presentation/providers/reel_providers.dart';
 
 void main() {
   testWidgets('Reels page shows close button and shop details overlay', (
@@ -12,7 +13,14 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(
-      const ProviderScope(child: MaterialApp(home: ReelsPage())),
+      ProviderScope(
+        overrides: [
+          reelRepositoryProvider.overrideWith(
+            (ref) => const MockReelRepository(),
+          ),
+        ],
+        child: const MaterialApp(home: ReelsPage()),
+      ),
     );
     await tester.pump(const Duration(seconds: 1));
 
@@ -28,8 +36,13 @@ void main() {
     addTearDown(() => tester.binding.setSurfaceSize(null));
 
     await tester.pumpWidget(
-      const ProviderScope(
-        child: MaterialApp(home: ReelsPage(vendorId: 'v_balaji')),
+      ProviderScope(
+        overrides: [
+          reelRepositoryProvider.overrideWith(
+            (ref) => const MockReelRepository(),
+          ),
+        ],
+        child: const MaterialApp(home: ReelsPage(vendorId: 'v_balaji')),
       ),
     );
     await tester.pump(const Duration(seconds: 1));

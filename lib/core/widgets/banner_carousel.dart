@@ -105,62 +105,65 @@ class _Slide extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               AppNetworkImage(url: slide.imageUrl),
-              const DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.centerLeft,
-                    end: Alignment.centerRight,
-                    colors: [Color(0xCC0E1A3A), Color(0x330E1A3A)],
+              // Image-only banners (no text) keep the picture clean.
+              if (slide.title.isNotEmpty)
+                const DecoratedBox(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.centerLeft,
+                      end: Alignment.centerRight,
+                      colors: [Color(0xCC0E1A3A), Color(0x330E1A3A)],
+                    ),
                   ),
                 ),
-              ),
-              Padding(
-                padding: const EdgeInsets.all(AppSpacing.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Text(
-                      slide.title,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: AppTextStyles.titleLarge.copyWith(
-                        color: Colors.white,
-                      ),
-                    ),
-                    if (slide.subtitle != null) ...[
-                      const SizedBox(height: AppSpacing.xs),
+              if (slide.title.isNotEmpty)
+                Padding(
+                  padding: const EdgeInsets.all(AppSpacing.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
                       Text(
-                        slide.subtitle!,
+                        slide.title,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.bodySmall.copyWith(
-                          color: Colors.white.withValues(alpha: 0.85),
+                        style: AppTextStyles.titleLarge.copyWith(
+                          color: Colors.white,
                         ),
                       ),
-                    ],
-                    if (slide.ctaLabel != null) ...[
-                      const SizedBox(height: AppSpacing.md),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 6,
-                        ),
-                        decoration: const BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: AppRadius.pillAll,
-                        ),
-                        child: Text(
-                          slide.ctaLabel!,
-                          style: AppTextStyles.labelSmall.copyWith(
-                            color: AppColors.primary,
+                      if (slide.subtitle != null) ...[
+                        const SizedBox(height: AppSpacing.xs),
+                        Text(
+                          slide.subtitle!,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: AppTextStyles.bodySmall.copyWith(
+                            color: Colors.white.withValues(alpha: 0.85),
                           ),
                         ),
-                      ),
+                      ],
+                      if (slide.ctaLabel != null) ...[
+                        const SizedBox(height: AppSpacing.md),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 12,
+                            vertical: 6,
+                          ),
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            borderRadius: AppRadius.pillAll,
+                          ),
+                          child: Text(
+                            slide.ctaLabel!,
+                            style: AppTextStyles.labelSmall.copyWith(
+                              color: AppColors.primary,
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
             ],
           ),
         ),

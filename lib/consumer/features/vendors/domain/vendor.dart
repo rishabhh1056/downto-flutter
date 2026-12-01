@@ -2,6 +2,9 @@ class Vendor {
   final String id;
   final String shopName;
   final String? logoUrl;
+
+  /// Shop brand colour (`#RRGGBB`) chosen by the shopkeeper; null = default look.
+  final String? colorHex;
   final String bannerUrl;
   final String description;
   final String categoryId;
@@ -39,6 +42,7 @@ class Vendor {
     required this.id,
     required this.shopName,
     this.logoUrl,
+    this.colorHex,
     required this.bannerUrl,
     required this.description,
     required this.categoryId,

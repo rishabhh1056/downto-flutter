@@ -7,6 +7,7 @@ import 'package:nukkad_mart/consumer/features/auth/presentation/providers/auth_p
 import 'package:nukkad_mart/consumer/features/auth/presentation/widgets/auth_scaffold.dart';
 import 'package:nukkad_mart/core/constants/app_constants.dart';
 import 'package:nukkad_mart/core/router/app_routes.dart';
+import 'package:nukkad_mart/core/session/session_providers.dart';
 import 'package:nukkad_mart/core/theme/app_colors.dart';
 import 'package:nukkad_mart/core/theme/app_spacing.dart';
 import 'package:nukkad_mart/core/theme/app_text_styles.dart';
@@ -27,6 +28,9 @@ class _SendOtpPageState extends ConsumerState<SendOtpPage> {
   final _mobile = TextEditingController();
   bool _sending = false;
 
+  /// Which account to log in to: the same number can be both.
+  String _role = SessionRole.consumer;
+
   @override
   void dispose() {
     _mobile.dispose();
@@ -38,7 +42,9 @@ class _SendOtpPageState extends ConsumerState<SendOtpPage> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _sending = true);
     try {
-      await ref.read(authProvider.notifier).sendOtp(_mobile.text.trim());
+      await ref
+          .read(authProvider.notifier)
+          .sendOtp(_mobile.text.trim(), role: _role);
       if (mounted) context.push(AppRoutes.verifyOtp);
     } catch (e) {
       if (mounted) {
@@ -70,6 +76,27 @@ class _SendOtpPageState extends ConsumerState<SendOtpPage> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            SizedBox(
+              width: double.infinity,
+              child: SegmentedButton<String>(
+                showSelectedIcon: false,
+                segments: const [
+                  ButtonSegment(
+                    value: SessionRole.consumer,
+                    icon: Icon(Icons.person_outline_rounded),
+                    label: Text('Consumer'),
+                  ),
+                  ButtonSegment(
+                    value: SessionRole.shopkeeper,
+                    icon: Icon(Icons.storefront_outlined),
+                    label: Text('Shopkeeper'),
+                  ),
+                ],
+                selected: {_role},
+                onSelectionChanged: (s) => setState(() => _role = s.first),
+              ),
+            ),
+            const SizedBox(height: AppSpacing.lg),
             AppTextField(
               label: 'Mobile number',
               hint: '10-digit mobile number',

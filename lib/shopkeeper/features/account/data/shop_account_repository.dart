@@ -1,6 +1,8 @@
 import 'dart:convert';
 
+import 'package:dio/dio.dart';
 import 'package:nukkad_mart/core/storage/preferences_provider.dart';
+import 'package:nukkad_mart/core/theme/shop_theme.dart';
 import 'package:nukkad_mart/shopkeeper/features/account/domain/shop_account.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -9,8 +11,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 abstract class ShopAccountRepository {
   /// Synchronous so routing can decide instantly (onboarding vs dashboard).
   ShopAccount? current();
-  Future<ShopAccount> register(ShopAccount account);
-  Future<ShopAccount> update(ShopAccount account);
+  Future<ShopAccount> register(
+    ShopAccount account, {
+    String? aadharCardPath,
+    String? panCardPath,
+    String? logoPath,
+  });
+
+  /// Saves the editable shop details (everything except the mobile number and
+  /// the Aadhaar / PAN documents). [logoPath] uploads a new logo.
+  Future<ShopAccount> update(ShopAccount account, {String? logoPath});
   Future<void> signOut();
 }
 
@@ -37,17 +47,221 @@ class LocalShopAccountRepository implements ShopAccountRepository {
   }
 
   @override
-  Future<ShopAccount> register(ShopAccount account) async {
+  Future<ShopAccount> register(
+    ShopAccount account, {
+    String? aadharCardPath,
+    String? panCardPath,
+    String? logoPath,
+  }) async {
     await Future<void>.delayed(const Duration(milliseconds: 1000));
     return _save(account);
   }
 
   @override
-  Future<ShopAccount> update(ShopAccount account) async {
+  Future<ShopAccount> update(ShopAccount account, {String? logoPath}) async {
     await Future<void>.delayed(const Duration(milliseconds: 600));
     return _save(account);
   }
 
   @override
   Future<void> signOut() => _prefs.remove(PrefKeys.shopAccount);
+}
+
+class ApiShopAccountRepository implements ShopAccountRepository {
+  final Dio _dio;
+  final SharedPreferences _prefs;
+
+  const ApiShopAccountRepository(this._dio, this._prefs);
+
+  /// The shop of the signed-in shopkeeper: the locally saved copy (after a
+  /// registration / edit), else the one the server sent at login
+  /// (`/auth/me`, stored by the auth layer).
+  @override
+  ShopAccount? current() {
+    final raw = _prefs.getString(PrefKeys.shopAccount);
+    if (raw != null) {
+      try {
+        return ShopAccount.fromJson(jsonDecode(raw) as Map<String, dynamic>);
+      } catch (_) {
+        // corrupted entry -> fall back to the server copy
+      }
+    }
+    final me = _prefs.getString(PrefKeys.shopkeeperMe);
+    if (me == null) return null;
+    try {
+      return ShopAccount.fromMe(jsonDecode(me) as Map<String, dynamic>);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  Future<ShopAccount> _save(ShopAccount account) async {
+    await _prefs.setString(PrefKeys.shopAccount, jsonEncode(account.toJson()));
+    return account;
+  }
+
+  @override
+  Future<ShopAccount> register(
+    ShopAccount account, {
+    String? aadharCardPath,
+    String? panCardPath,
+    String? logoPath,
+  }) async {
+    if (aadharCardPath == null || panCardPath == null) {
+      throw Exception('Aadhaar card and PAN card are required');
+    }
+
+    final fields = <String, dynamic>{
+      'ownerName': account.ownerName,
+      'mobile': account.mobile,
+      'shopName': account.shopName,
+      'shopCategory': account.categoryName,
+      'aboutShop': account.description,
+      'shopAddress': account.area,
+      'city': account.city,
+      'state': account.state,
+      'pincode': account.pincode,
+      'gstNumber': account.gstNumber,
+      // Shop theme colour (`#RRGGBB`) and optional logo.
+      'color': ShopTheme.normalize(account.colorHex) ?? ShopTheme.defaultHex,
+      if (logoPath != null) 'image': await _file(logoPath),
+      'aadharCard': await MultipartFile.fromFile(
+        aadharCardPath,
+        filename: aadharCardPath.split(RegExp(r'[\\/]')).last,
+      ),
+      'panCard': await MultipartFile.fromFile(
+        panCardPath,
+        filename: panCardPath.split(RegExp(r'[\\/]')).last,
+      ),
+    };
+
+    try {
+      final res = await _dio.post<Map<String, dynamic>>(
+        '/auth/register-shopkeeper',
+        data: FormData.fromMap(fields),
+      );
+      if (res.data?['success'] == false) {
+        throw Exception(res.data?['message'] ?? 'Shop registration failed');
+      }
+      final data = res.data?['data'] as Map<String, dynamic>? ?? const {};
+      final shop = data['shop'] as Map<String, dynamic>?;
+      final id = shop?['_id'] as String? ?? account.id;
+      // If the server logs the new shopkeeper in, keep that session.
+      final token = data['token'];
+      if (token is String && token.isNotEmpty) {
+        await _prefs.setString(PrefKeys.shopkeeperToken, token);
+      }
+      // Keep what the server stored (logo URL, colour) when it sends it back.
+      final image = shop?['image']?.toString() ?? '';
+      final color = ShopTheme.normalize(shop?['color']?.toString());
+      return _save(
+        account.copyWith(
+          id: id,
+          status: ShopStatus.underReview,
+          logoUrl: image.startsWith('http') ? image : null,
+          colorHex: color,
+        ),
+      );
+    } on DioException catch (e) {
+      throw Exception(
+        _message(e) ?? 'Could not register shop. Please try again.',
+      );
+    }
+  }
+
+  static String? _message(DioException e) {
+    final data = e.response?.data;
+    if (data is! Map) return null;
+    final message = data['message'];
+    if (message is! String || message.isEmpty) return null;
+    final errors = data['errors'];
+    if (errors is List && errors.isNotEmpty && errors.first is Map) {
+      final detail = (errors.first as Map)['message'];
+      if (detail is String && detail.isNotEmpty) return '$message: $detail';
+    }
+    return message;
+  }
+
+  static Future<MultipartFile> _file(String path) =>
+      MultipartFile.fromFile(path, filename: path.split(RegExp(r'[\\/]')).last);
+
+  /// `PUT /shops/:id` (multipart) with the shopkeeper token. Everything that
+  /// can be edited is sent EXCEPT the mobile number and the Aadhaar / PAN
+  /// documents, and only fields that actually changed. Then `/auth/me` is
+  /// re-read so the app shows exactly what the server saved (e.g. the new
+  /// logo URL).
+  @override
+  Future<ShopAccount> update(ShopAccount account, {String? logoPath}) async {
+    final id = account.id;
+    if (id.isEmpty || id.startsWith('shop_')) {
+      throw Exception(
+        'Your shop is not linked to the server yet. Please log in again.',
+      );
+    }
+    final old = current();
+    final fields = <String, dynamic>{};
+    void put(String key, String value, String? before) {
+      if (before == null || value != before) fields[key] = value;
+    }
+
+    put('ownerName', account.ownerName, old?.ownerName);
+    put('shopName', account.shopName, old?.shopName);
+    put('shopCategory', account.categoryName, old?.categoryName);
+    put('aboutShop', account.description, old?.description);
+    put('shopAddress', account.area, old?.area);
+    put('city', account.city, old?.city);
+    put('state', account.state, old?.state);
+    put('pincode', account.pincode, old?.pincode);
+    put('gstNumber', account.gstNumber, old?.gstNumber);
+    put('email', account.email, old?.email);
+    put('whatsAppNumber', account.whatsapp, old?.whatsapp);
+    put('openingHours', account.openHours, old?.openHours);
+    put(
+      'color',
+      ShopTheme.normalize(account.colorHex) ?? ShopTheme.defaultHex,
+      ShopTheme.normalize(old?.colorHex),
+    );
+    if (logoPath != null) fields['image'] = await _file(logoPath);
+    if (fields.isEmpty) return account;
+
+    try {
+      final res = await _dio.put<Map<String, dynamic>>(
+        '/shops/$id',
+        data: FormData.fromMap(fields),
+      );
+      if (res.data?['success'] == false) {
+        throw Exception(res.data?['message'] ?? 'Could not update the shop');
+      }
+      await _refreshFromServer();
+      return current() ?? await _save(account);
+    } on DioException catch (e) {
+      throw Exception(
+        _message(e) ?? 'Could not update the shop. Please try again.',
+      );
+    }
+  }
+
+  /// Re-reads `/auth/me` and makes it the source of the shop account.
+  Future<void> _refreshFromServer() async {
+    try {
+      final res = await _dio.get<Map<String, dynamic>>('/auth/me');
+      final data = res.data?['data'];
+      if (data is Map) {
+        await _prefs.setString(PrefKeys.shopkeeperMe, jsonEncode(data));
+        await _prefs.remove(PrefKeys.shopAccount);
+      }
+    } catch (_) {
+      // Keep the old copy; the next login refreshes it.
+    }
+  }
+
+  /// Ends the SHOPKEEPER session only; the consumer session of the same
+  /// number stays signed in.
+  @override
+  Future<void> signOut() async {
+    await _prefs.remove(PrefKeys.shopAccount);
+    await _prefs.remove(PrefKeys.shopkeeperMe);
+    await _prefs.remove(PrefKeys.shopkeeperToken);
+    await _prefs.remove(PrefKeys.activeRole);
+  }
 }

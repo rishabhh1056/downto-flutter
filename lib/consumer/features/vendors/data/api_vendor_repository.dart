@@ -1,36 +1,90 @@
 import 'package:dio/dio.dart';
 import 'package:nukkad_mart/consumer/features/vendors/data/vendor_repository.dart';
 import 'package:nukkad_mart/consumer/features/vendors/domain/vendor.dart';
+import 'package:nukkad_mart/core/theme/shop_theme.dart';
 
 /// Error with a user-presentable message (screens show their own retry UI).
 class ApiException implements Exception {
   final String message;
-  const ApiException(this.message);
+
+  /// HTTP status when the server answered (null for network / parsing errors).
+  final int? statusCode;
+
+  const ApiException(this.message, {this.statusCode});
 
   @override
   String toString() => message;
 }
 
-/// Maps a Dio failure to [ApiException].
+/// First human-readable message in an error body. The backend sends
+/// `{success:false, message}`; validation errors also carry `errors:[{message}]`.
+String? _serverMessage(Object? data) {
+  if (data is! Map) return null;
+  final message = data['message'];
+  if (message is String && message.isNotEmpty) {
+    final errors = data['errors'];
+    if (errors is List && errors.isNotEmpty && errors.first is Map) {
+      final detail = (errors.first as Map)['message'];
+      if (detail is String && detail.isNotEmpty) return '$message: $detail';
+    }
+    return message;
+  }
+  return null;
+}
+
+/// Maps any failure (Dio / parsing) to an [ApiException] with a clear message.
 ApiException apiError(Object e) {
   if (e is ApiException) return e;
+  // Debug builds only: show the real cause (parsing bug / HTTP status / body)
+  // instead of just the friendly message.
+  assert(() {
+    final status = e is DioException ? e.response?.statusCode : null;
+    final body = e is DioException ? e.response?.data : null;
+    // ignore: avoid_print
+    print('[api] $e ${status ?? ''} ${body ?? ''}');
+    return true;
+  }());
   if (e is DioException) {
-    final data = e.response?.data;
-    final message = data is Map ? data['message'] as String? : null;
-    if (message != null && message.isNotEmpty) return ApiException(message);
-    if (e.response == null) {
-      return const ApiException(
-        'Could not reach the server. Check your internet and try again.',
+    final status = e.response?.statusCode;
+    final message = _serverMessage(e.response?.data);
+    if (status == 401) {
+      return ApiException(
+        'Your session has expired. Please log in again.',
+        statusCode: status,
       );
     }
+    if (message != null) return ApiException(message, statusCode: status);
+    if (e.response == null) {
+      final timedOut =
+          e.type == DioExceptionType.connectionTimeout ||
+          e.type == DioExceptionType.receiveTimeout ||
+          e.type == DioExceptionType.sendTimeout;
+      return ApiException(
+        timedOut
+            ? 'The server is taking too long to respond. Please try again.'
+            : 'Could not reach the server. Check your internet and try again.',
+      );
+    }
+    if (status != null && status >= 500) {
+      return ApiException(
+        'Server problem ($status). Please try again in a moment.',
+        statusCode: status,
+      );
+    }
+    return ApiException('Request failed ($status).', statusCode: status);
   }
-  return const ApiException('Something went wrong. Please try again.');
+  // Not a network error: the response had an unexpected shape (a bug on one
+  // side). Keep the type so it is easy to spot in a report.
+  return ApiException('Unexpected data from the server (${e.runtimeType}).');
 }
 
 /// Shop endpoints:
-///  - `GET /shops` (paginated)           all shops
-///  - `GET /shops/:id`                   one shop
-///  - `GET /shops/subcategory/:id`       shops dealing in a subcategory
+///  - `GET /shops` (paginated)  all shops (each with its `subcategories`)
+///  - `GET /shops/:id`          one shop
+///
+/// `GET /shops/subcategory/:id` is NOT used: it returns every shop of the
+/// parent category (backend bug), so subcategory lists are filtered here from
+/// each shop's own `subcategories`.
 class ShopApi {
   final Dio _dio;
 
@@ -46,9 +100,14 @@ class ShopApi {
           '/shops',
           queryParameters: {'page': page, 'limit': 50},
         );
-        final data = res.data?['data'] as Map<String, dynamic>? ?? const {};
+        final data = res.data?['data'];
+        if (data is! Map) break;
         for (final s in (data['shops'] as List? ?? const [])) {
-          shops.add(_vendor(s as Map<String, dynamic>));
+          // One malformed shop must never hide all the others.
+          final vendor = s is Map
+              ? tryParse(Map<String, dynamic>.from(s))
+              : null;
+          if (vendor != null) shops.add(vendor);
         }
         pages = (data['pagination']?['pages'] as num?)?.toInt() ?? 1;
         page++;
@@ -66,61 +125,84 @@ class ShopApi {
     try {
       final res = await _dio.get<Map<String, dynamic>>('/shops/$id');
       final shop = res.data?['data']?['shop'];
-      return shop is Map<String, dynamic> ? _vendor(shop) : null;
+      return shop is Map ? _vendor(Map<String, dynamic>.from(shop)) : null;
     } on DioException catch (e) {
-      if (e.response?.statusCode == 404) return null;
+      final status = e.response?.statusCode;
+      // 404 = unknown id; 400 = malformed id ("Invalid _id").
+      if (status == 404 || status == 400) return null;
       throw apiError(e);
-    }
-  }
-
-  Future<List<Vendor>> bySubcategory(String subcategoryId) async {
-    try {
-      final res = await _dio.get<Map<String, dynamic>>(
-        '/shops/subcategory/$subcategoryId',
-      );
-      final list = res.data?['data']?['shops'] as List? ?? const [];
-      return [
-        for (final s in list)
-          _vendor(s as Map<String, dynamic>, subcategoryId: subcategoryId),
-      ];
     } catch (e) {
       throw apiError(e);
     }
   }
 
-  static Vendor _vendor(Map<String, dynamic> json, {String? subcategoryId}) {
-    final address = json['address'] as Map<String, dynamic>? ?? const {};
-    final owner = json['owner'] as Map<String, dynamic>? ?? const {};
-    final category = json['category'] as Map<String, dynamic>?;
-    final hours = json['openingHours'] as Map<String, dynamic>? ?? const {};
-    final phone = owner['phone']?.toString() ?? '';
+  Future<List<Vendor>> bySubcategory(String subcategoryId) async => [
+    for (final v in await all())
+      if (v.subcategoryIds.contains(subcategoryId)) v,
+  ];
+
+  /// Parses one shop, or null when it is unusable (no id).
+  static Vendor? tryParse(Map<String, dynamic> json) {
+    try {
+      return _vendor(json);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  static String _str(Object? v) => v == null ? '' : v.toString();
+
+  /// Shop logo URL, or null (the API sends "" until a logo is uploaded).
+  static String? _logo(Object? v) {
+    final s = _str(v);
+    return s.startsWith('http') ? s : null;
+  }
+
+  static Map<String, dynamic> _map(Object? v) =>
+      v is Map ? Map<String, dynamic>.from(v) : const {};
+
+  static Vendor _vendor(Map<String, dynamic> json) {
+    final address = _map(json['address']);
+    final owner = _map(json['owner']);
+    // Older / partial records: `category` may be null or a bare id string.
+    final category = _map(json['category']);
+    final phone = _str(owner['phone']);
+    final whatsapp = _str(json['whatsAppNumber']);
     return Vendor(
-      id: json['_id'] as String,
-      shopName: json['name'] as String? ?? '',
-      // No shop images in the API yet: use the category image as the cover.
-      bannerUrl: category?['image'] as String? ?? '',
-      description: json['description'] as String? ?? '',
-      categoryId: category?['_id'] as String? ?? '',
-      categoryName: category?['name'] as String? ?? '',
-      subcategoryIds: subcategoryId == null ? const [] : [subcategoryId],
-      addressLine: address['line']?.toString() ?? '',
-      area: address['area']?.toString() ?? '',
-      city: address['city']?.toString() ?? '',
-      state: address['state']?.toString() ?? '',
-      pincode: address['pincode']?.toString() ?? '',
+      id: _str(json['_id']).isNotEmpty
+          ? _str(json['_id'])
+          : throw const FormatException('shop without _id'),
+      shopName: _str(json['name']),
+      logoUrl: _logo(json['image']),
+      colorHex: ShopTheme.normalize(_str(json['color'])),
+      // No shop cover image in the API: use the category image as the cover.
+      bannerUrl: _str(category['image']),
+      description: _str(json['description']),
+      categoryId: _str(category['_id']),
+      categoryName: _str(category['name']),
+      subcategoryIds: {
+        for (final s in (json['subcategories'] as List? ?? const []))
+          if (s is Map) _str(s['_id']) else _str(s),
+      }.where((id) => id.isNotEmpty).toList(),
+      area: _str(address['area']),
+      city: _str(address['city']),
+      state: _str(address['state']),
+      pincode: _str(address['pincode']),
       phone: phone,
-      whatsapp: phone,
+      whatsapp: whatsapp.isNotEmpty ? whatsapp : phone,
       isVerified: json['status'] == 'active',
-      openHours: _hours(hours),
+      openHours: _hours(json['openingHours']),
     );
   }
 
-  /// "Mon–Sat · 09:00 – 21:00"
-  static String _hours(Map<String, dynamic> h) {
-    final open = h['open'] as String?;
-    final close = h['close'] as String?;
-    if (open == null || close == null) return '';
-    final days = (h['days'] as List? ?? const []).cast<String>();
+  /// "Mon–Sat · 09:00 – 21:00" (some shops store free text instead).
+  static String _hours(Object? raw) {
+    if (raw is String) return raw;
+    final h = _map(raw);
+    final open = _str(h['open']);
+    final close = _str(h['close']);
+    if (open.isEmpty || close.isEmpty) return '';
+    final days = [for (final d in (h['days'] as List? ?? const [])) _str(d)];
     final range = days.isEmpty
         ? ''
         : days.length == 1
@@ -152,7 +234,9 @@ class ApiVendorRepository implements VendorRepository {
   }) async {
     final shops = subcategoryId == null
         ? await _api.all(categoryId: categoryId)
-        : await _api.bySubcategory(subcategoryId);
+        : (await _api.bySubcategory(
+            subcategoryId,
+          )).where((v) => v.categoryId == categoryId).toList();
     final city = nearCity?.toLowerCase();
     int rank(Vendor v) => v.city.toLowerCase() == city ? 0 : 1;
     return shops..sort((a, b) => rank(a).compareTo(rank(b)));

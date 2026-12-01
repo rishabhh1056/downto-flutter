@@ -309,7 +309,10 @@ class _ReelInfo extends StatelessWidget {
                         ],
                       ),
                       Text(
-                        '${reel.vendorCategory} · ${reel.vendorCity}',
+                        [
+                          reel.vendorCategory,
+                          reel.vendorCity,
+                        ].where((e) => e.isNotEmpty).join(' · '),
                         style: AppTextStyles.bodySmall.copyWith(color: white70),
                       ),
                     ],
@@ -341,12 +344,25 @@ class _ReelInfo extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.sm),
-        Text(
-          reel.caption,
-          maxLines: 2,
-          overflow: TextOverflow.ellipsis,
-          style: AppTextStyles.bodyMedium.copyWith(color: Colors.white),
-        ),
+        if (reel.caption.isNotEmpty)
+          Text(
+            reel.caption,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: AppTextStyles.bodyMedium.copyWith(color: Colors.white),
+          ),
+        if (reel.likesCount > 0 || reel.views > 0)
+          Padding(
+            padding: const EdgeInsets.only(top: 2),
+            child: Text(
+              [
+                if (reel.likesCount > 0)
+                  '${reel.likesCount} ${reel.likesCount == 1 ? 'like' : 'likes'}',
+                if (reel.views > 0) '${reel.views} views',
+              ].join(' · '),
+              style: AppTextStyles.bodySmall.copyWith(color: Colors.white70),
+            ),
+          ),
         if (onProductTap != null && reel.productName != null) ...[
           const SizedBox(height: AppSpacing.md),
           Material(

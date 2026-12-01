@@ -55,12 +55,19 @@ class _EditShopFormState extends ConsumerState<_EditShopForm> {
           .read(shopAccountProvider.notifier)
           .update(
             _data.toAccount(id: a.id, createdAt: a.createdAt, status: a.status),
+            logoPath: _data.logo?.path,
           );
       if (!mounted) return;
       ScaffoldMessenger.of(
         context,
       ).showSnackBar(const SnackBar(content: Text('Shop details updated')));
       context.pop();
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }

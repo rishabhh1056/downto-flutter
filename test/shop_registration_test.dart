@@ -9,9 +9,9 @@ import 'test_helpers.dart';
 
 void main() {
   testWidgets(
-    'New shopkeeper: onboarding -> 4-step registration -> dashboard',
+    'New shopkeeper: onboarding -> registration steps (documents required)',
     (tester) async {
-      SharedPreferences.setMockInitialValues(signedInPrefs());
+      SharedPreferences.setMockInitialValues(signedInAsBothPrefs());
       final prefs = await SharedPreferences.getInstance();
       await tester.binding.setSurfaceSize(const Size(420, 1000));
       addTearDown(() => tester.binding.setSurfaceSize(null));
@@ -44,7 +44,8 @@ void main() {
 
       // Step 1 - owner
       await tester.enterText(field(0), 'Ramesh Gupta');
-      await tester.enterText(field(1), '9000000200');
+      // Mobile is the OTP-verified number: pre-filled and locked.
+      expect(find.text('9876500000'), findsOneWidget);
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
       expect(find.textContaining('Step 2 of 4'), findsOneWidget);
@@ -70,23 +71,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Continue'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Step 4 of 4'), findsOneWidget);
-      expect(find.text('Gupta General Store'), findsOneWidget);
 
-      // Step 4 - confirm + submit
-      await tester.tap(find.byType(Checkbox));
-      await tester.tap(find.text('Submit for review'));
-      await tester.pump(const Duration(seconds: 2));
-      await tester.pumpAndSettle();
-      expect(find.text('Shop registered!'), findsOneWidget);
-      expect(prefs.getString(PrefKeys.shopAccount), isNotNull);
-
-      await tester.tap(find.text('Go to dashboard'));
-      await tester.pump(const Duration(seconds: 1));
-      await tester.pumpAndSettle();
-      expect(find.text('Gupta General Store'), findsOneWidget);
-      expect(find.text('Dashboard'), findsOneWidget);
-      await tester.pump(const Duration(seconds: 2));
+      // Aadhaar + PAN uploads are mandatory: the step cannot be passed
+      // without them (file picking itself is not testable here).
+      expect(find.textContaining('Step 3 of 4'), findsOneWidget);
+      expect(find.text('Upload your Aadhaar card'), findsOneWidget);
     },
   );
 }

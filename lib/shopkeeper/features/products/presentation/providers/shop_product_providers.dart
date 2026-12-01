@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nukkad_mart/core/network/dio_provider.dart';
 import 'package:nukkad_mart/shopkeeper/features/account/presentation/providers/shop_account_provider.dart';
 import 'package:nukkad_mart/shopkeeper/features/products/data/shop_product_repository.dart';
 import 'package:nukkad_mart/shopkeeper/features/products/domain/shop_product.dart';
@@ -8,6 +9,11 @@ final shopProductRepositoryProvider = Provider<ShopProductRepository>((ref) {
   final key = ref.watch(
     shopAccountProvider.select((a) => (a?.id, a?.categoryId)),
   );
+  final dio = ref.watch(dioProvider);
+  final shopId = key.$1;
+  if (shopId != null && shopId.isNotEmpty) {
+    return ApiShopProductRepository(dio, shopId);
+  }
   return MockShopProductRepository(categoryId: key.$2 ?? '');
 });
 
@@ -18,8 +24,10 @@ class ShopProductsNotifier extends AsyncNotifier<List<ShopProduct>> {
 
   List<ShopProduct> get _current => state.value ?? const [];
 
-  Future<void> save(ShopProduct product) async {
-    final saved = await ref.read(shopProductRepositoryProvider).save(product);
+  Future<void> save(ShopProduct product, {String? imagePath}) async {
+    final saved = await ref
+        .read(shopProductRepositoryProvider)
+        .save(product, imagePath: imagePath);
     final list = [..._current];
     final i = list.indexWhere((p) => p.id == saved.id);
     i == -1 ? list.insert(0, saved) : list[i] = saved;

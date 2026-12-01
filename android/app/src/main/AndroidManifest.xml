@@ -2,7 +2,7 @@
     <!-- Network images, product data and reel videos (release builds need this too). -->
     <uses-permission android:name="android.permission.INTERNET"/>
     <application
-        android:label="Nukkad Mart"
+        android:label="Nukkad Market"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

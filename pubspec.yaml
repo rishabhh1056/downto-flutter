@@ -41,6 +41,8 @@ dependencies:
   cached_network_image: ^4.0.3
   url_launcher: ^6.3.3
   video_player: ^2.14.1
+  image_picker: ^1.2.4
+  file_picker: ^13.4.1
 
 dev_dependencies:
   flutter_test:

@@ -1,9 +1,11 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nukkad_mart/consumer/features/reels/data/api_reel_repository.dart';
 import 'package:nukkad_mart/consumer/features/reels/data/reel_repository.dart';
+import 'package:nukkad_mart/core/network/dio_provider.dart';
 import 'package:nukkad_mart/consumer/features/reels/domain/reel.dart';
 
 final reelRepositoryProvider = Provider<ReelRepository>(
-  (ref) => const MockReelRepository(),
+  (ref) => ApiReelRepository(ref.watch(dioProvider)),
 );
 
 final reelsFeedProvider = FutureProvider<List<Reel>>(

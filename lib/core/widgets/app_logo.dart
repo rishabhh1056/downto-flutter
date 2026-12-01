@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 class AppLogo extends StatelessWidget {
   static const String asset = 'assets/brand/nukkad_mart_logo.png';
 
-  /// Width / height of the trimmed asset (1200 x 358).
-  static const double aspectRatio = 1200 / 358;
+  /// Width / height of the trimmed asset (1077 x 323).
+  static const double aspectRatio = 1077 / 323;
 
   final double height;
 

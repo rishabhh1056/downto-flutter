@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nukkad_mart/consumer/features/auth/presentation/providers/auth_provider.dart';
+import 'package:nukkad_mart/consumer/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:nukkad_mart/core/constants/app_constants.dart';
 import 'package:nukkad_mart/core/router/app_mode.dart';
+import 'package:nukkad_mart/core/utils/contact_launcher.dart';
 import 'package:nukkad_mart/core/router/app_routes.dart';
 import 'package:nukkad_mart/core/theme/app_spacing.dart';
 import 'package:nukkad_mart/core/widgets/app_header.dart';
@@ -41,6 +43,8 @@ class HomePage extends ConsumerWidget {
         ..showSnackBar(
           const SnackBar(content: Text('Location selection is coming soon')),
         ),
+      onCartTap: () => context.go(AppRoutes.wishlist),
+      cartCount: ref.watch(wishlistCountProvider),
       onNotificationsTap: () =>
           context.push(AppRoutes.info(InfoPageType.notifications)),
       onProfileTap: () => context.go(AppRoutes.profile),
@@ -80,6 +84,16 @@ class HomePage extends ConsumerWidget {
   }
 
   void _openBanner(BuildContext context, PromoBanner banner) {
+    final link = banner.linkUrl;
+    if (link != null) {
+      // In-app path (e.g. /shops) or a web link.
+      if (link.startsWith('/')) {
+        context.push(link);
+      } else {
+        ContactLauncher.website(context, link);
+      }
+      return;
+    }
     final id = banner.targetId;
     switch (banner.targetType) {
       case BannerTargetType.category when id != null:

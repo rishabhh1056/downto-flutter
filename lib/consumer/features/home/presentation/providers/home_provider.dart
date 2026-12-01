@@ -3,11 +3,13 @@ import 'package:nukkad_mart/core/catalog/category.dart';
 import 'package:nukkad_mart/consumer/features/categories/presentation/providers/category_providers.dart';
 import 'package:nukkad_mart/consumer/features/vendors/domain/vendor.dart';
 import 'package:nukkad_mart/consumer/features/vendors/presentation/providers/vendor_providers.dart';
+import 'package:nukkad_mart/consumer/features/home/data/api_banner_repository.dart';
+import 'package:nukkad_mart/core/network/dio_provider.dart';
 import 'package:nukkad_mart/consumer/features/home/data/banner_repository.dart';
 import 'package:nukkad_mart/consumer/features/home/domain/promo_banner.dart';
 
 final bannerRepositoryProvider = Provider<BannerRepository>(
-  (ref) => const MockBannerRepository(),
+  (ref) => ApiBannerRepository(ref.watch(dioProvider)),
 );
 
 /// Shops of one category, shown as a section on Home.
@@ -44,12 +46,13 @@ final homeProvider = FutureProvider<HomeData>((ref) async {
   final vendorsF = ref.watch(vendorsProvider.future);
 
   final categories = await categoriesF;
-  final vendors = await vendorsF;
+  final vendors = await vendorsF.catchError((_) => const <Vendor>[]);
 
   return HomeData(
-    banners: await bannersF,
+    // Banners are decoration: a failure must not hide the rest of Home.
+    banners: await bannersF.catchError((_) => const <PromoBanner>[]),
     categories: categories,
-    featuredVendors: await featuredF,
+    featuredVendors: await featuredF.catchError((_) => const <Vendor>[]),
     shopsByCategory: [
       for (final c in categories)
         if (vendors.any((v) => v.categoryId == c.id))

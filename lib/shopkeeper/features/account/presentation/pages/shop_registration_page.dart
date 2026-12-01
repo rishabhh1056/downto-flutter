@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nukkad_mart/core/router/app_routes.dart';
+import 'package:nukkad_mart/core/storage/preferences_provider.dart';
 import 'package:nukkad_mart/core/theme/app_colors.dart';
 import 'package:nukkad_mart/core/theme/app_spacing.dart';
 import 'package:nukkad_mart/core/theme/app_text_styles.dart';
@@ -35,6 +36,21 @@ class _ShopRegistrationPageState extends ConsumerState<ShopRegistrationPage> {
   bool _submitting = false;
   bool _done = false;
 
+  /// The number was verified by OTP before registering: use it as is.
+  bool _mobileLocked = false;
+
+  @override
+  void initState() {
+    super.initState();
+    final phone = ref
+        .read(sharedPreferencesProvider)
+        .getString(PrefKeys.customerSession);
+    if (phone != null && phone.length == 10) {
+      _data.mobile.text = phone;
+      _mobileLocked = true;
+    }
+  }
+
   @override
   void dispose() {
     _data.dispose();
@@ -59,7 +75,8 @@ class _ShopRegistrationPageState extends ConsumerState<ShopRegistrationPage> {
 
   void _back() {
     if (_step == 0) {
-      context.pop();
+      // Reached via "go" after OTP verification: nothing to pop then.
+      context.canPop() ? context.pop() : context.go(AppRoutes.home);
     } else {
       _goTo(_step - 1);
     }
@@ -84,14 +101,15 @@ class _ShopRegistrationPageState extends ConsumerState<ShopRegistrationPage> {
               id: 'shop_${now.millisecondsSinceEpoch}',
               createdAt: now,
             ),
+            aadharCardPath: _data.aadharCard?.path,
+            panCardPath: _data.panCard?.path,
+            logoPath: _data.logo?.path,
           );
       if (mounted) setState(() => _done = true);
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Registration failed. Please try again.'),
-          ),
+          SnackBar(content: Text(e.toString().replaceFirst('Exception: ', ''))),
         );
       }
     } finally {
@@ -126,7 +144,10 @@ class _ShopRegistrationPageState extends ConsumerState<ShopRegistrationPage> {
           child: switch (_step) {
             0 => Form(
               key: _formKeys[0],
-              child: OwnerDetailsSection(data: _data),
+              child: OwnerDetailsSection(
+                data: _data,
+                mobileEditable: !_mobileLocked,
+              ),
             ),
             1 => Form(
               key: _formKeys[1],
@@ -316,16 +337,26 @@ class _ReviewStep extends StatelessWidget {
           ),
         ),
         const SizedBox(height: AppSpacing.md),
-        CheckboxListTile(
-          value: confirmed,
-          onChanged: (v) => onConfirmChanged(v ?? false),
-          controlAffinity: ListTileControlAffinity.leading,
-          contentPadding: EdgeInsets.zero,
-          activeColor: AppColors.primary,
-          title: Text(
-            'I confirm these details are correct and I am the owner / authorised person of this shop.',
-            style: AppTextStyles.bodySmall.copyWith(
-              color: AppColors.textPrimary,
+        Material(
+          color: AppColors.surface,
+          shape: const RoundedRectangleBorder(
+            borderRadius: AppRadius.mdAll,
+            side: BorderSide(color: AppColors.border),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: CheckboxListTile(
+            value: confirmed,
+            onChanged: (v) => onConfirmChanged(v ?? false),
+            controlAffinity: ListTileControlAffinity.leading,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: AppSpacing.sm,
+            ),
+            activeColor: AppColors.primary,
+            title: Text(
+              'I confirm these details are correct and I am the owner / authorised person of this shop.',
+              style: AppTextStyles.bodySmall.copyWith(
+                color: AppColors.textPrimary,
+              ),
             ),
           ),
         ),

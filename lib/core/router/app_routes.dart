@@ -47,6 +47,15 @@ class AppRoutes {
   static const String shops = '/shops';
   static const String reels = '/reels';
 
+  /// Old "cart" link: the Inquiry Bag is the wishlist tab.
+  static const String cart = '/cart';
+
+  /// One number can be consumer AND shopkeeper; opening the other dashboard
+  /// first verifies the number for that role (OTP) on this screen.
+  static const String switchRolePath = '/switch-role';
+  static String switchRole(String role) =>
+      Uri(path: switchRolePath, queryParameters: {'to': role}).toString();
+
   static String productDetail(String id) => '/product/$id';
   static String enquire(String productId) => '/product/$productId/enquire';
 

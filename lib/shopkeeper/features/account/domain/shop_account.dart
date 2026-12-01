@@ -1,3 +1,5 @@
+import 'package:nukkad_mart/core/theme/shop_theme.dart';
+
 /// Review state of a newly registered shop. Approval is done by the admin
 /// panel (later milestone), so the app never approves a shop by itself.
 enum ShopStatus {
@@ -31,6 +33,13 @@ class ShopAccount {
   final String state;
   final String pincode;
   final String whatsapp;
+  final String gstNumber;
+
+  /// Shop brand colour `#RRGGBB` (card / shop page theme) and logo URL.
+  final String colorHex;
+  final String logoUrl;
+  final String? aadharCardPath;
+  final String? panCardPath;
 
   final ShopStatus status;
   final DateTime createdAt;
@@ -50,6 +59,11 @@ class ShopAccount {
     required this.state,
     required this.pincode,
     required this.whatsapp,
+    this.gstNumber = '',
+    this.colorHex = '',
+    this.logoUrl = '',
+    this.aadharCardPath,
+    this.panCardPath,
     this.status = ShopStatus.underReview,
     required this.createdAt,
   });
@@ -57,6 +71,8 @@ class ShopAccount {
   String get location => '$area, $city';
 
   ShopAccount copyWith({
+    String? id,
+    ShopStatus? status,
     String? ownerName,
     String? email,
     String? shopName,
@@ -69,9 +85,12 @@ class ShopAccount {
     String? state,
     String? pincode,
     String? whatsapp,
+    String? gstNumber,
+    String? colorHex,
+    String? logoUrl,
   }) {
     return ShopAccount(
-      id: id,
+      id: id ?? this.id,
       ownerName: ownerName ?? this.ownerName,
       mobile: mobile,
       email: email ?? this.email,
@@ -85,7 +104,12 @@ class ShopAccount {
       state: state ?? this.state,
       pincode: pincode ?? this.pincode,
       whatsapp: whatsapp ?? this.whatsapp,
-      status: status,
+      gstNumber: gstNumber ?? this.gstNumber,
+      colorHex: colorHex ?? this.colorHex,
+      logoUrl: logoUrl ?? this.logoUrl,
+      aadharCardPath: aadharCardPath,
+      panCardPath: panCardPath,
+      status: status ?? this.status,
       createdAt: createdAt,
     );
   }
@@ -105,9 +129,64 @@ class ShopAccount {
     'state': state,
     'pincode': pincode,
     'whatsapp': whatsapp,
+    'gstNumber': gstNumber,
+    'colorHex': colorHex,
+    'logoUrl': logoUrl,
+    'aadharCardPath': aadharCardPath,
+    'panCardPath': panCardPath,
     'status': status.name,
     'createdAt': createdAt.toIso8601String(),
   };
+
+  /// Builds the account from `GET /auth/me` data: `{user, shop}`.
+  /// Returns null when the user has no shop yet.
+  static ShopAccount? fromMe(Map<String, dynamic> data) {
+    final shop = data['shop'];
+    if (shop is! Map) return null;
+    final user = data['user'] is Map
+        ? Map<String, dynamic>.from(data['user'] as Map)
+        : const <String, dynamic>{};
+    String s(Object? v) => v?.toString() ?? '';
+    Map<String, dynamic> m(Object? v) =>
+        v is Map ? Map<String, dynamic>.from(v) : const {};
+
+    final address = m(shop['address']);
+    final category = m(shop['category']);
+    final phone = s(user['phone']);
+    final whatsapp = s(shop['whatsAppNumber']);
+    final hours = shop['openingHours'];
+    final status = switch (s(shop['status'])) {
+      'active' || 'approved' => ShopStatus.approved,
+      'rejected' || 'blocked' || 'inactive' => ShopStatus.rejected,
+      _ => ShopStatus.underReview,
+    };
+    return ShopAccount(
+      id: s(shop['_id']),
+      ownerName: s(user['name']),
+      mobile: phone,
+      email: s(shop['email']).isNotEmpty ? s(shop['email']) : s(user['email']),
+      shopName: s(shop['name']),
+      categoryId: s(category['_id']),
+      categoryName: s(category['name']),
+      description: s(shop['description']),
+      openHours: hours is String
+          ? hours
+          : [
+              if (m(hours)['open'] != null && m(hours)['close'] != null)
+                '${m(hours)['open']} – ${m(hours)['close']}',
+            ].join(),
+      area: s(address['area']),
+      city: s(address['city']),
+      state: s(address['state']),
+      pincode: s(address['pincode']),
+      whatsapp: whatsapp.isNotEmpty ? whatsapp : phone,
+      gstNumber: s(shop['gstNumber']),
+      colorHex: ShopTheme.normalize(s(shop['color'])) ?? '',
+      logoUrl: s(shop['image']).startsWith('http') ? s(shop['image']) : '',
+      status: status,
+      createdAt: DateTime.tryParse(s(shop['createdAt'])) ?? DateTime.now(),
+    );
+  }
 
   factory ShopAccount.fromJson(Map<String, dynamic> json) => ShopAccount(
     id: json['id'] as String,
@@ -124,6 +203,11 @@ class ShopAccount {
     state: json['state'] as String? ?? '',
     pincode: json['pincode'] as String? ?? '',
     whatsapp: json['whatsapp'] as String? ?? '',
+    gstNumber: json['gstNumber'] as String? ?? '',
+    colorHex: json['colorHex'] as String? ?? '',
+    logoUrl: json['logoUrl'] as String? ?? '',
+    aadharCardPath: json['aadharCardPath'] as String?,
+    panCardPath: json['panCardPath'] as String?,
     status:
         ShopStatus.values.asNameMap()[json['status']] ?? ShopStatus.underReview,
     createdAt:

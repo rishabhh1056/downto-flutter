@@ -4,6 +4,7 @@ import 'package:nukkad_mart/core/router/app_routes.dart';
 import 'package:nukkad_mart/core/theme/app_colors.dart';
 import 'package:nukkad_mart/core/theme/app_spacing.dart';
 import 'package:nukkad_mart/core/theme/app_text_styles.dart';
+import 'package:nukkad_mart/core/theme/shop_theme.dart';
 import 'package:nukkad_mart/core/widgets/app_network_image.dart';
 import 'package:nukkad_mart/core/widgets/initials_avatar.dart';
 import 'package:nukkad_mart/consumer/features/vendors/domain/vendor.dart';
@@ -19,14 +20,15 @@ class VendorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = ShopTheme.fromHex(vendor.colorHex);
     return SizedBox(
       width: width,
       height: height,
       child: Material(
-        color: AppColors.surface,
-        shape: const RoundedRectangleBorder(
+        color: theme?.background ?? AppColors.surface,
+        shape: RoundedRectangleBorder(
           borderRadius: AppRadius.lgAll,
-          side: BorderSide(color: AppColors.border),
+          side: BorderSide(color: theme?.border ?? AppColors.border),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -56,6 +58,7 @@ class VendorCard extends StatelessWidget {
                       InitialsAvatar(
                         name: vendor.shopName,
                         imageUrl: vendor.logoUrl,
+                        tint: theme?.accent,
                         size: 42,
                       ),
                       const SizedBox(width: AppSpacing.sm + 2),

@@ -175,7 +175,7 @@ Future<void> _pumpApp(
   WidgetTester tester,
   Map<String, Object> prefsValues,
 ) async {
-  SharedPreferences.setMockInitialValues(signedInPrefs(prefsValues));
+  SharedPreferences.setMockInitialValues(signedInAsBothPrefs(prefsValues));
   final prefs = await SharedPreferences.getInstance();
   await tester.binding.setSurfaceSize(const Size(400, 900));
   addTearDown(() => tester.binding.setSurfaceSize(null));

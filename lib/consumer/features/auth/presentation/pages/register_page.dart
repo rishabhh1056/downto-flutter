@@ -32,7 +32,8 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
     text: Formatters.phone(_mobile),
   );
   bool _saving = false;
-  String _role = AccountRole.consumer;
+  // Shops register through the shop registration flow, not here.
+  static const _role = AccountRole.consumer;
 
   @override
   void dispose() {
@@ -95,27 +96,6 @@ class _RegisterPageState extends ConsumerState<RegisterPage> {
         key: _formKey,
         child: Column(
           children: [
-            SizedBox(
-              width: double.infinity,
-              child: SegmentedButton<String>(
-                showSelectedIcon: false,
-                segments: const [
-                  ButtonSegment(
-                    value: AccountRole.consumer,
-                    icon: Icon(Icons.person_outline_rounded),
-                    label: Text('Consumer'),
-                  ),
-                  ButtonSegment(
-                    value: AccountRole.shopkeeper,
-                    icon: Icon(Icons.storefront_outlined),
-                    label: Text('Shopkeeper'),
-                  ),
-                ],
-                selected: {_role},
-                onSelectionChanged: (s) => setState(() => _role = s.first),
-              ),
-            ),
-            const SizedBox(height: AppSpacing.lg),
             AppTextField(
               label: 'Full name',
               hint: 'e.g. Rohit Sharma',

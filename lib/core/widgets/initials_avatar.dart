@@ -10,12 +10,16 @@ class InitialsAvatar extends StatelessWidget {
   final double size;
   final bool bordered;
 
+  /// Brand colour for the initials disc (shop colour); default app colour if null.
+  final Color? tint;
+
   const InitialsAvatar({
     super.key,
     required this.name,
     this.imageUrl,
     this.size = 44,
     this.bordered = false,
+    this.tint,
   });
 
   @override
@@ -26,7 +30,9 @@ class InitialsAvatar extends StatelessWidget {
       height: size,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
-        color: AppColors.primarySoft,
+        color: tint == null
+            ? AppColors.primarySoft
+            : tint!.withValues(alpha: 0.16),
         border: bordered
             ? Border.all(color: AppColors.surface, width: 3)
             : null,
@@ -38,7 +44,7 @@ class InitialsAvatar extends StatelessWidget {
           : Text(
               Formatters.initials(name),
               style: TextStyle(
-                color: AppColors.primary,
+                color: tint ?? AppColors.primary,
                 fontWeight: FontWeight.w700,
                 fontSize: size * 0.36,
               ),

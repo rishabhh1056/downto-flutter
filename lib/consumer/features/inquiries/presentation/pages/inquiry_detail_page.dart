@@ -88,41 +88,45 @@ class _Details extends ConsumerWidget {
 
         // Product
         _Card(
-          title: 'Product',
-          child: InkWell(
-            onTap: () =>
-                context.push(AppRoutes.productDetail(inquiry.productId)),
-            child: Row(
-              children: [
-                AppNetworkImage(
-                  url: inquiry.productImage,
-                  width: 64,
-                  height: 64,
-                  borderRadius: AppRadius.mdAll,
-                ),
-                const SizedBox(width: AppSpacing.md),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+          title: inquiry.lineItems.length > 1
+              ? 'Products (${inquiry.lineItems.length})'
+              : 'Product',
+          child: inquiry.lineItems.length > 1
+              ? _ItemsList(items: inquiry.lineItems)
+              : InkWell(
+                  onTap: () =>
+                      context.push(AppRoutes.productDetail(inquiry.productId)),
+                  child: Row(
                     children: [
-                      Text(
-                        inquiry.productName,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: AppTextStyles.titleSmall,
+                      AppNetworkImage(
+                        url: inquiry.productImage,
+                        width: 64,
+                        height: 64,
+                        borderRadius: AppRadius.mdAll,
                       ),
-                      const SizedBox(height: 4),
-                      PriceText(price: inquiry.productPrice),
+                      const SizedBox(width: AppSpacing.md),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              inquiry.productName,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: AppTextStyles.titleSmall,
+                            ),
+                            const SizedBox(height: 4),
+                            PriceText(price: inquiry.productPrice),
+                          ],
+                        ),
+                      ),
+                      const Icon(
+                        Icons.chevron_right_rounded,
+                        color: AppColors.textMuted,
+                      ),
                     ],
                   ),
                 ),
-                const Icon(
-                  Icons.chevron_right_rounded,
-                  color: AppColors.textMuted,
-                ),
-              ],
-            ),
-          ),
         ),
         const SizedBox(height: AppSpacing.md),
 
@@ -240,6 +244,52 @@ class _Card extends StatelessWidget {
           child,
         ],
       ),
+    );
+  }
+}
+
+/// Product lines of a cart enquiry (several products of one shop).
+class _ItemsList extends StatelessWidget {
+  final List<InquiryItem> items;
+
+  const _ItemsList({required this.items});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        for (final i in items)
+          InkWell(
+            onTap: () => context.push(AppRoutes.productDetail(i.productId)),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 6),
+              child: Row(
+                children: [
+                  AppNetworkImage(
+                    url: i.image,
+                    width: 48,
+                    height: 48,
+                    borderRadius: AppRadius.mdAll,
+                  ),
+                  const SizedBox(width: AppSpacing.md),
+                  Expanded(
+                    child: Text(
+                      i.name,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.titleSmall,
+                    ),
+                  ),
+                  const SizedBox(width: AppSpacing.sm),
+                  Text(
+                    '${i.quantity} × ${Formatters.inr(i.price)}',
+                    style: AppTextStyles.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 }

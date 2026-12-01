@@ -23,6 +23,10 @@ class AppHeader extends StatelessWidget {
   final VoidCallback? onReelsTap;
   final bool hasNotificationBadge;
 
+  /// When set, a cart button with an item-count badge is shown.
+  final VoidCallback? onCartTap;
+  final int cartCount;
+
   /// Shows the Nukkad Mart logo in a top row together with the actions;
   /// the title/location row then sits below it.
   final bool showBrand;
@@ -42,6 +46,8 @@ class AppHeader extends StatelessWidget {
     this.onProfileTap,
     this.onReelsTap,
     this.hasNotificationBadge = false,
+    this.onCartTap,
+    this.cartCount = 0,
     this.showBrand = true,
     this.onSearchTap,
     this.searchHint = 'Search "sarees, phones, sofas…"',
@@ -187,6 +193,16 @@ extension on AppHeader {
       const SizedBox(width: AppSpacing.sm),
       _ReelsButton(onTap: onReelsTap!),
     ],
+    if (onCartTap != null) ...[
+      const SizedBox(width: AppSpacing.sm),
+      _RoundAction(
+        icon: Icons.shopping_bag_outlined,
+        tooltip: 'Enquiry cart',
+        badge: cartCount > 0,
+        badgeLabel: cartCount > 0 ? '$cartCount' : null,
+        onTap: onCartTap,
+      ),
+    ],
     if (onNotificationsTap != null) ...[
       const SizedBox(width: AppSpacing.sm),
       _RoundAction(
@@ -253,12 +269,14 @@ class _RoundAction extends StatelessWidget {
   final IconData icon;
   final String tooltip;
   final bool badge;
+  final String? badgeLabel;
   final VoidCallback? onTap;
 
   const _RoundAction({
     required this.icon,
     required this.tooltip,
     this.badge = false,
+    this.badgeLabel,
     this.onTap,
   });
 
@@ -277,6 +295,7 @@ class _RoundAction extends StatelessWidget {
             height: 44,
             child: Badge(
               isLabelVisible: badge,
+              label: badgeLabel == null ? null : Text(badgeLabel!),
               smallSize: 9,
               backgroundColor: AppColors.error,
               alignment: const AlignmentDirectional(0.45, -0.5),

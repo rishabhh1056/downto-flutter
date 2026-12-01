@@ -1,12 +1,26 @@
 import 'dart:convert';
+
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:nukkad_mart/consumer/features/categories/data/category_repository.dart';
 import 'package:nukkad_mart/consumer/features/categories/presentation/providers/category_providers.dart';
+import 'package:nukkad_mart/consumer/features/home/data/banner_repository.dart';
+import 'package:nukkad_mart/consumer/features/home/presentation/providers/home_provider.dart';
+import 'package:nukkad_mart/consumer/features/inquiries/data/inquiry_repository.dart';
+import 'package:nukkad_mart/consumer/features/inquiries/presentation/providers/inquiry_providers.dart';
+import 'package:nukkad_mart/consumer/features/products/data/product_repository.dart';
+import 'package:nukkad_mart/consumer/features/products/presentation/providers/product_providers.dart';
+import 'package:nukkad_mart/consumer/features/profile/domain/customer_profile.dart';
+import 'package:nukkad_mart/consumer/features/reels/data/reel_repository.dart';
+import 'package:nukkad_mart/consumer/features/reels/presentation/providers/reel_providers.dart';
 import 'package:nukkad_mart/consumer/features/vendors/data/vendor_repository.dart';
 import 'package:nukkad_mart/consumer/features/vendors/presentation/providers/vendor_providers.dart';
-
-import 'package:nukkad_mart/consumer/features/profile/domain/customer_profile.dart';
+import 'package:nukkad_mart/consumer/features/wishlist/data/wishlist_repository.dart';
+import 'package:nukkad_mart/consumer/features/wishlist/presentation/providers/wishlist_provider.dart';
 import 'package:nukkad_mart/core/storage/preferences_provider.dart';
+import 'package:nukkad_mart/shopkeeper/features/account/data/shop_account_repository.dart';
+import 'package:nukkad_mart/shopkeeper/features/account/presentation/providers/shop_account_provider.dart';
+import 'package:nukkad_mart/shopkeeper/features/products/data/shop_product_repository.dart';
+import 'package:nukkad_mart/shopkeeper/features/products/presentation/providers/shop_product_providers.dart';
 
 const testCustomer = CustomerProfile(
   name: 'Rohit Sharma',
@@ -25,10 +39,38 @@ Map<String, Object> signedInPrefs([Map<String, Object> extra = const {}]) => {
   ...extra,
 };
 
+/// Same number is ALSO signed in as a shopkeeper (token for that role), so the
+/// Shopkeeper dashboard opens without another OTP.
+Map<String, Object> signedInAsBothPrefs([
+  Map<String, Object> extra = const {},
+]) => signedInPrefs({PrefKeys.shopkeeperToken: 'test-shop-token', ...extra});
+
 /// Offline mock repositories so widget tests never hit the live API.
 List<Override> mockRepoOverrides() => [
   categoryRepositoryProvider.overrideWith(
     (ref) => const MockCategoryRepository(),
   ),
   vendorRepositoryProvider.overrideWith((ref) => const MockVendorRepository()),
+  bannerRepositoryProvider.overrideWith((ref) => const MockBannerRepository()),
+  reelRepositoryProvider.overrideWith((ref) => const MockReelRepository()),
+  productRepositoryProvider.overrideWith(
+    (ref) => const MockProductRepository(),
+  ),
+  inquiryRepositoryProvider.overrideWith(
+    (ref) => MockInquiryRepository(
+      ref.watch(productRepositoryProvider),
+      ref.watch(vendorRepositoryProvider),
+    ),
+  ),
+  wishlistRepositoryProvider.overrideWith(
+    (ref) => LocalWishlistRepository(ref.watch(sharedPreferencesProvider)),
+  ),
+  shopAccountRepositoryProvider.overrideWith(
+    (ref) => LocalShopAccountRepository(ref.watch(sharedPreferencesProvider)),
+  ),
+  shopProductRepositoryProvider.overrideWith(
+    (ref) => MockShopProductRepository(
+      categoryId: ref.watch(shopAccountProvider)?.categoryId ?? '',
+    ),
+  ),
 ];

@@ -8,6 +8,7 @@ import 'package:nukkad_mart/consumer/features/auth/presentation/providers/auth_p
 import 'package:nukkad_mart/consumer/features/auth/presentation/widgets/auth_scaffold.dart';
 import 'package:nukkad_mart/consumer/features/auth/presentation/widgets/otp_input.dart';
 import 'package:nukkad_mart/core/router/app_routes.dart';
+import 'package:nukkad_mart/core/session/session_providers.dart';
 import 'package:nukkad_mart/core/theme/app_colors.dart';
 import 'package:nukkad_mart/core/theme/app_spacing.dart';
 import 'package:nukkad_mart/core/theme/app_text_styles.dart';
@@ -68,12 +69,19 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
       _error = null;
     });
     try {
+      final role = ref.read(authProvider).otpRole;
       final existing = await ref
           .read(authProvider.notifier)
           .verifyOtp(_otp.text);
       if (!mounted) return;
       if (existing == null) {
-        context.go(AppRoutes.register);
+        // New number for this role: consumer -> details form, shopkeeper ->
+        // shop onboarding + registration.
+        context.go(
+          role == SessionRole.shopkeeper
+              ? AppRoutes.shopkeeperRegister
+              : AppRoutes.register,
+        );
       } else {
         context.go(
           existing.isShopkeeper ? AppRoutes.shopkeeperHome : AppRoutes.home,
@@ -93,7 +101,9 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
   Future<void> _resend(String mobile) async {
     setState(() => _resending = true);
     try {
-      await ref.read(authProvider.notifier).sendOtp(mobile);
+      await ref
+          .read(authProvider.notifier)
+          .sendOtp(mobile, role: ref.read(authProvider).otpRole);
       if (!mounted) return;
       _otp.clear();
       setState(() => _error = null);
@@ -127,7 +137,9 @@ class _VerifyOtpPageState extends ConsumerState<VerifyOtpPage> {
       backTooltip: 'Change number',
       subtitle: Text.rich(
         TextSpan(
-          text: 'Enter the $_otpLength-digit code sent to ',
+          text:
+              '${ref.watch(authProvider.select((s) => s.otpRole)) == SessionRole.shopkeeper ? 'Shopkeeper login. ' : ''}'
+              'Enter the $_otpLength-digit code sent to ',
           children: [
             TextSpan(
               text: Formatters.phone(mobile),

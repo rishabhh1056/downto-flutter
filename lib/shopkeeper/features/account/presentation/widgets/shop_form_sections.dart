@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'dart:io';
 import 'package:nukkad_mart/core/catalog/category.dart';
 import 'package:nukkad_mart/core/catalog/category_catalog.dart';
 import 'package:nukkad_mart/core/catalog/category_visual.dart';
+import 'package:file_picker/file_picker.dart';
 import 'package:nukkad_mart/core/constants/indian_states.dart';
 import 'package:nukkad_mart/core/theme/app_colors.dart';
 import 'package:nukkad_mart/core/theme/app_spacing.dart';
 import 'package:nukkad_mart/core/theme/app_text_styles.dart';
+import 'package:nukkad_mart/core/theme/shop_theme.dart';
+import 'package:nukkad_mart/core/widgets/initials_avatar.dart';
 import 'package:nukkad_mart/core/utils/validators.dart';
 import 'package:nukkad_mart/core/widgets/app_text_field.dart';
 import 'package:nukkad_mart/shopkeeper/features/account/domain/shop_account.dart';
@@ -24,6 +28,16 @@ class ShopFormData {
   final city = TextEditingController();
   final pincode = TextEditingController();
   final whatsapp = TextEditingController();
+  final gstNumber = TextEditingController();
+  PlatformFile? aadharCard;
+  PlatformFile? panCard;
+
+  /// Shop logo picked now (uploaded as `image`) and the one already saved.
+  PlatformFile? logo;
+  String logoUrl = '';
+
+  /// Shop colour `#RRGGBB`, one of [ShopTheme.palette] (soft tones only).
+  String colorHex = ShopTheme.defaultHex;
   String? categoryId;
   String? state;
   bool whatsappSameAsMobile = true;
@@ -34,6 +48,8 @@ class ShopFormData {
     final d = ShopFormData()
       ..categoryId = a.categoryId
       ..state = a.state
+      ..logoUrl = a.logoUrl
+      ..colorHex = ShopTheme.normalize(a.colorHex) ?? ShopTheme.defaultHex
       ..whatsappSameAsMobile = a.whatsapp == a.mobile;
     d.ownerName.text = a.ownerName;
     d.mobile.text = a.mobile;
@@ -45,6 +61,7 @@ class ShopFormData {
     d.city.text = a.city;
     d.pincode.text = a.pincode;
     d.whatsapp.text = a.whatsapp;
+    d.gstNumber.text = a.gstNumber;
     return d;
   }
 
@@ -57,6 +74,9 @@ class ShopFormData {
 
   String get whatsappNumber =>
       whatsappSameAsMobile ? mobile.text.trim() : whatsapp.text.trim();
+
+  bool get hasRequiredDocuments =>
+      aadharCard?.path != null && panCard?.path != null;
 
   ShopAccount toAccount({
     required String id,
@@ -78,6 +98,9 @@ class ShopFormData {
       state: state ?? '',
       pincode: pincode.text.trim(),
       whatsapp: whatsappNumber,
+      gstNumber: gstNumber.text.trim(),
+      colorHex: colorHex,
+      logoUrl: logoUrl,
       status: status ?? ShopStatus.underReview,
       createdAt: createdAt,
     );
@@ -95,6 +118,7 @@ class ShopFormData {
       city,
       pincode,
       whatsapp,
+      gstNumber,
     ]) {
       c.dispose();
     }
@@ -253,7 +277,189 @@ class ShopDetailsSection extends StatelessWidget {
           controller: data.openHours,
           prefixIcon: Icons.schedule_rounded,
         ),
+        _gap,
+        ShopBrandingSection(data: data, onChanged: onChanged),
       ],
+    );
+  }
+}
+
+/// Shop logo + shop colour. The colour is picked from a fixed palette of soft
+/// tones, so the shop card background and the shop page theme always look
+/// good (no dark colours can be chosen).
+class ShopBrandingSection extends StatelessWidget {
+  final ShopFormData data;
+  final VoidCallback onChanged;
+
+  const ShopBrandingSection({
+    super.key,
+    required this.data,
+    required this.onChanged,
+  });
+
+  Future<void> _pickLogo() async {
+    final file = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp'],
+    );
+    if (file != null) {
+      data.logo = file;
+      onChanged();
+    }
+  }
+
+  Widget _logoPreview(ShopTheme? theme) {
+    const size = 72.0;
+    final path = data.logo?.path;
+    if (path != null) {
+      return ClipOval(
+        child: Image.file(
+          File(path),
+          width: size,
+          height: size,
+          fit: BoxFit.cover,
+          errorBuilder: (_, _, _) => const SizedBox(width: size, height: size),
+        ),
+      );
+    }
+    return InitialsAvatar(
+      name: data.shopName.text.isEmpty ? 'Shop' : data.shopName.text,
+      imageUrl: data.logoUrl,
+      tint: theme?.accent,
+      size: size,
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ShopTheme.fromHex(data.colorHex);
+    final shopName = data.shopName.text.trim().isEmpty
+        ? 'Your shop name'
+        : data.shopName.text.trim();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text('Shop logo (optional)', style: AppTextStyles.titleSmall),
+        const SizedBox(height: AppSpacing.sm),
+        Row(
+          children: [
+            _logoPreview(theme),
+            const SizedBox(width: AppSpacing.lg),
+            OutlinedButton.icon(
+              onPressed: _pickLogo,
+              icon: const Icon(Icons.image_outlined),
+              label: Text(
+                data.logo != null || data.logoUrl.isNotEmpty
+                    ? 'Change logo'
+                    : 'Upload logo',
+              ),
+            ),
+          ],
+        ),
+        _gap,
+        Text('Shop colour', style: AppTextStyles.titleSmall),
+        const SizedBox(height: 2),
+        Text(
+          'Used for your shop card and shop page. Only soft, readable colours are offered.',
+          style: AppTextStyles.bodySmall,
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Wrap(
+          spacing: AppSpacing.md,
+          runSpacing: AppSpacing.md,
+          children: [
+            for (final option in ShopTheme.palette)
+              _Swatch(
+                option: option,
+                selected: ShopTheme.normalize(data.colorHex) == option.hex,
+                onTap: () {
+                  data.colorHex = option.hex;
+                  onChanged();
+                },
+              ),
+          ],
+        ),
+        const SizedBox(height: AppSpacing.lg),
+        // Live preview of the shop card.
+        Container(
+          width: double.infinity,
+          padding: const EdgeInsets.all(AppSpacing.md),
+          decoration: BoxDecoration(
+            color: theme?.background ?? AppColors.surface,
+            borderRadius: AppRadius.lgAll,
+            border: Border.all(color: theme?.border ?? AppColors.border),
+          ),
+          child: Row(
+            children: [
+              InitialsAvatar(
+                name: shopName,
+                imageUrl: data.logoUrl,
+                tint: theme?.accent,
+                size: 44,
+              ),
+              const SizedBox(width: AppSpacing.md),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      shopName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: AppTextStyles.titleSmall,
+                    ),
+                    Text(
+                      'Preview of your shop card',
+                      style: AppTextStyles.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _Swatch extends StatelessWidget {
+  final ShopThemeOption option;
+  final bool selected;
+  final VoidCallback onTap;
+
+  const _Swatch({
+    required this.option,
+    required this.selected,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = ShopTheme.fromHex(option.hex)!;
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: '${option.name} colour',
+      child: GestureDetector(
+        onTap: onTap,
+        child: Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: option.color,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: selected ? AppColors.textPrimary : Colors.transparent,
+              width: 2.5,
+            ),
+          ),
+          child: selected
+              ? Icon(Icons.check_rounded, color: theme.onAccent, size: 22)
+              : null,
+        ),
+      ),
     );
   }
 }
@@ -307,6 +513,64 @@ class _CategoryChoice extends StatelessWidget {
 }
 
 /// Address + WhatsApp contact.
+class _DocumentPicker extends StatelessWidget {
+  final String label;
+  final PlatformFile? file;
+  final ValueChanged<PlatformFile?> onPick;
+
+  const _DocumentPicker({
+    required this.label,
+    required this.file,
+    required this.onPick,
+  });
+
+  Future<void> _pick() async {
+    final file = await FilePicker.pickFile(
+      type: FileType.custom,
+      allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png'],
+    );
+    if (file != null) {
+      onPick(file);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: _pick,
+      borderRadius: AppRadius.mdAll,
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.md),
+        decoration: BoxDecoration(
+          color: AppColors.surface,
+          borderRadius: AppRadius.mdAll,
+          border: Border.all(color: AppColors.border),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.upload_file_rounded, color: AppColors.primary),
+            const SizedBox(width: AppSpacing.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(label, style: AppTextStyles.titleSmall),
+                  Text(
+                    file?.name ?? 'Upload PDF, JPG or PNG',
+                    style: AppTextStyles.bodySmall,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            const Icon(Icons.chevron_right_rounded),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class ShopLocationSection extends StatelessWidget {
   final ShopFormData data;
   final VoidCallback onChanged;
@@ -390,6 +654,85 @@ class ShopLocationSection extends StatelessWidget {
             data.state = v;
             onChanged();
           },
+        ),
+        _gap,
+        AppTextField(
+          label: 'GST number',
+          hint: 'e.g. 07AAAAA0000A1Z5',
+          controller: data.gstNumber,
+          isRequired: true,
+          validator: (v) {
+            final value = v?.trim().toUpperCase() ?? '';
+            if (value.isEmpty) return 'Enter your GST number';
+            if (!RegExp(
+              r'^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$',
+            ).hasMatch(value)) {
+              return 'Enter a valid GST number';
+            }
+            return null;
+          },
+          textCapitalization: TextCapitalization.characters,
+          inputFormatters: [LengthLimitingTextInputFormatter(15)],
+        ),
+        _gap,
+        FormField<PlatformFile>(
+          initialValue: data.aadharCard,
+          validator: (_) =>
+              data.aadharCard == null ? 'Upload your Aadhaar card' : null,
+          builder: (field) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _DocumentPicker(
+                label: 'Aadhaar card',
+                file: data.aadharCard,
+                onPick: (file) {
+                  data.aadharCard = file;
+                  field.didChange(file);
+                  onChanged();
+                },
+              ),
+              if (field.hasError)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    field.errorText!,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: AppColors.error,
+                    ),
+                  ),
+                ),
+            ],
+          ),
+        ),
+        _gap,
+        FormField<PlatformFile>(
+          initialValue: data.panCard,
+          validator: (_) =>
+              data.panCard == null ? 'Upload your PAN card' : null,
+          builder: (field) => Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _DocumentPicker(
+                label: 'PAN card',
+                file: data.panCard,
+                onPick: (file) {
+                  data.panCard = file;
+                  field.didChange(file);
+                  onChanged();
+                },
+              ),
+              if (field.hasError)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text(
+                    field.errorText!,
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: AppColors.error,
+                    ),
+                  ),
+                ),
+            ],
+          ),
         ),
         _gap,
         Material(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:nukkad_mart/core/catalog/category.dart';
 import 'package:nukkad_mart/core/catalog/category_catalog.dart';
 import 'package:nukkad_mart/core/theme/app_colors.dart';
@@ -12,6 +13,7 @@ import 'package:nukkad_mart/core/widgets/app_buttons.dart';
 import 'package:nukkad_mart/core/widgets/app_network_image.dart';
 import 'package:nukkad_mart/core/widgets/app_text_field.dart';
 import 'package:nukkad_mart/core/widgets/state_views.dart';
+import 'package:nukkad_mart/consumer/features/categories/presentation/providers/category_providers.dart';
 import 'package:nukkad_mart/shopkeeper/features/account/presentation/providers/shop_account_provider.dart';
 import 'package:nukkad_mart/shopkeeper/features/products/domain/shop_product.dart';
 import 'package:nukkad_mart/shopkeeper/features/products/presentation/providers/shop_product_providers.dart';
@@ -85,6 +87,7 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
   late String? _subcategoryId = widget.product?.subcategoryId;
   late bool _active = widget.product?.isActive ?? true;
   final List<_SpecRow> _specs = [];
+  XFile? _selectedImage;
   bool _saving = false;
 
   static String? _num(double? v) =>
@@ -115,9 +118,6 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
     super.dispose();
   }
 
-  Category? get _category =>
-      CategoryCatalog.categories.where((c) => c.id == _categoryId).firstOrNull;
-
   String? _validateMrp(String? v) {
     if (v == null || v.trim().isEmpty) return null; // optional
     final mrp = double.tryParse(v.trim());
@@ -125,6 +125,15 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
     final price = double.tryParse(_price.text.trim());
     if (price != null && mrp < price) return 'MRP can\'t be less than price';
     return null;
+  }
+
+  Future<void> _pickImage() async {
+    final image = await ImagePicker().pickImage(
+      source: ImageSource.gallery,
+      imageQuality: 85,
+      maxWidth: 1600,
+    );
+    if (image != null && mounted) setState(() => _selectedImage = image);
   }
 
   Future<void> _save() async {
@@ -152,7 +161,9 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
 
     setState(() => _saving = true);
     try {
-      await ref.read(shopProductsProvider.notifier).save(product);
+      await ref
+          .read(shopProductsProvider.notifier)
+          .save(product, imagePath: _selectedImage?.path);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -173,7 +184,26 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
 
   @override
   Widget build(BuildContext context) {
-    final category = _category;
+    final apiCategories = ref.watch(categoriesProvider).value;
+    final sourceCategories = apiCategories?.isNotEmpty == true
+        ? apiCategories!
+        : CategoryCatalog.categories;
+    final categoryOptions = <String, Category>{
+      for (final category in sourceCategories)
+        if (category.id.isNotEmpty) category.id: category,
+    }.values.toList();
+    final hasCategoryValue =
+        _categoryId != null &&
+        categoryOptions.any((category) => category.id == _categoryId);
+    final dropdownCategoryId = hasCategoryValue ? _categoryId : null;
+    final category = categoryOptions
+        .where((c) => c.id == dropdownCategoryId)
+        .firstOrNull;
+    final subcategoryOptions = <String, Subcategory>{
+      for (final subcategory
+          in category?.subcategories ?? const <Subcategory>[])
+        if (subcategory.id.isNotEmpty) subcategory.id: subcategory,
+    }.values.toList();
     const gap = SizedBox(height: AppSpacing.lg);
 
     return Form(
@@ -184,7 +214,11 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
             child: ListView(
               padding: const EdgeInsets.all(AppSpacing.screen),
               children: [
-                _PhotosSection(images: widget.product?.imageUrls ?? const []),
+                _PhotosSection(
+                  images: widget.product?.imageUrls ?? const [],
+                  selectedImage: _selectedImage,
+                  onPick: _pickImage,
+                ),
                 const SizedBox(height: AppSpacing.xl),
                 AppTextField(
                   label: 'Product name',
@@ -198,12 +232,12 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
                 gap,
                 _label('Category', required: true),
                 DropdownButtonFormField<String>(
-                  initialValue: _categoryId,
+                  initialValue: dropdownCategoryId,
                   isExpanded: true,
                   style: AppTextStyles.bodyLarge,
                   hint: const Text('Select category'),
                   items: [
-                    for (final c in CategoryCatalog.categories)
+                    for (final c in categoryOptions)
                       DropdownMenuItem(value: c.id, child: Text(c.name)),
                   ],
                   validator: (v) => v == null ? 'Select a category' : null,
@@ -217,12 +251,15 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
                   _label('Subcategory'),
                   DropdownButtonFormField<String>(
                     key: ValueKey(category.id),
-                    initialValue: category.subcategoryById(_subcategoryId)?.id,
+                    initialValue: subcategoryOptions
+                        .where((s) => s.id == _subcategoryId)
+                        .firstOrNull
+                        ?.id,
                     isExpanded: true,
                     style: AppTextStyles.bodyLarge,
                     hint: const Text('Select subcategory (optional)'),
                     items: [
-                      for (final s in category.subcategories)
+                      for (final s in subcategoryOptions)
                         DropdownMenuItem(value: s.id, child: Text(s.name)),
                     ],
                     onChanged: (v) => setState(() => _subcategoryId = v),
@@ -360,8 +397,14 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
 /// so the add tile explains that instead of pretending to upload.
 class _PhotosSection extends StatelessWidget {
   final List<String> images;
+  final XFile? selectedImage;
+  final VoidCallback onPick;
 
-  const _PhotosSection({required this.images});
+  const _PhotosSection({
+    required this.images,
+    required this.selectedImage,
+    required this.onPick,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -386,13 +429,7 @@ class _PhotosSection extends StatelessWidget {
               ],
               InkWell(
                 borderRadius: AppRadius.mdAll,
-                onTap: () => ScaffoldMessenger.of(context).showSnackBar(
-                  const SnackBar(
-                    content: Text(
-                      'Photo upload will be available once the backend is connected',
-                    ),
-                  ),
-                ),
+                onTap: onPick,
                 child: Container(
                   width: 92,
                   height: 92,
@@ -412,7 +449,7 @@ class _PhotosSection extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Add photo',
+                        selectedImage == null ? 'Add photo' : 'Photo selected',
                         style: AppTextStyles.labelSmall.copyWith(
                           color: AppColors.primary,
                         ),

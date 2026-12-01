@@ -2,6 +2,8 @@ import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:nukkad_mart/consumer/features/profile/domain/customer_profile.dart';
+import 'package:nukkad_mart/consumer/features/vendors/data/api_vendor_repository.dart';
+import 'package:nukkad_mart/core/session/session_providers.dart';
 import 'package:nukkad_mart/core/storage/preferences_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -22,17 +24,28 @@ class InvalidOtpException extends AuthException {
   ]);
 }
 
-/// Authentication (mobile + OTP) for both consumers and shopkeepers.
+/// Authentication (mobile + OTP). One phone number can hold two accounts: a
+/// consumer and a shopkeeper. Every login verifies an OTP for ONE role and
+/// yields that role's token; the other role needs its own OTP (the backend has
+/// no "switch role" call yet).
 abstract class AuthRepository {
-  /// Signed-in user, read synchronously so routing can decide instantly.
+  /// Consumer account of the signed-in number (read synchronously so routing
+  /// can decide instantly). Null when the number has no consumer session.
   CustomerProfile? currentUser();
+
+  /// Signed-in phone number (any role), null when signed out.
+  String? currentPhone();
 
   Future<void> sendOtp(String mobile);
 
-  /// Verifies [otp] for [mobile]. Returns the existing account (now signed
-  /// in), or null when the number is new and must register.
-  /// Throws [InvalidOtpException].
-  Future<CustomerProfile?> verifyOtp(String mobile, String otp);
+  /// Verifies [otp] for [mobile] as [role]. Returns the account that is now
+  /// signed in, or null when the number has no [role] account yet and must
+  /// register. Throws [InvalidOtpException].
+  Future<CustomerProfile?> verifyOtp(
+    String mobile,
+    String otp, {
+    String role = SessionRole.consumer,
+  });
 
   /// Creates the account (role taken from [profile]) for a verified number and
   /// signs it in.
@@ -40,10 +53,14 @@ abstract class AuthRepository {
 
   Future<CustomerProfile> updateProfile(CustomerProfile profile);
 
+  /// Ends the shopkeeper session only (consumer stays signed in).
+  Future<void> signOutShopkeeper();
+
+  /// Ends every session of this device.
   Future<void> signOut();
 }
 
-/// Local session: accounts by mobile number + the signed-in number + token.
+/// Local sessions: accounts by number + role, one token per role.
 class AuthSessionStore {
   final SharedPreferences _prefs;
 
@@ -59,8 +76,19 @@ class AuthSessionStore {
     }
   }
 
-  CustomerProfile? account(String mobile) {
-    final json = _accounts()[mobile];
+  /// Consumer accounts keep the plain number as key (older installs).
+  static String _key(String mobile, String role) =>
+      role == SessionRole.consumer ? mobile : '$mobile:$role';
+
+  static String _tokenKey(String role) => role == SessionRole.shopkeeper
+      ? PrefKeys.shopkeeperToken
+      : PrefKeys.authToken;
+
+  CustomerProfile? account(
+    String mobile, {
+    String role = SessionRole.consumer,
+  }) {
+    final json = _accounts()[_key(mobile, role)];
     if (json is! Map<String, dynamic>) return null;
     try {
       return CustomerProfile.fromJson(json);
@@ -69,125 +97,199 @@ class AuthSessionStore {
     }
   }
 
+  String? get phone => _prefs.getString(PrefKeys.customerSession);
+
+  /// Consumer profile of the signed-in number.
   CustomerProfile? current() {
-    final mobile = _prefs.getString(PrefKeys.customerSession);
+    final mobile = phone;
     return mobile == null ? null : account(mobile);
   }
 
-  String? get token => _prefs.getString(PrefKeys.authToken);
+  /// Remembers the OTP-verified number (the shop registration pre-fills it).
+  Future<void> rememberPhone(String mobile) =>
+      _prefs.setString(PrefKeys.customerSession, mobile);
 
+  bool hasToken(String role) => _prefs.getString(_tokenKey(role)) != null;
+
+  /// Saves [profile] (its role decides which account/token) and marks its
+  /// number as signed in.
   Future<CustomerProfile> save(CustomerProfile profile, {String? token}) async {
-    final accounts = _accounts()..[profile.mobile] = profile.toJson();
+    final accounts = _accounts()
+      ..[_key(profile.mobile, profile.role)] = profile.toJson();
     await _prefs.setString(PrefKeys.customerAccounts, jsonEncode(accounts));
     await _prefs.setString(PrefKeys.customerSession, profile.mobile);
-    if (token != null) await _prefs.setString(PrefKeys.authToken, token);
+    if (token != null) await _prefs.setString(_tokenKey(profile.role), token);
     return profile;
   }
 
+  Future<void> clearShopkeeper() async {
+    await _prefs.remove(PrefKeys.shopkeeperToken);
+    await _prefs.remove(PrefKeys.shopkeeperMe);
+    await _prefs.remove(PrefKeys.shopAccount);
+    await _prefs.remove(PrefKeys.activeRole);
+  }
+
   Future<void> clear() async {
+    await clearShopkeeper();
     await _prefs.remove(PrefKeys.customerSession);
     await _prefs.remove(PrefKeys.authToken);
   }
 }
 
-/// Real backend: `POST /auth/send-otp`, `/auth/verify-otp`, `/auth/register`.
+/// Real backend:
+///  - `POST /auth/send-otp`      `{phone}`
+///  - `POST /auth/verify-otp`    `{phone, otp, role}` (role: consumer|shopkeeper)
+///  - `POST /auth/register`      Bearer = register token from verify-otp
+///  - `GET  /auth/me`            user (+ shop for a shopkeeper)
 ///
-/// verify-otp returns `{token, user}` for an existing number (logged in), and
-/// for a new number only a short-lived token that must be sent as the Bearer
-/// token to register.
+/// verify-otp returns `{token, user}` for an existing account, and for a new
+/// one only a short-lived token that must be sent as the Bearer token to
+/// register.
 class ApiAuthRepository implements AuthRepository {
   final Dio _dio;
   final AuthSessionStore _store;
+  final SharedPreferences _prefs;
 
   /// Short-lived token from verify-otp for a number that is not registered.
   String? _registerToken;
 
   ApiAuthRepository(this._dio, SharedPreferences prefs)
-    : _store = AuthSessionStore(prefs);
+    : _prefs = prefs,
+      _store = AuthSessionStore(prefs);
 
   @override
   CustomerProfile? currentUser() => _store.current();
 
-  /// Runs [call] and converts transport/server failures to [AuthException]
-  /// (or [InvalidOtpException] when [otpStep] is true).
-  Future<Map<String, dynamic>> _post(
-    String path,
-    Map<String, dynamic> body, {
+  @override
+  String? currentPhone() => _store.phone;
+
+  Future<Map<String, dynamic>> _call(
+    String method,
+    String path, {
+    Map<String, dynamic>? body,
     String? bearer,
     bool otpStep = false,
   }) async {
     try {
-      final res = await _dio.post<Map<String, dynamic>>(
+      final res = await _dio.request<Map<String, dynamic>>(
         path,
         data: body,
-        options: bearer == null
-            ? null
-            : Options(headers: {'Authorization': 'Bearer $bearer'}),
+        options: Options(
+          method: method,
+          headers: bearer == null ? null : {'Authorization': 'Bearer $bearer'},
+        ),
       );
       final json = res.data ?? const <String, dynamic>{};
       if (json['success'] == false) {
-        throw _failure(json['message'] as String?, otpStep);
+        final message = json['message'] as String?;
+        throw _failure(
+          ApiException(
+            message == null || message.isEmpty
+                ? 'Something went wrong. Please try again.'
+                : message,
+            statusCode: 400,
+          ),
+          otpStep,
+        );
       }
       return json;
     } on DioException catch (e) {
-      final data = e.response?.data;
-      final message = data is Map ? data['message'] as String? : null;
-      if (e.response != null) throw _failure(message, otpStep);
-      throw const AuthException(
-        'Could not reach the server. Check your internet and try again.',
-      );
+      throw _failure(apiError(e), otpStep);
     }
   }
 
-  AuthException _failure(String? message, bool otpStep) {
-    final text = (message == null || message.isEmpty)
-        ? 'Something went wrong. Please try again.'
-        : message;
-    return otpStep ? InvalidOtpException(text) : AuthException(text);
-  }
+  /// During the OTP step a 4xx (except 401) means the code was rejected.
+  AuthException _failure(ApiException e, bool otpStep) =>
+      otpStep && (e.statusCode ?? 400) < 500 && e.statusCode != 401
+      ? InvalidOtpException(e.message)
+      : AuthException(e.message);
 
   @override
   Future<void> sendOtp(String mobile) async {
-    await _post('/auth/send-otp', {'phone': mobile});
+    await _call('POST', '/auth/send-otp', body: {'phone': mobile});
   }
 
   @override
-  Future<CustomerProfile?> verifyOtp(String mobile, String otp) async {
-    final json = await _post('/auth/verify-otp', {
-      'phone': mobile,
-      'otp': otp,
-    }, otpStep: true);
-    final data = (json['data'] as Map<String, dynamic>?) ?? const {};
+  Future<CustomerProfile?> verifyOtp(
+    String mobile,
+    String otp, {
+    String role = SessionRole.consumer,
+  }) async {
+    final Map<String, dynamic> json;
+    try {
+      json = await _call(
+        'POST',
+        '/auth/verify-otp',
+        body: {'phone': mobile, 'otp': otp, 'role': role},
+        otpStep: true,
+      );
+    } on AuthException catch (e) {
+      // The OTP was fine but this number has no account for the role yet
+      // ("No shopkeeper account found for this phone number"): that is not
+      // an error, the user registers next.
+      if (_isAccountNotFound(e.message)) {
+        _registerToken = null;
+        await _store.rememberPhone(mobile);
+        return null;
+      }
+      rethrow;
+    }
+    await _store.rememberPhone(mobile);
+    final data = (json['data'] as Map?)?.cast<String, dynamic>() ?? const {};
     final token = data['token'] as String?;
     final user = data['user'];
-    if (user is Map<String, dynamic>) {
+    if (user is Map && token != null) {
       _registerToken = null;
-      return _store.save(CustomerProfile.fromApi(user), token: token);
+      final profile = CustomerProfile.fromApi(Map<String, dynamic>.from(user));
+      await _store.save(profile, token: token);
+      if (profile.isShopkeeper) await _syncShopkeeper(token);
+      return profile;
     }
-    // New number: keep the register token for the next step.
+    // New number / role: keep the register token for the next step.
     _registerToken = token;
     return null;
+  }
+
+  static bool _isAccountNotFound(String message) =>
+      RegExp(r'no \w+ account found', caseSensitive: false).hasMatch(message);
+
+  /// Stores `/auth/me` (user + shop) so the shop account is known at once.
+  /// Best effort: a failure here must not undo a successful login.
+  Future<void> _syncShopkeeper(String token) async {
+    try {
+      final json = await _call('GET', '/auth/me', bearer: token);
+      final data = json['data'];
+      if (data is Map) {
+        await _prefs.setString(PrefKeys.shopkeeperMe, jsonEncode(data));
+        // The server's shop replaces any older local copy.
+        await _prefs.remove(PrefKeys.shopAccount);
+      }
+    } catch (_) {}
   }
 
   @override
   Future<CustomerProfile> register(CustomerProfile profile) async {
     final token = _registerToken;
-    if (token == null) {
-      throw const AuthException('Session expired. Please verify OTP again.');
-    }
-    final json = await _post('/auth/register', {
-      'role': profile.role,
-      'name': profile.name,
-      'phone': profile.mobile,
-      'city': profile.city,
-      'pincode': profile.pincode,
-      if (profile.email.isNotEmpty) 'email': profile.email,
-    }, bearer: token);
-    final data = (json['data'] as Map<String, dynamic>?) ?? const {};
+    // No register token when verify-otp answered "account not found": send
+    // the request anyway and let the server decide (its message is shown).
+    final json = await _call(
+      'POST',
+      '/auth/register',
+      body: {
+        'role': profile.role,
+        'name': profile.name,
+        'phone': profile.mobile,
+        'city': profile.city,
+        'pincode': profile.pincode,
+        if (profile.email.isNotEmpty) 'email': profile.email,
+      },
+      bearer: token,
+    );
+    final data = (json['data'] as Map?)?.cast<String, dynamic>() ?? const {};
     final user = data['user'];
     _registerToken = null;
-    final saved = user is Map<String, dynamic>
-        ? CustomerProfile.fromApi(user)
+    final saved = user is Map
+        ? CustomerProfile.fromApi(Map<String, dynamic>.from(user))
         : profile;
     return _store.save(saved, token: data['token'] as String?);
   }
@@ -196,6 +298,9 @@ class ApiAuthRepository implements AuthRepository {
   @override
   Future<CustomerProfile> updateProfile(CustomerProfile profile) =>
       _store.save(profile);
+
+  @override
+  Future<void> signOutShopkeeper() => _store.clearShopkeeper();
 
   @override
   Future<void> signOut() => _store.clear();
@@ -215,22 +320,30 @@ class MockAuthRepository implements AuthRepository {
   CustomerProfile? currentUser() => _store.current();
 
   @override
+  String? currentPhone() => _store.phone;
+
+  @override
   Future<void> sendOtp(String mobile) =>
       Future<void>.delayed(const Duration(milliseconds: 800));
 
   @override
-  Future<CustomerProfile?> verifyOtp(String mobile, String otp) async {
+  Future<CustomerProfile?> verifyOtp(
+    String mobile,
+    String otp, {
+    String role = SessionRole.consumer,
+  }) async {
     await Future<void>.delayed(const Duration(milliseconds: 800));
     if (otp != demoOtp) throw const InvalidOtpException();
-    final existing = _store.account(mobile);
-    if (existing != null) await _store.save(existing);
+    await _store.rememberPhone(mobile);
+    final existing = _store.account(mobile, role: role);
+    if (existing != null) await _store.save(existing, token: 'mock-$role');
     return existing;
   }
 
   @override
   Future<CustomerProfile> register(CustomerProfile profile) async {
     await Future<void>.delayed(const Duration(milliseconds: 800));
-    return _store.save(profile);
+    return _store.save(profile, token: 'mock-${profile.role}');
   }
 
   @override
@@ -238,6 +351,9 @@ class MockAuthRepository implements AuthRepository {
     await Future<void>.delayed(const Duration(milliseconds: 600));
     return _store.save(profile);
   }
+
+  @override
+  Future<void> signOutShopkeeper() => _store.clearShopkeeper();
 
   @override
   Future<void> signOut() => _store.clear();
