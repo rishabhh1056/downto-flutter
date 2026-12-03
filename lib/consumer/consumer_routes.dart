@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:nukkad_mart/core/widgets/app_logo.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:nukkad_mart/consumer/features/custom_enquiries/presentation/pages/custom_enquiries_page.dart';
+import 'package:nukkad_mart/consumer/features/custom_enquiries/presentation/pages/custom_enquiry_detail_page.dart';
+import 'package:nukkad_mart/consumer/features/custom_enquiries/presentation/pages/custom_enquiry_form_page.dart';
 import 'package:nukkad_mart/consumer/features/auth/presentation/pages/register_page.dart';
 import 'package:nukkad_mart/consumer/features/auth/presentation/pages/switch_role_page.dart';
 import 'package:nukkad_mart/core/session/session_providers.dart';
@@ -151,6 +154,18 @@ final List<RouteBase> consumerRoutes = [
   // Secondary screens (full screen, above the bottom navigation)
   GoRoute(path: AppRoutes.search, builder: (_, _) => const SearchPage()),
   GoRoute(path: AppRoutes.cart, redirect: (_, _) => AppRoutes.wishlist),
+  GoRoute(
+    path: AppRoutes.customEnquiries,
+    builder: (_, _) => const CustomEnquiriesPage(),
+    routes: [
+      GoRoute(path: 'new', builder: (_, _) => const CustomEnquiryFormPage()),
+      GoRoute(
+        path: ':id',
+        builder: (_, state) =>
+            CustomEnquiryDetailPage(enquiryId: state.pathParameters['id']!),
+      ),
+    ],
+  ),
   GoRoute(
     path: AppRoutes.switchRolePath,
     builder: (_, state) =>

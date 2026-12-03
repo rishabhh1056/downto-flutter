@@ -4,7 +4,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:nukkad_mart/core/catalog/category.dart';
-import 'package:nukkad_mart/core/catalog/category_catalog.dart';
+import 'package:nukkad_mart/core/catalog/catalog_providers.dart';
+import 'package:nukkad_mart/core/widgets/shimmer.dart';
 import 'package:nukkad_mart/core/theme/app_colors.dart';
 import 'package:nukkad_mart/core/theme/app_spacing.dart';
 import 'package:nukkad_mart/core/theme/app_text_styles.dart';
@@ -13,7 +14,6 @@ import 'package:nukkad_mart/core/widgets/app_buttons.dart';
 import 'package:nukkad_mart/core/widgets/app_network_image.dart';
 import 'package:nukkad_mart/core/widgets/app_text_field.dart';
 import 'package:nukkad_mart/core/widgets/state_views.dart';
-import 'package:nukkad_mart/consumer/features/categories/presentation/providers/category_providers.dart';
 import 'package:nukkad_mart/shopkeeper/features/account/presentation/providers/shop_account_provider.dart';
 import 'package:nukkad_mart/shopkeeper/features/products/domain/shop_product.dart';
 import 'package:nukkad_mart/shopkeeper/features/products/presentation/providers/shop_product_providers.dart';
@@ -141,11 +141,25 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
     final existing = widget.product;
+    // The shop's category is fixed (chosen at registration): the product goes
+    // into it, with the subcategory picked here.
+    final all = ref.read(catalogProvider).value ?? const <Category>[];
+    final shop = ref.read(shopAccountProvider);
+    final locked = findShopCategory(
+      all,
+      id: shop?.categoryId,
+      name: shop?.categoryName,
+    );
+    final categoryId = locked?.id ?? _categoryId ?? shop?.categoryId ?? '';
+    final legacySub = (locked?.subcategories ?? const <Subcategory>[])
+        .where((s) => s.id == existing?.categoryId)
+        .firstOrNull
+        ?.id;
     final product = ShopProduct(
       id: existing?.id ?? 'sp_${DateTime.now().millisecondsSinceEpoch}',
       name: _name.text.trim(),
-      categoryId: _categoryId!,
-      subcategoryId: _subcategoryId,
+      categoryId: categoryId,
+      subcategoryId: _subcategoryId ?? legacySub,
       price: double.parse(_price.text.trim()),
       mrp: _mrp.text.trim().isEmpty ? null : double.parse(_mrp.text.trim()),
       description: _description.text.trim(),
@@ -184,26 +198,32 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
 
   @override
   Widget build(BuildContext context) {
-    final apiCategories = ref.watch(categoriesProvider).value;
-    final sourceCategories = apiCategories?.isNotEmpty == true
-        ? apiCategories!
-        : CategoryCatalog.categories;
-    final categoryOptions = <String, Category>{
-      for (final category in sourceCategories)
-        if (category.id.isNotEmpty) category.id: category,
-    }.values.toList();
-    final hasCategoryValue =
-        _categoryId != null &&
-        categoryOptions.any((category) => category.id == _categoryId);
-    final dropdownCategoryId = hasCategoryValue ? _categoryId : null;
-    final category = categoryOptions
-        .where((c) => c.id == dropdownCategoryId)
-        .firstOrNull;
+    // Categories + subcategories come from the API.
+    final catalog = ref.watch(catalogProvider);
+    final all = catalog.value ?? const <Category>[];
+    final shop = ref.watch(shopAccountProvider);
+
+    // The shop chose its category ONCE at registration: products are added
+    // inside it, so only a subcategory is picked here. If the shop's category
+    // cannot be matched (older accounts) the full category list is offered.
+    final locked = findShopCategory(
+      all,
+      id: shop?.categoryId,
+      name: shop?.categoryName,
+    );
+    final category =
+        locked ?? all.where((c) => c.id == _categoryId).firstOrNull;
     final subcategoryOptions = <String, Subcategory>{
-      for (final subcategory
-          in category?.subcategories ?? const <Subcategory>[])
-        if (subcategory.id.isNotEmpty) subcategory.id: subcategory,
+      for (final s in category?.subcategories ?? const <Subcategory>[])
+        if (s.id.isNotEmpty) s.id: s,
     }.values.toList();
+    // Older products stored the subcategory in `category`.
+    final currentSub = subcategoryOptions
+        .where(
+          (s) => s.id == _subcategoryId || s.id == widget.product?.categoryId,
+        )
+        .firstOrNull
+        ?.id;
     const gap = SizedBox(height: AppSpacing.lg);
 
     return Form(
@@ -231,37 +251,60 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
                 ),
                 gap,
                 _label('Category', required: true),
-                DropdownButtonFormField<String>(
-                  initialValue: dropdownCategoryId,
-                  isExpanded: true,
-                  style: AppTextStyles.bodyLarge,
-                  hint: const Text('Select category'),
-                  items: [
-                    for (final c in categoryOptions)
-                      DropdownMenuItem(value: c.id, child: Text(c.name)),
-                  ],
-                  validator: (v) => v == null ? 'Select a category' : null,
-                  onChanged: (v) => setState(() {
-                    _categoryId = v;
-                    _subcategoryId = null;
-                  }),
-                ),
-                if (category != null && category.subcategories.isNotEmpty) ...[
-                  gap,
-                  _label('Subcategory'),
+                if (catalog.isLoading && all.isEmpty)
+                  const Shimmer(
+                    child: SkeletonBox(
+                      width: double.infinity,
+                      height: 52,
+                      radius: 12,
+                    ),
+                  )
+                else if (locked != null)
+                  _LockedCategoryField(name: locked.name)
+                else
                   DropdownButtonFormField<String>(
-                    key: ValueKey(category.id),
-                    initialValue: subcategoryOptions
-                        .where((s) => s.id == _subcategoryId)
-                        .firstOrNull
-                        ?.id,
+                    initialValue: all.any((c) => c.id == _categoryId)
+                        ? _categoryId
+                        : null,
                     isExpanded: true,
                     style: AppTextStyles.bodyLarge,
-                    hint: const Text('Select subcategory (optional)'),
+                    hint: Text(
+                      catalog.hasError
+                          ? 'Could not load categories'
+                          : 'Select category',
+                    ),
+                    items: [
+                      for (final c in all)
+                        DropdownMenuItem(value: c.id, child: Text(c.name)),
+                    ],
+                    validator: (v) => v == null ? 'Select a category' : null,
+                    onChanged: (v) => setState(() {
+                      _categoryId = v;
+                      _subcategoryId = null;
+                    }),
+                  ),
+                if (catalog.hasError && all.isEmpty)
+                  Align(
+                    alignment: Alignment.centerLeft,
+                    child: TextButton(
+                      onPressed: () => ref.invalidate(catalogProvider),
+                      child: const Text('Retry'),
+                    ),
+                  ),
+                if (category != null && subcategoryOptions.isNotEmpty) ...[
+                  gap,
+                  _label('Subcategory', required: true),
+                  DropdownButtonFormField<String>(
+                    key: ValueKey('${category.id}-$currentSub'),
+                    initialValue: currentSub,
+                    isExpanded: true,
+                    style: AppTextStyles.bodyLarge,
+                    hint: Text('Select a subcategory of ${category.name}'),
                     items: [
                       for (final s in subcategoryOptions)
                         DropdownMenuItem(value: s.id, child: Text(s.name)),
                     ],
+                    validator: (v) => v == null ? 'Select a subcategory' : null,
                     onChanged: (v) => setState(() => _subcategoryId = v),
                   ),
                 ],
@@ -533,4 +576,35 @@ class _SpecsEditor extends StatelessWidget {
       ],
     );
   }
+}
+
+/// The shop's category, shown read-only in the product form: it was chosen
+/// once at registration, so products are only ever added inside it.
+class _LockedCategoryField extends StatelessWidget {
+  final String name;
+
+  const _LockedCategoryField({required this.name});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(AppSpacing.md),
+    decoration: BoxDecoration(
+      color: AppColors.surfaceMuted,
+      borderRadius: AppRadius.mdAll,
+      border: Border.all(color: AppColors.border),
+    ),
+    child: Row(
+      children: [
+        const Icon(
+          Icons.lock_outline_rounded,
+          size: 18,
+          color: AppColors.textMuted,
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(child: Text(name, style: AppTextStyles.bodyLarge)),
+        Text('Your shop category', style: AppTextStyles.bodySmall),
+      ],
+    ),
+  );
 }

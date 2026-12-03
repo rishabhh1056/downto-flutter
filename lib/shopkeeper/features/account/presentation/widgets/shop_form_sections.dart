@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'dart:io';
 import 'package:nukkad_mart/core/catalog/category.dart';
-import 'package:nukkad_mart/core/catalog/category_catalog.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:nukkad_mart/core/catalog/catalog_providers.dart';
+import 'package:nukkad_mart/core/widgets/shimmer.dart';
 import 'package:nukkad_mart/core/catalog/category_visual.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:nukkad_mart/core/constants/indian_states.dart';
@@ -54,6 +56,7 @@ class ShopFormData {
   factory ShopFormData.fromAccount(ShopAccount a) {
     final d = ShopFormData()
       ..categoryId = a.categoryId
+      ..categoryName = a.categoryName
       ..state = a.state
       ..logoUrl = a.logoUrl
       ..bannerUrl = a.bannerUrl
@@ -75,12 +78,8 @@ class ShopFormData {
     return d;
   }
 
-  Category? get category {
-    for (final c in CategoryCatalog.categories) {
-      if (c.id == categoryId) return c;
-    }
-    return null;
-  }
+  /// Name of the chosen category (sent to the server, shown on the profile).
+  String categoryName = '';
 
   String get whatsappNumber =>
       whatsappSameAsMobile ? mobile.text.trim() : whatsapp.text.trim();
@@ -100,7 +99,7 @@ class ShopFormData {
       email: email.text.trim(),
       shopName: shopName.text.trim(),
       categoryId: categoryId ?? '',
-      categoryName: category?.name ?? '',
+      categoryName: categoryName,
       description: description.text.trim(),
       openHours: openHours.text.trim(),
       area: area.text.trim(),
@@ -221,18 +220,24 @@ class OwnerDetailsSection extends StatelessWidget {
 }
 
 /// Shop name, category, description and opening hours.
-class ShopDetailsSection extends StatelessWidget {
+class ShopDetailsSection extends ConsumerWidget {
   final ShopFormData data;
   final VoidCallback onChanged;
+
+  /// The category is chosen ONCE, at registration; later the shop only picks
+  /// subcategories (in the product form). So it is read-only when editing.
+  final bool categoryEditable;
 
   const ShopDetailsSection({
     super.key,
     required this.data,
     required this.onChanged,
+    this.categoryEditable = true,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final catalog = ref.watch(catalogProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -266,22 +271,56 @@ class ShopDetailsSection extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: AppSpacing.sm),
-              Wrap(
-                spacing: AppSpacing.sm,
-                runSpacing: AppSpacing.sm,
-                children: [
-                  for (final c in CategoryCatalog.categories)
-                    _CategoryChoice(
-                      category: c,
-                      selected: data.categoryId == c.id,
-                      onTap: () {
-                        data.categoryId = c.id;
-                        field.didChange(c.id);
-                        onChanged();
-                      },
+              if (!categoryEditable)
+                _LockedCategory(name: data.categoryName)
+              else
+                catalog.when(
+                  skipLoadingOnReload: true,
+                  loading: () => const Shimmer(
+                    child: Wrap(
+                      spacing: AppSpacing.sm,
+                      runSpacing: AppSpacing.sm,
+                      children: [
+                        SkeletonBox(width: 110, height: 36, radius: 18),
+                        SkeletonBox(width: 90, height: 36, radius: 18),
+                        SkeletonBox(width: 130, height: 36, radius: 18),
+                      ],
                     ),
-                ],
-              ),
+                  ),
+                  error: (e, _) => Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          e.toString(),
+                          style: AppTextStyles.bodySmall.copyWith(
+                            color: AppColors.error,
+                          ),
+                        ),
+                      ),
+                      TextButton(
+                        onPressed: () => ref.invalidate(catalogProvider),
+                        child: const Text('Retry'),
+                      ),
+                    ],
+                  ),
+                  data: (categories) => Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.sm,
+                    children: [
+                      for (final c in categories)
+                        _CategoryChoice(
+                          category: c,
+                          selected: data.categoryId == c.id,
+                          onTap: () {
+                            data.categoryId = c.id;
+                            data.categoryName = c.name;
+                            field.didChange(c.id);
+                            onChanged();
+                          },
+                        ),
+                    ],
+                  ),
+                ),
               if (field.hasError) ...[
                 const SizedBox(height: 6),
                 Text(
@@ -555,6 +594,41 @@ class _Swatch extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The shop's category when it can no longer be changed.
+class _LockedCategory extends StatelessWidget {
+  final String name;
+
+  const _LockedCategory({required this.name});
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    padding: const EdgeInsets.all(AppSpacing.md),
+    decoration: BoxDecoration(
+      color: AppColors.surfaceMuted,
+      borderRadius: AppRadius.mdAll,
+      border: Border.all(color: AppColors.border),
+    ),
+    child: Row(
+      children: [
+        const Icon(
+          Icons.lock_outline_rounded,
+          size: 18,
+          color: AppColors.textMuted,
+        ),
+        const SizedBox(width: AppSpacing.sm),
+        Expanded(
+          child: Text(
+            name.isEmpty ? 'Not set' : name,
+            style: AppTextStyles.titleSmall,
+          ),
+        ),
+        Text('Cannot be changed', style: AppTextStyles.bodySmall),
+      ],
+    ),
+  );
 }
 
 class _CategoryChoice extends StatelessWidget {

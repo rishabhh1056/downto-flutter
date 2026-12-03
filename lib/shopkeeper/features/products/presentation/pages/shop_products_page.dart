@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nukkad_mart/core/catalog/category_catalog.dart';
+import 'package:nukkad_mart/core/catalog/catalog_providers.dart';
+import 'package:nukkad_mart/core/catalog/category.dart';
 import 'package:nukkad_mart/core/router/app_routes.dart';
 import 'package:nukkad_mart/core/theme/app_colors.dart';
 import 'package:nukkad_mart/core/theme/app_spacing.dart';
@@ -162,7 +163,7 @@ class _ShopProductsPageState extends ConsumerState<ShopProductsPage> {
   }
 }
 
-class _ProductRow extends StatelessWidget {
+class _ProductRow extends ConsumerWidget {
   final ShopProduct product;
   final ValueChanged<bool> onToggle;
   final VoidCallback onDelete;
@@ -174,11 +175,20 @@ class _ProductRow extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    final category = CategoryCatalog.categories
-        .where((c) => c.id == product.categoryId)
+  Widget build(BuildContext context, WidgetRef ref) {
+    // Names come from the API categories (older products may hold the
+    // subcategory id in `categoryId`).
+    final all = ref.watch(catalogProvider).value ?? const <Category>[];
+    final category = all
+        .where(
+          (c) =>
+              c.id == product.categoryId ||
+              c.subcategoryById(product.categoryId) != null,
+        )
         .firstOrNull;
-    final subcategory = category?.subcategoryById(product.subcategoryId);
+    final subcategory =
+        category?.subcategoryById(product.subcategoryId) ??
+        category?.subcategoryById(product.categoryId);
     return Material(
       color: AppColors.surface,
       shape: const RoundedRectangleBorder(

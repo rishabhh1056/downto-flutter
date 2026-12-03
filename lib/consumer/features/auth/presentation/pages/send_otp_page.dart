@@ -68,6 +68,7 @@ class _SendOtpPageState extends ConsumerState<SendOtpPage> {
     return AuthScaffold(
       step: 'Step 1 of 3',
       title: 'Welcome to ${AppConstants.appName}',
+      exitOnBack: true,
       subtitle: const Text(
         'Enter your mobile number. We will send you a 6-digit OTP to verify it.',
       ),

@@ -2,12 +2,18 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nukkad_mart/core/theme/app_colors.dart';
 import 'package:nukkad_mart/core/theme/app_spacing.dart';
+import 'package:nukkad_mart/core/theme/app_text_styles.dart';
+import 'package:nukkad_mart/core/widgets/shimmer.dart';
 import 'package:nukkad_mart/core/widgets/state_views.dart';
 import 'package:nukkad_mart/shopkeeper/features/inquiries/domain/shop_inquiry.dart';
+import 'package:nukkad_mart/shopkeeper/features/inquiries/presentation/providers/shop_custom_enquiry_providers.dart';
 import 'package:nukkad_mart/shopkeeper/features/inquiries/presentation/providers/shop_inquiry_providers.dart';
+import 'package:nukkad_mart/shopkeeper/features/inquiries/presentation/widgets/custom_enquiry_section.dart';
 import 'package:nukkad_mart/shopkeeper/features/inquiries/presentation/widgets/shop_inquiry_widgets.dart';
 
-/// Enquiries received from customers, filterable by status.
+/// Enquiries received from customers: a highlighted "Custom enquiries" block
+/// on top (customers asking for products the shop sells), then the normal
+/// product inquiries, filterable by status.
 class ShopInquiriesPage extends ConsumerStatefulWidget {
   const ShopInquiriesPage({super.key});
 
@@ -18,74 +24,105 @@ class ShopInquiriesPage extends ConsumerStatefulWidget {
 class _ShopInquiriesPageState extends ConsumerState<ShopInquiriesPage> {
   ShopInquiryStatus? _status;
 
+  Future<void> _refresh() async {
+    await Future.wait([
+      ref.refresh(shopInquiriesProvider.future),
+      _refreshCustom(),
+    ]);
+  }
+
+  /// The custom-enquiry block shows its own error: it must not fail the page.
+  Future<void> _refreshCustom() async {
+    try {
+      // ignore: unused_result
+      await ref.refresh(shopCustomEnquiriesProvider.future);
+    } catch (_) {}
+  }
+
   @override
   Widget build(BuildContext context) {
     final inquiries = ref.watch(shopInquiriesProvider);
 
     return Scaffold(
       appBar: AppBar(title: const Text('Customer Inquiries')),
-      body: AsyncValueView<List<ShopInquiry>>(
-        value: inquiries,
-        onRetry: () => ref.invalidate(shopInquiriesProvider),
-        data: (all) {
-          if (all.isEmpty) {
-            return const EmptyState(
-              icon: Icons.forum_outlined,
-              title: 'No inquiries yet',
-              message:
-                  'When customers enquire about your products, they will appear here.',
-            );
-          }
-          final list = _status == null
-              ? all
-              : all.where((e) => e.status == _status).toList();
-          return Column(
-            children: [
-              Container(
-                color: AppColors.surface,
-                height: 56,
-                child: ListView(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: AppSpacing.screen,
-                    vertical: AppSpacing.sm + 2,
-                  ),
-                  children: [
-                    _chip('All (${all.length})', null),
-                    for (final s in ShopInquiryStatus.selectable)
-                      _chip(
-                        '${s.label} (${all.where((e) => e.status == s).length})',
-                        s,
-                      ),
-                  ],
-                ),
-              ),
-              const Divider(),
-              Expanded(
-                child: list.isEmpty
-                    ? EmptyState(
-                        icon: Icons.filter_alt_off_outlined,
-                        title: 'Nothing here',
-                        message:
-                            'No inquiries with status "${_status!.label}".',
-                      )
-                    : RefreshIndicator(
-                        onRefresh: () =>
-                            ref.refresh(shopInquiriesProvider.future),
-                        child: ListView.separated(
-                          padding: const EdgeInsets.all(AppSpacing.screen),
-                          itemCount: list.length,
-                          separatorBuilder: (_, _) =>
-                              const SizedBox(height: AppSpacing.gridGap),
-                          itemBuilder: (_, i) =>
-                              ShopInquiryCard(inquiry: list[i]),
-                        ),
-                      ),
-              ),
-            ],
-          );
-        },
+      body: RefreshIndicator(
+        onRefresh: _refresh,
+        child: ListView(
+          physics: const AlwaysScrollableScrollPhysics(),
+          padding: const EdgeInsets.all(AppSpacing.screen),
+          children: [
+            const CustomEnquirySection(),
+            const SizedBox(height: AppSpacing.xl),
+            Text('Product inquiries', style: AppTextStyles.titleMedium),
+            const SizedBox(height: AppSpacing.sm),
+            ..._productInquiries(inquiries),
+          ],
+        ),
       ),
+    );
+  }
+
+  List<Widget> _productInquiries(AsyncValue<List<ShopInquiry>> inquiries) {
+    return inquiries.when(
+      skipLoadingOnReload: true,
+      loading: () => const [ShopCardsSkeleton(itemCount: 2, scrollable: false)],
+      error: (_, _) => [
+        SizedBox(
+          height: 260,
+          child: ErrorState(
+            onRetry: () => ref.invalidate(shopInquiriesProvider),
+          ),
+        ),
+      ],
+      data: (all) {
+        if (all.isEmpty) {
+          return const [
+            SizedBox(
+              height: 260,
+              child: EmptyState(
+                icon: Icons.forum_outlined,
+                title: 'No inquiries yet',
+                message:
+                    'When customers enquire about your products, they will appear here.',
+              ),
+            ),
+          ];
+        }
+        final list = _status == null
+            ? all
+            : all.where((e) => e.status == _status).toList();
+        return [
+          SizedBox(
+            height: 44,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              children: [
+                _chip('All (${all.length})', null),
+                for (final s in ShopInquiryStatus.selectable)
+                  _chip(
+                    '${s.label} (${all.where((e) => e.status == s).length})',
+                    s,
+                  ),
+              ],
+            ),
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          if (list.isEmpty)
+            SizedBox(
+              height: 220,
+              child: EmptyState(
+                icon: Icons.filter_alt_off_outlined,
+                title: 'Nothing here',
+                message: 'No inquiries with status "${_status!.label}".',
+              ),
+            )
+          else
+            for (final e in list) ...[
+              ShopInquiryCard(inquiry: e),
+              const SizedBox(height: AppSpacing.gridGap),
+            ],
+        ];
+      },
     );
   }
 

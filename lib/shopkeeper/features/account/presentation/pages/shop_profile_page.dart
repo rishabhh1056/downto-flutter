@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:nukkad_mart/core/catalog/category_catalog.dart';
+import 'package:nukkad_mart/core/catalog/category_api.dart';
 import 'package:nukkad_mart/core/catalog/category_visual.dart';
 import 'package:nukkad_mart/core/router/app_mode.dart';
 import 'package:nukkad_mart/core/router/app_routes.dart';
@@ -51,13 +51,7 @@ class ShopProfilePage extends ConsumerWidget {
     final a = ref.watch(shopAccountProvider);
     if (a == null) return const SizedBox.shrink();
 
-    final iconKey =
-        CategoryCatalog.categories
-            .where((c) => c.id == a.categoryId)
-            .firstOrNull
-            ?.iconKey ??
-        '';
-    final visual = CategoryVisual.of(iconKey);
+    final visual = CategoryVisual.of(CategoryApi.iconKeyFor(a.categoryName));
     // The shop's own colour: the same tint customers see on its card.
     final theme = ShopTheme.fromHex(a.colorHex);
     return Scaffold(

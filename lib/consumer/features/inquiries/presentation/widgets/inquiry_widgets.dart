@@ -94,10 +94,15 @@ class InquiryCard extends StatelessWidget {
                       children: [
                         InquiryStatusChip(status: inquiry.status),
                         const Spacer(),
-                        Text(
-                          Formatters.date(inquiry.createdAt),
-                          style: AppTextStyles.bodySmall.copyWith(
-                            color: AppColors.textMuted,
+                        // Flexible: never overflows on narrow cards.
+                        Flexible(
+                          child: Text(
+                            Formatters.date(inquiry.createdAt),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.bodySmall.copyWith(
+                              color: AppColors.textMuted,
+                            ),
                           ),
                         ),
                       ],

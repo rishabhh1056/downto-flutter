@@ -33,12 +33,24 @@ final dioProvider = Provider<Dio>((ref) {
         } else if (!options.headers.containsKey('Authorization')) {
           final role = prefs.getString(PrefKeys.activeRole);
           final isShop = role == SessionRole.shopkeeper;
-          final token = prefs.getString(
+          var token = prefs.getString(
             isShop ? PrefKeys.shopkeeperToken : PrefKeys.authToken,
           );
+          // The category list is needed before a shopkeeper has a session of
+          // their own (shop registration): any valid token of this device
+          // will do for that read-only call.
+          var usedRole = isShop;
+          if (token == null &&
+              options.method == 'GET' &&
+              options.path.startsWith('/categories')) {
+            token = prefs.getString(
+              isShop ? PrefKeys.authToken : PrefKeys.shopkeeperToken,
+            );
+            usedRole = !isShop;
+          }
           if (token != null) {
             options.headers['Authorization'] = 'Bearer $token';
-            options.extra[_sessionRoleKey] = isShop
+            options.extra[_sessionRoleKey] = usedRole
                 ? SessionRole.shopkeeper
                 : SessionRole.consumer;
           }

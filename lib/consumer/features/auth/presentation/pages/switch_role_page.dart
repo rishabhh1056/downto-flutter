@@ -81,6 +81,7 @@ class _SwitchRolePageState extends ConsumerState<SwitchRolePage> {
     final otherHome = _isShop ? AppRoutes.home : AppRoutes.shopkeeperHome;
     return AuthScaffold(
       title: 'Continue as $_label',
+      exitOnBack: true,
       subtitle: Text(
         _isShop
             ? 'Your number can also run a shop. Verify it once to open the Shopkeeper dashboard.'

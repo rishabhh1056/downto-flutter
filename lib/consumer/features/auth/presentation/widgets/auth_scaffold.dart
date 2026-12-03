@@ -3,6 +3,7 @@ import 'package:nukkad_mart/core/theme/app_colors.dart';
 import 'package:nukkad_mart/core/theme/app_spacing.dart';
 import 'package:nukkad_mart/core/theme/app_text_styles.dart';
 import 'package:nukkad_mart/core/widgets/app_logo.dart';
+import 'package:nukkad_mart/core/widgets/double_back_to_exit.dart';
 
 /// Shared layout of the sign-in screens: warm header gradient, logo,
 /// title + subtitle, then the screen's form in a white card.
@@ -16,6 +17,9 @@ class AuthScaffold extends StatelessWidget {
   final VoidCallback? onBack;
   final String backTooltip;
 
+  /// Root screen of the app (nothing behind it): back asks twice to exit.
+  final bool exitOnBack;
+
   const AuthScaffold({
     super.key,
     required this.title,
@@ -24,11 +28,12 @@ class AuthScaffold extends StatelessWidget {
     this.step,
     this.onBack,
     this.backTooltip = 'Back',
+    this.exitOnBack = false,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    final page = Scaffold(
       body: DecoratedBox(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -110,5 +115,6 @@ class AuthScaffold extends StatelessWidget {
         ),
       ),
     );
+    return exitOnBack ? DoubleBackToExit(child: page) : page;
   }
 }

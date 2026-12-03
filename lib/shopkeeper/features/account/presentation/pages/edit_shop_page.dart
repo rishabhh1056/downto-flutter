@@ -89,7 +89,11 @@ class _EditShopFormState extends ConsumerState<_EditShopForm> {
                 OwnerDetailsSection(data: _data, mobileEditable: false),
                 const SizedBox(height: AppSpacing.xxl),
                 const _SectionTitle('Shop details'),
-                ShopDetailsSection(data: _data, onChanged: refresh),
+                ShopDetailsSection(
+                  data: _data,
+                  onChanged: refresh,
+                  categoryEditable: false,
+                ),
                 const SizedBox(height: AppSpacing.xxl),
                 const _SectionTitle('Location & contact'),
                 ShopLocationSection(

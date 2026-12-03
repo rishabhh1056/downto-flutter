@@ -255,6 +255,12 @@ class _QuickActions extends StatelessWidget {
         () => context.go(AppRoutes.shopkeeperInquiries),
       ),
       (
+        Icons.smart_display_rounded,
+        'Reels',
+        AppColors.reels,
+        () => context.push(AppRoutes.shopkeeperReels),
+      ),
+      (
         Icons.edit_note_rounded,
         'Edit shop',
         const Color(0xFF6A3FB5),

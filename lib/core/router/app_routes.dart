@@ -21,6 +21,8 @@ class AppRoutes {
 
   static const String shopkeeperAddProduct = '$shopkeeperPrefix/product/new';
   static const String shopkeeperEditShop = '$shopkeeperPrefix/shop-edit';
+  static const String shopkeeperReels = '$shopkeeperPrefix/reels';
+  static const String shopkeeperReelUpload = '$shopkeeperPrefix/reels/new';
   static String shopkeeperEditProduct(String id) =>
       '$shopkeeperPrefix/product/$id/edit';
   static String shopkeeperInquiryDetail(String id) =>
@@ -46,6 +48,15 @@ class AppRoutes {
   static const String editProfile = '/edit-profile';
   static const String shops = '/shops';
   static const String reels = '/reels';
+
+  /// Custom enquiries ("I am looking for this product"): list, new, detail.
+  static const String customEnquiries = '/custom-enquiries';
+  static const String customEnquiryNew = '/custom-enquiries/new';
+  static String customEnquiryDetail(String id) => '/custom-enquiries/$id';
+
+  // Shopkeeper: custom enquiries routed to the shop.
+  static String shopkeeperCustomEnquiry(String id) =>
+      '/shopkeeper/custom-enquiry/$id';
 
   /// Old "cart" link: the Inquiry Bag is the wishlist tab.
   static const String cart = '/cart';

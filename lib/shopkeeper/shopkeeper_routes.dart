@@ -7,10 +7,13 @@ import 'package:nukkad_mart/shopkeeper/features/account/presentation/pages/shop_
 import 'package:nukkad_mart/shopkeeper/features/account/presentation/pages/shopkeeper_onboarding_page.dart';
 import 'package:nukkad_mart/shopkeeper/features/account/presentation/providers/shop_account_provider.dart';
 import 'package:nukkad_mart/shopkeeper/features/dashboard/presentation/pages/shopkeeper_home_page.dart';
+import 'package:nukkad_mart/shopkeeper/features/inquiries/presentation/pages/shop_custom_enquiry_detail_page.dart';
 import 'package:nukkad_mart/shopkeeper/features/inquiries/presentation/pages/shop_inquiries_page.dart';
 import 'package:nukkad_mart/shopkeeper/features/inquiries/presentation/pages/shop_inquiry_detail_page.dart';
 import 'package:nukkad_mart/shopkeeper/features/products/presentation/pages/product_form_page.dart';
 import 'package:nukkad_mart/shopkeeper/features/products/presentation/pages/shop_products_page.dart';
+import 'package:nukkad_mart/shopkeeper/features/reels/presentation/pages/reel_upload_page.dart';
+import 'package:nukkad_mart/shopkeeper/features/reels/presentation/pages/shop_reels_page.dart';
 import 'package:nukkad_mart/shopkeeper/shopkeeper_shell.dart';
 
 /// Shopkeeper access rule (used by the app router):
@@ -109,7 +112,20 @@ final List<RouteBase> shopkeeperRoutes = [
         ShopInquiryDetailPage(inquiryId: state.pathParameters['id']!),
   ),
   GoRoute(
+    path: '${AppRoutes.shopkeeperPrefix}/custom-enquiry/:id',
+    builder: (_, state) =>
+        ShopCustomEnquiryDetailPage(enquiryId: state.pathParameters['id']!),
+  ),
+  GoRoute(
     path: AppRoutes.shopkeeperEditShop,
     builder: (_, _) => const EditShopPage(),
+  ),
+  GoRoute(
+    path: AppRoutes.shopkeeperReels,
+    builder: (_, _) => const ShopReelsPage(),
+  ),
+  GoRoute(
+    path: AppRoutes.shopkeeperReelUpload,
+    builder: (_, _) => const ReelUploadPage(),
   ),
 ];

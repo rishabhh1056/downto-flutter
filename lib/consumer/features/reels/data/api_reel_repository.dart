@@ -58,6 +58,14 @@ class ApiReelRepository implements ReelRepository {
       vendorName: shop['name'] as String? ?? '',
       vendorCategory: '',
       vendorCity: address['city'] as String? ?? '',
+      // Product the shop linked to the reel (when the API sends it).
+      productId: _productId(json['product']),
+      productName: json['product'] is Map
+          ? (json['product'] as Map)['name']?.toString()
+          : null,
+      productPrice: json['product'] is Map
+          ? ((json['product'] as Map)['sellingPrice'] as num?)?.toDouble()
+          : null,
       likesCount: (json['likesCount'] as num?)?.toInt() ?? 0,
       views: (json['views'] as num?)?.toInt() ?? 0,
     );
@@ -72,4 +80,9 @@ class ApiReelRepository implements ReelRepository {
     final dot = videoUrl.lastIndexOf('.');
     return dot < 0 ? '' : '${videoUrl.substring(0, dot)}.jpg';
   }
+}
+
+String? _productId(Object? product) {
+  final id = product is Map ? product['_id']?.toString() : product?.toString();
+  return id == null || id.isEmpty ? null : id;
 }

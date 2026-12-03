@@ -292,7 +292,7 @@ class _ReviewStep extends StatelessWidget {
           onEdit: () => onEdit(1),
           rows: [
             ('Shop name', data.shopName.text.trim()),
-            ('Category', data.category?.name ?? '-'),
+            ('Category', data.categoryName.isEmpty ? '-' : data.categoryName),
             ('About', data.description.text.trim()),
             if (hours.isNotEmpty) ('Hours', hours),
           ],

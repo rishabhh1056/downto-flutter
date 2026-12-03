@@ -10,6 +10,7 @@ import 'package:nukkad_mart/core/theme/app_text_styles.dart';
 import 'package:nukkad_mart/core/theme/shop_theme.dart';
 import 'package:nukkad_mart/core/widgets/app_network_image.dart';
 import 'package:nukkad_mart/core/widgets/initials_avatar.dart';
+import 'package:nukkad_mart/core/widgets/image_viewer.dart';
 import 'package:nukkad_mart/core/widgets/section_heading.dart';
 import 'package:nukkad_mart/core/widgets/state_views.dart';
 import 'package:nukkad_mart/core/widgets/shimmer.dart';
@@ -141,9 +142,17 @@ class _VendorViewState extends ConsumerState<_VendorView> {
                           maxLines: 1,
                         )
                       : null,
-                  background: AppNetworkImage(
-                    url: vendor.bannerUrl,
-                    fallbackIcon: Icons.storefront_outlined,
+                  // Tap the banner to see it full screen.
+                  background: GestureDetector(
+                    onTap: () => showImageViewer(
+                      context,
+                      vendor.bannerUrl,
+                      title: vendor.shopName,
+                    ),
+                    child: AppNetworkImage(
+                      url: vendor.bannerUrl,
+                      fallbackIcon: Icons.storefront_outlined,
+                    ),
                   ),
                 );
               },
@@ -368,11 +377,21 @@ class _VendorHeader extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              InitialsAvatar(
-                name: vendor.shopName,
-                imageUrl: vendor.logoUrl,
-                tint: theme?.accent,
-                size: 56,
+              // Tap the logo to see it full screen (only when the shop has one).
+              GestureDetector(
+                onTap: (vendor.logoUrl ?? '').isEmpty
+                    ? null
+                    : () => showImageViewer(
+                        context,
+                        vendor.logoUrl,
+                        title: vendor.shopName,
+                      ),
+                child: InitialsAvatar(
+                  name: vendor.shopName,
+                  imageUrl: vendor.logoUrl,
+                  tint: theme?.accent,
+                  size: 56,
+                ),
               ),
               const SizedBox(width: AppSpacing.md),
               Expanded(

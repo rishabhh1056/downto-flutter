@@ -5,6 +5,11 @@ import 'package:nukkad_mart/consumer/features/categories/data/category_repositor
 import 'package:nukkad_mart/consumer/features/categories/presentation/providers/category_providers.dart';
 import 'package:nukkad_mart/consumer/features/home/data/banner_repository.dart';
 import 'package:nukkad_mart/consumer/features/home/presentation/providers/home_provider.dart';
+import 'package:nukkad_mart/core/catalog/catalog_providers.dart';
+import 'package:nukkad_mart/core/catalog/category.dart';
+import 'package:nukkad_mart/core/catalog/category_catalog.dart';
+import 'package:nukkad_mart/core/custom_enquiry/custom_enquiry.dart';
+import 'package:nukkad_mart/core/custom_enquiry/custom_enquiry_repository.dart';
 import 'package:nukkad_mart/consumer/features/inquiries/data/inquiry_repository.dart';
 import 'package:nukkad_mart/consumer/features/inquiries/presentation/providers/inquiry_providers.dart';
 import 'package:nukkad_mart/consumer/features/products/data/product_repository.dart';
@@ -20,6 +25,8 @@ import 'package:nukkad_mart/core/storage/preferences_provider.dart';
 import 'package:nukkad_mart/shopkeeper/features/account/data/shop_account_repository.dart';
 import 'package:nukkad_mart/shopkeeper/features/account/presentation/providers/shop_account_provider.dart';
 import 'package:nukkad_mart/shopkeeper/features/inquiries/data/shop_inquiry_repository.dart';
+import 'package:nukkad_mart/shopkeeper/features/reels/data/shop_reel_repository.dart';
+import 'package:nukkad_mart/shopkeeper/features/reels/presentation/providers/shop_reel_providers.dart';
 import 'package:nukkad_mart/shopkeeper/features/inquiries/presentation/providers/shop_inquiry_providers.dart';
 import 'package:nukkad_mart/shopkeeper/features/products/data/shop_product_repository.dart';
 import 'package:nukkad_mart/shopkeeper/features/products/presentation/providers/shop_product_providers.dart';
@@ -48,13 +55,23 @@ Map<String, Object> signedInAsBothPrefs([
 ]) => signedInPrefs({PrefKeys.shopkeeperToken: 'test-shop-token', ...extra});
 
 /// Offline mock repositories so widget tests never hit the live API.
-List<Override> mockRepoOverrides() => [
+List<Override> mockRepoOverrides({
+  List<CustomEnquiry>? customEnquiries,
+  List<Category>? catalog,
+}) => [
+  catalogProvider.overrideWith(
+    (ref) async => catalog ?? CategoryCatalog.categories,
+  ),
   categoryRepositoryProvider.overrideWith(
     (ref) => const MockCategoryRepository(),
   ),
   vendorRepositoryProvider.overrideWith((ref) => const MockVendorRepository()),
   bannerRepositoryProvider.overrideWith((ref) => const MockBannerRepository()),
   reelRepositoryProvider.overrideWith((ref) => const MockReelRepository()),
+  shopReelRepositoryProvider.overrideWith((ref) => MockShopReelRepository()),
+  customEnquiryRepositoryProvider.overrideWith(
+    (ref) => MockCustomEnquiryRepository(customEnquiries),
+  ),
   productRepositoryProvider.overrideWith(
     (ref) => const MockProductRepository(),
   ),

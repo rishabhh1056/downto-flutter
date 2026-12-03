@@ -3,6 +3,7 @@ import 'package:nukkad_mart/core/network/dio_provider.dart';
 import 'package:nukkad_mart/core/session/session_providers.dart';
 import 'package:nukkad_mart/shopkeeper/features/inquiries/data/shop_inquiry_repository.dart';
 import 'package:nukkad_mart/shopkeeper/features/inquiries/domain/shop_inquiry.dart';
+import 'package:nukkad_mart/shopkeeper/features/inquiries/presentation/providers/shop_custom_enquiry_providers.dart';
 
 /// Inquiries of the signed-in shop (the server finds the shop from the
 /// shopkeeper token). Re-created after any login / logout.
@@ -33,7 +34,11 @@ final shopInquiriesProvider =
       ShopInquiriesNotifier.new,
     );
 
+/// New product inquiries + open custom enquiries (tab badge).
 final newShopInquiryCountProvider = Provider<int>((ref) {
   final list = ref.watch(shopInquiriesProvider).value ?? const <ShopInquiry>[];
-  return list.where((e) => e.status == ShopInquiryStatus.newInquiry).length;
+  final normal = list
+      .where((e) => e.status == ShopInquiryStatus.newInquiry)
+      .length;
+  return normal + ref.watch(openCustomEnquiryCountProvider);
 });
