@@ -60,9 +60,9 @@ class CustomEnquiryMedia extends StatelessWidget {
                   ),
                 ),
               ),
-              child: AppNetworkImage(url: enquiry.imageUrl),
               label: 'Photo',
               icon: Icons.photo_outlined,
+              child: AppNetworkImage(url: enquiry.imageUrl),
             ),
           ),
         if (enquiry.hasImage && enquiry.hasVideo)
@@ -74,6 +74,8 @@ class CustomEnquiryMedia extends StatelessWidget {
                 Uri.parse(enquiry.videoUrl),
                 mode: LaunchMode.externalApplication,
               ),
+              label: 'Video',
+              icon: Icons.videocam_outlined,
               child: Stack(
                 fit: StackFit.expand,
                 children: [
@@ -90,8 +92,6 @@ class CustomEnquiryMedia extends StatelessWidget {
                   ),
                 ],
               ),
-              label: 'Video',
-              icon: Icons.videocam_outlined,
             ),
           ),
       ],

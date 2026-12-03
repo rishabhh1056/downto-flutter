@@ -233,3 +233,12 @@ shop card (`NearbyShopCard`, `VendorCard`), the shop page (`VendorProfilePage`) 
 shows in the avatar. Edit = `PUT /shops/:id` multipart with only CHANGED fields, never mobile or
 Aadhaar/PAN; field names other than `color`/`aboutShop`/`image` are the registration names (backend to
 confirm). After a save `/auth/me` is re-read so the app shows what the server stored.
+
+**Categories are dynamic (2026-12-02):** every category / subcategory list comes from the API
+(`core/catalog/category_api.dart`, `catalogProvider` for pickers; consumer `categoriesProvider` adds shop
+counts). `CategoryCatalog` (static) is only mock data for tests. Shop flow: the shopkeeper picks ONE
+category at registration (read-only afterwards, also in Edit shop); in "Add product" the category is
+shown locked and only a REQUIRED subcategory of it is chosen (`findShopCategory` matches the shop's
+category by id, else name; unmatched shops get the full category dropdown). Product POST sends
+`category` = shop category id + `subcategory`. `GET /categories` needs a token: for a not-yet-registered
+shopkeeper the Dio client falls back to any token on the device (backend should make it public).

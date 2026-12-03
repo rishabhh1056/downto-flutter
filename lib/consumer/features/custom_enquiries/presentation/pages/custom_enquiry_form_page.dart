@@ -359,7 +359,7 @@ class _MediaButton extends StatelessWidget {
             child: Stack(
               fit: StackFit.expand,
               children: [
-                if (preview != null) preview!,
+                ?preview,
                 Container(
                   color: preview == null ? null : const Color(0x66000000),
                   padding: const EdgeInsets.all(AppSpacing.sm),
