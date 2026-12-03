@@ -1,4 +1,4 @@
-import 'package:file_picker/file_picker.dart';
+import 'package:nukkad_mart/core/utils/media_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,7 +23,7 @@ class _ReelUploadPageState extends ConsumerState<ReelUploadPage> {
   static const maxBytes = 100 * 1024 * 1024;
 
   final _caption = TextEditingController();
-  PlatformFile? _video;
+  PickedMedia? _video;
   int _videoBytes = 0;
   String? _videoError;
   String? _productId;
@@ -37,9 +37,13 @@ class _ReelUploadPageState extends ConsumerState<ReelUploadPage> {
   }
 
   Future<void> _pickVideo() async {
-    final file = await FilePicker.pickFile(type: FileType.video);
+    final file = await pickMedia(
+      context,
+      kind: MediaKind.video,
+      title: 'Add your reel',
+    );
     if (file == null) return;
-    final bytes = await file.length() ?? 0;
+    final bytes = file.bytes;
     if (!mounted) return;
     setState(() {
       _video = file;

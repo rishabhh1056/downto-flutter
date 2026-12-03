@@ -2,6 +2,12 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
+	<key>NSCameraUsageDescription</key>
+	<string>The camera is used to take photos and videos you want to upload.</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>Your photos are used when you choose an image or video to upload.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>The microphone is used when you record a video.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Your location is used to show how far nearby shops are from you.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>

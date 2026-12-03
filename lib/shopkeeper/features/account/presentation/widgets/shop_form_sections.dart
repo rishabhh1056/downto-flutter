@@ -4,9 +4,11 @@ import 'dart:io';
 import 'package:nukkad_mart/core/catalog/category.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nukkad_mart/core/catalog/catalog_providers.dart';
+import 'package:nukkad_mart/core/location/geocode.dart';
+import 'package:nukkad_mart/core/location/location_permission.dart';
 import 'package:nukkad_mart/core/widgets/shimmer.dart';
 import 'package:nukkad_mart/core/catalog/category_visual.dart';
-import 'package:file_picker/file_picker.dart';
+import 'package:nukkad_mart/core/utils/media_picker.dart';
 import 'package:nukkad_mart/core/constants/indian_states.dart';
 import 'package:nukkad_mart/core/theme/app_colors.dart';
 import 'package:nukkad_mart/core/theme/app_spacing.dart';
@@ -32,23 +34,31 @@ class ShopFormData {
   final pincode = TextEditingController();
   final whatsapp = TextEditingController();
   final gstNumber = TextEditingController();
+  final panNumber = TextEditingController();
+  final epicNumber = TextEditingController();
   final website = TextEditingController();
   final instagram = TextEditingController();
-  PlatformFile? aadharCard;
-  PlatformFile? panCard;
+  PickedMedia? aadharCard;
+  PickedMedia? panCard;
 
   /// Shop logo picked now (uploaded as `image`) and the one already saved.
-  PlatformFile? logo;
+  PickedMedia? logo;
   String logoUrl = '';
 
-  /// Shop banner image (uploaded as `detailimage`) picked now / already saved.
-  PlatformFile? banner;
-  String bannerUrl = '';
+  /// Shop banners (each uploaded as a `detailimage` part): new picks, and the
+  /// ones already saved on the server.
+  final List<PickedMedia> banners = [];
+  List<String> bannerUrls = [];
 
   /// Shop colour `#RRGGBB`, one of [ShopTheme.palette] (soft tones only).
   String colorHex = ShopTheme.defaultHex;
   String? categoryId;
   String? state;
+
+  /// Shop position for customers' directions (pinned with the current
+  /// location, or found from the address when left empty).
+  double? latitude;
+  double? longitude;
   bool whatsappSameAsMobile = true;
 
   ShopFormData();
@@ -58,8 +68,14 @@ class ShopFormData {
       ..categoryId = a.categoryId
       ..categoryName = a.categoryName
       ..state = a.state
+      ..latitude = a.latitude
+      ..longitude = a.longitude
       ..logoUrl = a.logoUrl
-      ..bannerUrl = a.bannerUrl
+      ..bannerUrls = [
+        ...a.bannerUrls.isNotEmpty
+            ? a.bannerUrls
+            : [if (a.bannerUrl.isNotEmpty) a.bannerUrl],
+      ]
       ..colorHex = ShopTheme.normalize(a.colorHex) ?? ShopTheme.defaultHex
       ..whatsappSameAsMobile = a.whatsapp == a.mobile;
     d.ownerName.text = a.ownerName;
@@ -73,6 +89,8 @@ class ShopFormData {
     d.pincode.text = a.pincode;
     d.whatsapp.text = a.whatsapp;
     d.gstNumber.text = a.gstNumber;
+    d.panNumber.text = a.panNumber;
+    d.epicNumber.text = a.epicNumber;
     d.website.text = a.website;
     d.instagram.text = a.instagram;
     return d;
@@ -108,9 +126,14 @@ class ShopFormData {
       pincode: pincode.text.trim(),
       whatsapp: whatsappNumber,
       gstNumber: gstNumber.text.trim(),
+      panNumber: panNumber.text.trim().toUpperCase(),
+      epicNumber: epicNumber.text.trim().toUpperCase(),
+      latitude: latitude,
+      longitude: longitude,
       colorHex: colorHex,
       logoUrl: logoUrl,
-      bannerUrl: bannerUrl,
+      bannerUrl: bannerUrls.firstOrNull ?? '',
+      bannerUrls: bannerUrls,
       website: website.text.trim(),
       instagram: instagram.text.trim(),
       status: status ?? ShopStatus.underReview,
@@ -131,6 +154,8 @@ class ShopFormData {
       pincode,
       whatsapp,
       gstNumber,
+      panNumber,
+      epicNumber,
       website,
       instagram,
     ]) {
@@ -371,10 +396,11 @@ class ShopBrandingSection extends StatelessWidget {
     required this.onChanged,
   });
 
-  Future<void> _pickLogo() async {
-    final file = await FilePicker.pickFile(
-      type: FileType.custom,
-      allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp'],
+  Future<void> _pickLogo(BuildContext context) async {
+    final file = await pickMedia(
+      context,
+      kind: MediaKind.image,
+      title: 'Shop logo',
     );
     if (file != null) {
       data.logo = file;
@@ -382,51 +408,72 @@ class ShopBrandingSection extends StatelessWidget {
     }
   }
 
-  Future<void> _pickBanner() async {
-    final file = await FilePicker.pickFile(
-      type: FileType.custom,
-      allowedExtensions: const ['jpg', 'jpeg', 'png', 'webp'],
+  Future<void> _addBanner(BuildContext context) async {
+    final file = await pickMedia(
+      context,
+      kind: MediaKind.image,
+      title: 'Add a shop banner',
     );
     if (file != null) {
-      data.banner = file;
+      data.banners.add(file);
       onChanged();
     }
   }
 
-  /// Wide preview of the shop banner (shown on the shop page).
-  Widget _bannerPreview() {
-    final path = data.banner?.path;
-    Widget child;
-    if (path != null) {
-      child = Image.file(
-        File(path),
-        fit: BoxFit.cover,
-        errorBuilder: (_, _, _) => const SizedBox.shrink(),
-      );
-    } else if (data.bannerUrl.isNotEmpty) {
-      child = AppNetworkImage(url: data.bannerUrl);
-    } else {
-      child = const Center(
-        child: Icon(
-          Icons.add_photo_alternate_outlined,
-          color: AppColors.textMuted,
-          size: 32,
-        ),
-      );
-    }
-    return InkWell(
-      onTap: _pickBanner,
-      borderRadius: AppRadius.mdAll,
-      child: Container(
-        height: 120,
-        width: double.infinity,
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(
-          color: AppColors.surfaceMuted,
-          borderRadius: AppRadius.mdAll,
-          border: Border.all(color: AppColors.border),
-        ),
-        child: child,
+  /// Banners as a strip: the shop's saved banners, the new ones (removable)
+  /// and an "Add" tile. The first one is the cover customers see on cards.
+  Widget _bannerStrip(BuildContext context) {
+    // With a one-banner limit a new pick replaces the saved one.
+    final showSaved = kMaxShopBanners > 1 || data.banners.isEmpty;
+    return SizedBox(
+      height: 110,
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        children: [
+          if (showSaved)
+            for (final url in data.bannerUrls)
+              _BannerThumb(child: AppNetworkImage(url: url)),
+          for (var i = 0; i < data.banners.length; i++)
+            _BannerThumb(
+              onRemove: () {
+                data.banners.removeAt(i);
+                onChanged();
+              },
+              child: Image.file(
+                File(data.banners[i].path),
+                fit: BoxFit.cover,
+                errorBuilder: (_, _, _) => const SizedBox.shrink(),
+              ),
+            ),
+          if ((showSaved ? data.bannerUrls.length : 0) + data.banners.length <
+              kMaxShopBanners)
+            InkWell(
+              onTap: () => _addBanner(context),
+              borderRadius: AppRadius.mdAll,
+              child: Container(
+                width: 150,
+                decoration: BoxDecoration(
+                  color: AppColors.surfaceMuted,
+                  borderRadius: AppRadius.mdAll,
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    const Icon(
+                      Icons.add_photo_alternate_outlined,
+                      color: AppColors.primary,
+                      size: 30,
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      data.bannerUrls.isEmpty ? 'Add banner' : 'Change banner',
+                    ),
+                  ],
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -470,7 +517,7 @@ class ShopBrandingSection extends StatelessWidget {
             _logoPreview(theme),
             const SizedBox(width: AppSpacing.lg),
             OutlinedButton.icon(
-              onPressed: _pickLogo,
+              onPressed: () => _pickLogo(context),
               icon: const Icon(Icons.image_outlined),
               label: Text(
                 data.logo != null || data.logoUrl.isNotEmpty
@@ -481,14 +528,16 @@ class ShopBrandingSection extends StatelessWidget {
           ],
         ),
         _gap,
-        Text('Shop banner image (optional)', style: AppTextStyles.titleSmall),
+        Text('Shop banner images (optional)', style: AppTextStyles.titleSmall),
         const SizedBox(height: 2),
         Text(
-          'Wide photo of your shop, shown at the top of your shop page.',
+          kMaxShopBanners > 1
+              ? 'Add up to $kMaxShopBanners wide photos of your shop. Customers swipe through them at the top of your shop page.'
+              : 'A wide photo of your shop, shown at the top of your shop page.',
           style: AppTextStyles.bodySmall,
         ),
         const SizedBox(height: AppSpacing.sm),
-        _bannerPreview(),
+        _bannerStrip(context),
         _gap,
         Text('Shop colour', style: AppTextStyles.titleSmall),
         const SizedBox(height: 2),
@@ -682,8 +731,8 @@ class _CategoryChoice extends StatelessWidget {
 /// Address + WhatsApp contact.
 class _DocumentPicker extends StatelessWidget {
   final String label;
-  final PlatformFile? file;
-  final ValueChanged<PlatformFile?> onPick;
+  final PickedMedia? file;
+  final ValueChanged<PickedMedia?> onPick;
 
   const _DocumentPicker({
     required this.label,
@@ -691,10 +740,11 @@ class _DocumentPicker extends StatelessWidget {
     required this.onPick,
   });
 
-  Future<void> _pick() async {
-    final file = await FilePicker.pickFile(
-      type: FileType.custom,
-      allowedExtensions: const ['pdf', 'jpg', 'jpeg', 'png'],
+  Future<void> _pick(BuildContext context) async {
+    final file = await pickMedia(
+      context,
+      kind: MediaKind.document,
+      title: label,
     );
     if (file != null) {
       onPick(file);
@@ -704,7 +754,7 @@ class _DocumentPicker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: _pick,
+      onTap: () => _pick(context),
       borderRadius: AppRadius.mdAll,
       child: Container(
         padding: const EdgeInsets.all(AppSpacing.md),
@@ -827,27 +877,79 @@ class ShopLocationSection extends StatelessWidget {
           },
         ),
         _gap,
-        AppTextField(
-          label: 'GST number',
-          hint: 'e.g. 07AAAAA0000A1Z5',
-          controller: data.gstNumber,
-          isRequired: true,
-          validator: (v) {
-            final value = v?.trim().toUpperCase() ?? '';
-            if (value.isEmpty) return 'Enter your GST number';
-            if (!RegExp(
-              r'^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$',
-            ).hasMatch(value)) {
-              return 'Enter a valid GST number';
-            }
-            return null;
-          },
-          textCapitalization: TextCapitalization.characters,
-          inputFormatters: [LengthLimitingTextInputFormatter(15)],
-        ),
+        _PinLocationCard(data: data, onChanged: onChanged),
         _gap,
+        if (!showDocuments)
+          // Edit shop: identity details are fixed once registered.
+          _LockedInfo(
+            title: 'Business / identity details',
+            rows: [
+              ('GST number', data.gstNumber.text.trim()),
+              if (data.panNumber.text.trim().isNotEmpty)
+                ('PAN number', data.panNumber.text.trim()),
+              if (data.epicNumber.text.trim().isNotEmpty)
+                ('Voter ID (EPIC)', data.epicNumber.text.trim()),
+              ('Aadhaar / PAN documents', 'Uploaded'),
+            ],
+          )
+        else ...[
+          AppTextField(
+            label: 'GST number',
+            hint: 'e.g. 07AAAAA0000A1Z5',
+            controller: data.gstNumber,
+            isRequired: true,
+            validator: (v) {
+              final value = v?.trim().toUpperCase() ?? '';
+              if (value.isEmpty) return 'Enter your GST number';
+              if (!RegExp(
+                r'^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$',
+              ).hasMatch(value)) {
+                return 'Enter a valid GST number';
+              }
+              return null;
+            },
+            textCapitalization: TextCapitalization.characters,
+            inputFormatters: [LengthLimitingTextInputFormatter(15)],
+          ),
+          _gap,
+          AppTextField(
+            label: 'PAN number (optional)',
+            hint: 'e.g. ABCDE1234F',
+            controller: data.panNumber,
+            validator: (v) {
+              final value = v?.trim().toUpperCase() ?? '';
+              if (value.isEmpty) return null;
+              return RegExp(r'^[A-Z]{5}[0-9]{4}[A-Z]$').hasMatch(value)
+                  ? null
+                  : 'Enter a valid PAN number';
+            },
+            textCapitalization: TextCapitalization.characters,
+            inputFormatters: [LengthLimitingTextInputFormatter(10)],
+          ),
+          _gap,
+          AppTextField(
+            label: 'Voter ID / EPIC number (optional)',
+            hint: 'e.g. ABC1234567',
+            controller: data.epicNumber,
+            validator: (v) {
+              final value = v?.trim().toUpperCase() ?? '';
+              if (value.isEmpty) return null;
+              return RegExp(r'^[A-Z]{3}[0-9]{7}$').hasMatch(value)
+                  ? null
+                  : 'Enter a valid EPIC number (3 letters + 7 digits)';
+            },
+            textCapitalization: TextCapitalization.characters,
+            inputFormatters: [LengthLimitingTextInputFormatter(10)],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            'PAN and Voter ID are optional: you can give either one, or skip both.',
+            style: AppTextStyles.bodySmall,
+          ),
+          _gap,
+        ],
         if (showDocuments) ...[
-          FormField<PlatformFile>(
+          FormField<PickedMedia>(
             initialValue: data.aadharCard,
             validator: (_) =>
                 data.aadharCard == null ? 'Upload your Aadhaar card' : null,
@@ -877,7 +979,7 @@ class ShopLocationSection extends StatelessWidget {
             ),
           ),
           _gap,
-          FormField<PlatformFile>(
+          FormField<PickedMedia>(
             initialValue: data.panCard,
             validator: (_) =>
                 data.panCard == null ? 'Upload your PAN card' : null,
@@ -963,5 +1065,266 @@ class ShopLocationSection extends StatelessWidget {
         ),
       ],
     );
+  }
+}
+
+/// Read-only details (the shop cannot change them after registration).
+class _LockedInfo extends StatelessWidget {
+  final String title;
+  final List<(String, String)> rows;
+
+  const _LockedInfo({required this.title, required this.rows});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.surfaceMuted,
+        borderRadius: AppRadius.mdAll,
+        border: Border.all(color: AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              const Icon(
+                Icons.lock_outline_rounded,
+                size: 17,
+                color: AppColors.textMuted,
+              ),
+              const SizedBox(width: 6),
+              Expanded(child: Text(title, style: AppTextStyles.titleSmall)),
+            ],
+          ),
+          const SizedBox(height: 2),
+          Text(
+            'These cannot be changed after registration.',
+            style: AppTextStyles.bodySmall,
+          ),
+          const SizedBox(height: AppSpacing.sm),
+          for (final (label, value) in rows)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(
+                children: [
+                  Expanded(child: Text(label, style: AppTextStyles.bodySmall)),
+                  Text(
+                    value.isEmpty ? '-' : value,
+                    style: AppTextStyles.bodyMedium.copyWith(
+                      color: AppColors.textPrimary,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// One banner in the strip; [onRemove] shows a ✕ (only for new, unsaved ones).
+class _BannerThumb extends StatelessWidget {
+  final Widget child;
+  final VoidCallback? onRemove;
+
+  const _BannerThumb({required this.child, this.onRemove});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.only(right: AppSpacing.sm),
+      child: Stack(
+        children: [
+          Container(
+            width: 170,
+            height: 110,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              color: AppColors.surfaceMuted,
+              borderRadius: AppRadius.mdAll,
+              border: Border.all(color: AppColors.border),
+            ),
+            child: child,
+          ),
+          if (onRemove != null)
+            Positioned(
+              top: 2,
+              right: 2,
+              child: IconButton.filled(
+                tooltip: 'Remove',
+                visualDensity: VisualDensity.compact,
+                style: IconButton.styleFrom(
+                  backgroundColor: Colors.black54,
+                  foregroundColor: Colors.white,
+                ),
+                onPressed: onRemove,
+                icon: const Icon(Icons.close_rounded, size: 16),
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Shop location": pins the shop on the map with the phone's current
+/// position, so customers get exact directions. Handles every permission
+/// state (allow / blocked / location switched off) with a clear next step.
+class _PinLocationCard extends ConsumerStatefulWidget {
+  final ShopFormData data;
+  final VoidCallback onChanged;
+
+  const _PinLocationCard({required this.data, required this.onChanged});
+
+  @override
+  ConsumerState<_PinLocationCard> createState() => _PinLocationCardState();
+}
+
+class _PinLocationCardState extends ConsumerState<_PinLocationCard> {
+  bool _busy = false;
+  String? _message;
+  LocationStatus? _problem;
+
+  Future<void> _pin() async {
+    final service = ref.read(locationServiceProvider);
+    setState(() {
+      _busy = true;
+      _message = null;
+      _problem = null;
+    });
+    try {
+      final status = await service.request();
+      if (status == LocationStatus.granted ||
+          status == LocationStatus.unknown) {
+        final point = await service.currentPoint();
+        if (point != null) {
+          widget.data.latitude = point.lat;
+          widget.data.longitude = point.lng;
+          widget.onChanged();
+        } else {
+          _message =
+              'Could not get your location. Go outside or near a window and try again.';
+        }
+      } else {
+        _problem = status;
+        _message = switch (status) {
+          LocationStatus.deniedForever =>
+            'Location is blocked for this app. Open the settings and allow it.',
+          LocationStatus.serviceOff =>
+            'Your phone\'s location is off. Turn it on and try again.',
+          _ => 'Location permission is needed to pin your shop.',
+        };
+      }
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final d = widget.data;
+    final isSet = d.latitude != null && d.longitude != null;
+    final service = ref.read(locationServiceProvider);
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: isSet ? AppColors.successSoft : AppColors.surface,
+        borderRadius: AppRadius.mdAll,
+        border: Border.all(color: isSet ? AppColors.success : AppColors.border),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Icon(
+                isSet ? Icons.check_circle_rounded : Icons.my_location_rounded,
+                color: isSet ? AppColors.success : AppColors.primary,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Text(
+                  isSet ? 'Shop location saved' : 'Pin your shop location',
+                  style: AppTextStyles.titleSmall,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 4),
+          Text(
+            isSet
+                ? '${d.latitude!.toStringAsFixed(5)}, ${d.longitude!.toStringAsFixed(5)}'
+                : 'Stand at your shop and tap the button, so customers get '
+                      'exact directions. If you skip it, we find your shop '
+                      'from the address.',
+            style: AppTextStyles.bodySmall,
+          ),
+          if (_message != null) ...[
+            const SizedBox(height: 6),
+            Text(
+              _message!,
+              style: AppTextStyles.bodySmall.copyWith(color: AppColors.error),
+            ),
+          ],
+          const SizedBox(height: AppSpacing.sm),
+          Wrap(
+            spacing: AppSpacing.sm,
+            children: [
+              OutlinedButton.icon(
+                onPressed: _busy ? null : _pin,
+                icon: _busy
+                    ? const SizedBox(
+                        width: 16,
+                        height: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.my_location_rounded, size: 18),
+                label: Text(
+                  isSet
+                      ? 'Update to current location'
+                      : 'Use my current location',
+                ),
+              ),
+              if (_problem == LocationStatus.deniedForever)
+                TextButton(
+                  onPressed: service.openAppSettings,
+                  child: const Text('Open settings'),
+                ),
+              if (_problem == LocationStatus.serviceOff)
+                TextButton(
+                  onPressed: service.openLocationSettings,
+                  child: const Text('Turn on location'),
+                ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+extension ShopFormLocation on ShopFormData {
+  /// Fills the shop position from the typed address when it was not pinned
+  /// (best effort: stays empty if the address cannot be found).
+  Future<void> ensurePosition() async {
+    if (latitude != null && longitude != null) return;
+    final point = await geocodeAddress(
+      [
+        area.text.trim(),
+        city.text.trim(),
+        [state ?? '', pincode.text.trim()].where((e) => e.isNotEmpty).join(' '),
+        'India',
+      ].where((e) => e.isNotEmpty).join(', '),
+    );
+    if (point != null) {
+      latitude = point.lat;
+      longitude = point.lng;
+    }
   }
 }

@@ -3,6 +3,7 @@ import 'package:nukkad_mart/consumer/features/vendors/data/vendor_repository.dar
 import 'package:nukkad_mart/consumer/features/vendors/domain/vendor.dart';
 import 'package:nukkad_mart/core/network/api_error.dart';
 import 'package:nukkad_mart/core/theme/shop_theme.dart';
+import 'package:nukkad_mart/core/utils/image_urls.dart';
 
 // ApiException / apiError now live in core; re-exported so existing imports work.
 export 'package:nukkad_mart/core/network/api_error.dart';
@@ -83,13 +84,8 @@ class ShopApi {
 
   /// Shop banner image (registered as `detailimage`; the key may come back as
   /// `detailImage` / `bannerImage`), or null.
-  static String? _banner(Map<String, dynamic> json) {
-    for (final key in ['detailimage', 'detailImage', 'bannerImage']) {
-      final s = _str(json[key]);
-      if (s.startsWith('http')) return s;
-    }
-    return null;
-  }
+  static List<String> _banners(Map<String, dynamic> json) =>
+      parseImageUrls(json, shopBannerKeys);
 
   /// Coordinates if the API sends any: `latitude`/`longitude`, `lat`/`lng`,
   /// or a GeoJSON `location.coordinates` = [lng, lat].
@@ -135,6 +131,7 @@ class ShopApi {
     // Older / partial records: `category` may be null or a bare id string.
     final category = _map(json['category']);
     final phone = _str(owner['phone']);
+    final banners = _banners(json);
     final whatsapp = _str(json['whatsAppNumber']);
     return Vendor(
       id: _str(json['_id']).isNotEmpty
@@ -145,7 +142,8 @@ class ShopApi {
       colorHex: ShopTheme.normalize(_str(json['color'])),
       // No shop cover image in the API: use the category image as the cover.
       // Shop's own banner (`detailimage`), else the category image as cover.
-      bannerUrl: _banner(json) ?? _str(category['image']),
+      bannerUrl: banners.firstOrNull ?? _str(category['image']),
+      bannerUrls: banners,
       latitude: _coords(json)?.lat,
       longitude: _coords(json)?.lng,
       website: _link(json['website']),

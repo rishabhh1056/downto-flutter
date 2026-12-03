@@ -2,22 +2,16 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:nukkad_mart/core/location/distance.dart';
+import 'package:nukkad_mart/core/location/location_permission.dart';
 import 'package:nukkad_mart/core/storage/preferences_provider.dart';
 
-/// The user's current position, or null when location is off / denied /
-/// unavailable (callers then simply show no distance). Asks for permission
-/// once, the first time a distance is needed.
+/// The user's current position, or null when location is not available
+/// (callers then simply show no distance). Permission itself is handled by
+/// the LocationGate; this re-runs by itself once access is granted.
 final userLocationProvider = FutureProvider<GeoPoint?>((ref) async {
+  final status = await ref.watch(locationStatusProvider.future);
+  if (status != LocationStatus.granted) return null;
   try {
-    if (!await Geolocator.isLocationServiceEnabled()) return null;
-    var permission = await Geolocator.checkPermission();
-    if (permission == LocationPermission.denied) {
-      permission = await Geolocator.requestPermission();
-    }
-    if (permission == LocationPermission.denied ||
-        permission == LocationPermission.deniedForever) {
-      return null;
-    }
     Position? position;
     try {
       position = await Geolocator.getCurrentPosition(

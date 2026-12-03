@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:nukkad_mart/core/utils/media_picker.dart';
 import 'package:nukkad_mart/core/catalog/category.dart';
 import 'package:nukkad_mart/core/catalog/catalog_providers.dart';
 import 'package:nukkad_mart/core/widgets/shimmer.dart';
@@ -87,7 +87,7 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
   late String? _subcategoryId = widget.product?.subcategoryId;
   late bool _active = widget.product?.isActive ?? true;
   final List<_SpecRow> _specs = [];
-  XFile? _selectedImage;
+  PickedMedia? _selectedImage;
   bool _saving = false;
 
   static String? _num(double? v) =>
@@ -128,10 +128,11 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
   }
 
   Future<void> _pickImage() async {
-    final image = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 85,
-      maxWidth: 1600,
+    // Camera or gallery.
+    final image = await pickMedia(
+      context,
+      kind: MediaKind.image,
+      title: 'Product photo',
     );
     if (image != null && mounted) setState(() => _selectedImage = image);
   }
@@ -440,7 +441,7 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
 /// so the add tile explains that instead of pretending to upload.
 class _PhotosSection extends StatelessWidget {
   final List<String> images;
-  final XFile? selectedImage;
+  final PickedMedia? selectedImage;
   final VoidCallback onPick;
 
   const _PhotosSection({

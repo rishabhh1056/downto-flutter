@@ -31,12 +31,25 @@ class ContactLauncher {
     if (!ok && context.mounted) _fail(context, 'Unable to open WhatsApp');
   }
 
-  /// Google Maps search for [query] (opens the Maps app when installed).
-  static Future<void> directions(BuildContext context, String query) async {
-    final uri = Uri.https('www.google.com', '/maps/search/', {
-      'api': '1',
-      'query': query,
-    });
+  /// Directions to a shop. With exact coordinates ([latitude] / [longitude],
+  /// from the shop's registration) Google Maps starts the route from the
+  /// user's position to that exact point; without them it searches [query].
+  static Future<void> directions(
+    BuildContext context,
+    String query, {
+    double? latitude,
+    double? longitude,
+  }) async {
+    final uri = (latitude != null && longitude != null)
+        ? Uri.https('www.google.com', '/maps/dir/', {
+            'api': '1',
+            'destination': '$latitude,$longitude',
+            'travelmode': 'driving',
+          })
+        : Uri.https('www.google.com', '/maps/search/', {
+            'api': '1',
+            'query': query,
+          });
     final ok = await _launch(uri);
     if (!ok && context.mounted) _fail(context, 'Unable to open maps');
   }

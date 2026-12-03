@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:file_picker/file_picker.dart';
+import 'package:nukkad_mart/core/utils/media_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -34,8 +34,8 @@ class _CustomEnquiryFormPageState extends ConsumerState<CustomEnquiryFormPage> {
   final _message = TextEditingController();
   String? _categoryId;
   String? _subcategoryId;
-  PlatformFile? _image;
-  PlatformFile? _video;
+  PickedMedia? _image;
+  PickedMedia? _video;
   int _videoBytes = 0;
   String? _mediaError;
   bool _sending = false;
@@ -52,9 +52,13 @@ class _CustomEnquiryFormPageState extends ConsumerState<CustomEnquiryFormPage> {
       '${(bytes / (1024 * 1024)).toStringAsFixed(1)} MB';
 
   Future<void> _pickImage() async {
-    final file = await FilePicker.pickFile(type: FileType.image);
+    final file = await pickMedia(
+      context,
+      kind: MediaKind.image,
+      title: 'Add a photo',
+    );
     if (file == null) return;
-    final bytes = await file.length() ?? 0;
+    final bytes = file.bytes;
     if (!mounted) return;
     setState(() {
       if (bytes > maxImageBytes) {
@@ -68,9 +72,13 @@ class _CustomEnquiryFormPageState extends ConsumerState<CustomEnquiryFormPage> {
   }
 
   Future<void> _pickVideo() async {
-    final file = await FilePicker.pickFile(type: FileType.video);
+    final file = await pickMedia(
+      context,
+      kind: MediaKind.video,
+      title: 'Add a video',
+    );
     if (file == null) return;
-    final bytes = await file.length() ?? 0;
+    final bytes = file.bytes;
     if (!mounted) return;
     setState(() {
       if (bytes > maxVideoBytes) {
@@ -236,10 +244,10 @@ class _CustomEnquiryFormPageState extends ConsumerState<CustomEnquiryFormPage> {
                           icon: Icons.photo_outlined,
                           label: _image == null ? 'Add photo' : 'Change photo',
                           onTap: _sending ? null : _pickImage,
-                          preview: _image?.path == null
+                          preview: _image == null
                               ? null
                               : Image.file(
-                                  File(_image!.path!),
+                                  File(_image!.path),
                                   fit: BoxFit.cover,
                                   errorBuilder: (_, _, _) =>
                                       const SizedBox.shrink(),

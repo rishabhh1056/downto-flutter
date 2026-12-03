@@ -152,8 +152,12 @@ class NearbyShopCard extends ConsumerWidget {
                     icon: Icons.directions_rounded,
                     label: 'Directions',
                     color: AppColors.info,
-                    onTap: () =>
-                        ContactLauncher.directions(context, vendor.mapQuery),
+                    onTap: () => ContactLauncher.directions(
+                      context,
+                      vendor.mapQuery,
+                      latitude: vendor.latitude,
+                      longitude: vendor.longitude,
+                    ),
                   ),
                   // Always shown; without data the button is dimmed and a tap
                   // explains that the shop has not added the link.

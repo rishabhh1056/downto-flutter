@@ -93,6 +93,7 @@ class _ShopRegistrationPageState extends ConsumerState<ShopRegistrationPage> {
     }
     setState(() => _submitting = true);
     try {
+      await _data.ensurePosition(); // address -> map position if not pinned
       final now = DateTime.now();
       await ref
           .read(shopAccountProvider.notifier)
@@ -104,7 +105,7 @@ class _ShopRegistrationPageState extends ConsumerState<ShopRegistrationPage> {
             aadharCardPath: _data.aadharCard?.path,
             panCardPath: _data.panCard?.path,
             logoPath: _data.logo?.path,
-            bannerPath: _data.banner?.path,
+            bannerPaths: [for (final b in _data.banners) b.path],
           );
       if (mounted) setState(() => _done = true);
     } catch (e) {

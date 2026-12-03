@@ -8,6 +8,8 @@ import 'package:nukkad_mart/core/theme/app_colors.dart';
 import 'package:nukkad_mart/core/theme/app_spacing.dart';
 import 'package:nukkad_mart/core/theme/app_text_styles.dart';
 import 'package:nukkad_mart/core/theme/shop_theme.dart';
+import 'package:nukkad_mart/core/utils/contact_launcher.dart';
+import 'package:nukkad_mart/core/widgets/app_buttons.dart';
 import 'package:nukkad_mart/core/widgets/app_network_image.dart';
 import 'package:nukkad_mart/core/widgets/initials_avatar.dart';
 import 'package:nukkad_mart/core/widgets/image_viewer.dart';
@@ -142,18 +144,8 @@ class _VendorViewState extends ConsumerState<_VendorView> {
                           maxLines: 1,
                         )
                       : null,
-                  // Tap the banner to see it full screen.
-                  background: GestureDetector(
-                    onTap: () => showImageViewer(
-                      context,
-                      vendor.bannerUrl,
-                      title: vendor.shopName,
-                    ),
-                    child: AppNetworkImage(
-                      url: vendor.bannerUrl,
-                      fallbackIcon: Icons.storefront_outlined,
-                    ),
-                  ),
+                  // Swipe through the shop's banners; tap one for full screen.
+                  background: _ShopBanners(vendor: vendor),
                 );
               },
             ),
@@ -463,6 +455,19 @@ class _VendorHeader extends StatelessWidget {
           ],
           const SizedBox(height: AppSpacing.lg),
           VendorContactActions(vendor: vendor),
+          const SizedBox(height: AppSpacing.md),
+          // Navigation to the shop (exact point when the shop pinned it).
+          SecondaryButton(
+            label: 'Get directions',
+            icon: Icons.directions_rounded,
+            color: AppColors.info,
+            onPressed: () => ContactLauncher.directions(
+              context,
+              vendor.mapQuery,
+              latitude: vendor.latitude,
+              longitude: vendor.longitude,
+            ),
+          ),
         ],
       ),
     );
@@ -482,6 +487,82 @@ class _InfoRow extends StatelessWidget {
         Icon(icon, size: 18, color: AppColors.textSecondary),
         const SizedBox(width: AppSpacing.sm),
         Expanded(child: Text(text, style: AppTextStyles.bodyMedium)),
+      ],
+    );
+  }
+}
+
+/// The shop's banners at the top of the shop page: swipe between them (dots
+/// show where you are), tap one to open the full-screen gallery at that image.
+class _ShopBanners extends StatefulWidget {
+  final Vendor vendor;
+
+  const _ShopBanners({required this.vendor});
+
+  @override
+  State<_ShopBanners> createState() => _ShopBannersState();
+}
+
+class _ShopBannersState extends State<_ShopBanners> {
+  int _index = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    final banners = widget.vendor.banners;
+    if (banners.length <= 1) {
+      final url = banners.isEmpty ? '' : banners.first;
+      return GestureDetector(
+        onTap: () =>
+            showImageViewer(context, url, title: widget.vendor.shopName),
+        child: AppNetworkImage(
+          url: url,
+          fallbackIcon: Icons.storefront_outlined,
+        ),
+      );
+    }
+    return Stack(
+      fit: StackFit.expand,
+      children: [
+        PageView.builder(
+          itemCount: banners.length,
+          onPageChanged: (i) => setState(() => _index = i),
+          itemBuilder: (_, i) => GestureDetector(
+            onTap: () => showImageGallery(
+              context,
+              banners,
+              initialIndex: i,
+              title: widget.vendor.shopName,
+            ),
+            child: AppNetworkImage(
+              url: banners[i],
+              fallbackIcon: Icons.storefront_outlined,
+            ),
+          ),
+        ),
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 10,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              for (var i = 0; i < banners.length; i++)
+                AnimatedContainer(
+                  duration: const Duration(milliseconds: 200),
+                  margin: const EdgeInsets.symmetric(horizontal: 3),
+                  width: i == _index ? 18 : 6,
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: i == _index ? Colors.white : Colors.white70,
+                    borderRadius: AppRadius.pillAll,
+                    boxShadow: const [
+                      BoxShadow(color: Color(0x44000000), blurRadius: 3),
+                    ],
+                  ),
+                ),
+            ],
+          ),
+        ),
       ],
     );
   }

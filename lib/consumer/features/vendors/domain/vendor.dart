@@ -6,6 +6,10 @@ class Vendor {
   /// Shop brand colour (`#RRGGBB`) chosen by the shopkeeper; null = default look.
   final String? colorHex;
   final String bannerUrl;
+
+  /// All banner images of the shop (cover first). Empty when the shop only has
+  /// [bannerUrl] (e.g. mock data).
+  final List<String> bannerUrls;
   final String description;
   final String categoryId;
   final String categoryName;
@@ -49,6 +53,7 @@ class Vendor {
     this.logoUrl,
     this.colorHex,
     required this.bannerUrl,
+    this.bannerUrls = const [],
     required this.description,
     required this.categoryId,
     required this.categoryName,
@@ -71,6 +76,11 @@ class Vendor {
     this.latitude,
     this.longitude,
   });
+
+  /// Banner images to show on the shop page (at least the cover, if any).
+  List<String> get banners => bannerUrls.isNotEmpty
+      ? bannerUrls
+      : [if (bannerUrl.isNotEmpty) bannerUrl];
 
   String get location => '$area, $city';
 

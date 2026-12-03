@@ -16,7 +16,7 @@ abstract class ShopAccountRepository {
     String? aadharCardPath,
     String? panCardPath,
     String? logoPath,
-    String? bannerPath,
+    List<String> bannerPaths = const [],
   });
 
   /// Saves the editable shop details (everything except the mobile number and
@@ -24,7 +24,7 @@ abstract class ShopAccountRepository {
   Future<ShopAccount> update(
     ShopAccount account, {
     String? logoPath,
-    String? bannerPath,
+    List<String> bannerPaths = const [],
   });
   Future<void> signOut();
 }
@@ -57,7 +57,7 @@ class LocalShopAccountRepository implements ShopAccountRepository {
     String? aadharCardPath,
     String? panCardPath,
     String? logoPath,
-    String? bannerPath,
+    List<String> bannerPaths = const [],
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 1000));
     return _save(account);
@@ -67,7 +67,7 @@ class LocalShopAccountRepository implements ShopAccountRepository {
   Future<ShopAccount> update(
     ShopAccount account, {
     String? logoPath,
-    String? bannerPath,
+    List<String> bannerPaths = const [],
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 600));
     return _save(account);
@@ -116,7 +116,7 @@ class ApiShopAccountRepository implements ShopAccountRepository {
     String? aadharCardPath,
     String? panCardPath,
     String? logoPath,
-    String? bannerPath,
+    List<String> bannerPaths = const [],
   }) async {
     if (aadharCardPath == null || panCardPath == null) {
       throw Exception('Aadhaar card and PAN card are required');
@@ -133,11 +133,21 @@ class ApiShopAccountRepository implements ShopAccountRepository {
       'state': account.state,
       'pincode': account.pincode,
       'gstNumber': account.gstNumber,
+      if (account.email.trim().isNotEmpty) 'email': account.email.trim(),
+      if (account.openHours.trim().isNotEmpty)
+        'openingHours': account.openHours.trim(),
+      if (account.whatsapp.trim().isNotEmpty)
+        'whatsAppNumber': account.whatsapp.trim(),
+      // Shop position (customers get directions to it).
+      if (account.latitude != null) 'latitude': account.latitude.toString(),
+      if (account.longitude != null) 'longitude': account.longitude.toString(),
+      // Optional identity numbers (either one, or none).
+      if (account.panNumber.isNotEmpty) 'panNumber': account.panNumber,
+      if (account.epicNumber.isNotEmpty) 'epicNumber': account.epicNumber,
       // Shop theme colour (`#RRGGBB`) and optional logo.
       'color': ShopTheme.normalize(account.colorHex) ?? ShopTheme.defaultHex,
       if (logoPath != null) 'image': await _file(logoPath),
       // Shop banner (shown on the shop page) and social links.
-      if (bannerPath != null) 'detailimage': await _file(bannerPath),
       if (account.website.trim().isNotEmpty)
         'website': _website(account.website),
       if (account.instagram.trim().isNotEmpty)
@@ -155,7 +165,7 @@ class ApiShopAccountRepository implements ShopAccountRepository {
     try {
       final res = await _dio.post<Map<String, dynamic>>(
         '/auth/register-shopkeeper',
-        data: FormData.fromMap(fields),
+        data: await _form(fields, bannerPaths),
       );
       if (res.data?['success'] == false) {
         throw Exception(res.data?['message'] ?? 'Shop registration failed');
@@ -216,6 +226,20 @@ class ApiShopAccountRepository implements ShopAccountRepository {
     return 'https://instagram.com/${s.replaceFirst('@', '')}';
   }
 
+  /// Multipart body; every banner is sent as its own `detailimage` part (the
+  /// same field name repeated, which is how several files are uploaded).
+  static Future<FormData> _form(
+    Map<String, dynamic> fields,
+    List<String> bannerPaths,
+  ) async {
+    final form = FormData.fromMap(fields);
+    // Never more than the backend accepts per request (see kMaxShopBanners).
+    for (final p in bannerPaths.take(kMaxShopBanners)) {
+      form.files.add(MapEntry('detailimage', await _file(p)));
+    }
+    return form;
+  }
+
   static Future<MultipartFile> _file(String path) =>
       MultipartFile.fromFile(path, filename: path.split(RegExp(r'[\\/]')).last);
 
@@ -228,7 +252,7 @@ class ApiShopAccountRepository implements ShopAccountRepository {
   Future<ShopAccount> update(
     ShopAccount account, {
     String? logoPath,
-    String? bannerPath,
+    List<String> bannerPaths = const [],
   }) async {
     final id = account.id;
     if (id.isEmpty || id.startsWith('shop_')) {
@@ -250,10 +274,17 @@ class ApiShopAccountRepository implements ShopAccountRepository {
     put('city', account.city, old?.city);
     put('state', account.state, old?.state);
     put('pincode', account.pincode, old?.pincode);
-    put('gstNumber', account.gstNumber, old?.gstNumber);
     put('email', account.email, old?.email);
     put('whatsAppNumber', account.whatsapp, old?.whatsapp);
     put('openingHours', account.openHours, old?.openHours);
+    if (account.latitude != null && account.longitude != null) {
+      put('latitude', account.latitude.toString(), old?.latitude?.toString());
+      put(
+        'longitude',
+        account.longitude.toString(),
+        old?.longitude?.toString(),
+      );
+    }
     put(
       'color',
       ShopTheme.normalize(account.colorHex) ?? ShopTheme.defaultHex,
@@ -266,13 +297,12 @@ class ApiShopAccountRepository implements ShopAccountRepository {
       _instagram(old?.instagram ?? ''),
     );
     if (logoPath != null) fields['image'] = await _file(logoPath);
-    if (bannerPath != null) fields['detailimage'] = await _file(bannerPath);
-    if (fields.isEmpty) return account;
+    if (fields.isEmpty && bannerPaths.isEmpty) return account;
 
     try {
       final res = await _dio.put<Map<String, dynamic>>(
         '/shops/$id',
-        data: FormData.fromMap(fields),
+        data: await _form(fields, bannerPaths),
       );
       if (res.data?['success'] == false) {
         throw Exception(res.data?['message'] ?? 'Could not update the shop');

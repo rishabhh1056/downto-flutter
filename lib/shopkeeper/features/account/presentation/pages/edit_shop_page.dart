@@ -50,13 +50,14 @@ class _EditShopFormState extends ConsumerState<_EditShopForm> {
     if (!(_formKey.currentState?.validate() ?? false)) return;
     setState(() => _saving = true);
     try {
+      await _data.ensurePosition();
       final a = widget.account;
       await ref
           .read(shopAccountProvider.notifier)
           .update(
             _data.toAccount(id: a.id, createdAt: a.createdAt, status: a.status),
             logoPath: _data.logo?.path,
-            bannerPath: _data.banner?.path,
+            bannerPaths: [for (final b in _data.banners) b.path],
           );
       if (!mounted) return;
       ScaffoldMessenger.of(
@@ -89,11 +90,7 @@ class _EditShopFormState extends ConsumerState<_EditShopForm> {
                 OwnerDetailsSection(data: _data, mobileEditable: false),
                 const SizedBox(height: AppSpacing.xxl),
                 const _SectionTitle('Shop details'),
-                ShopDetailsSection(
-                  data: _data,
-                  onChanged: refresh,
-                  categoryEditable: false,
-                ),
+                ShopDetailsSection(data: _data, onChanged: refresh),
                 const SizedBox(height: AppSpacing.xxl),
                 const _SectionTitle('Location & contact'),
                 ShopLocationSection(
