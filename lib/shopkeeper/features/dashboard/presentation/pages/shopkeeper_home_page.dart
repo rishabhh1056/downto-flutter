@@ -261,6 +261,12 @@ class _QuickActions extends StatelessWidget {
         () => context.push(AppRoutes.shopkeeperReels),
       ),
       (
+        Icons.photo_library_rounded,
+        'Banners',
+        const Color(0xFFD9822B),
+        () => context.push(AppRoutes.shopkeeperBanners),
+      ),
+      (
         Icons.edit_note_rounded,
         'Edit shop',
         const Color(0xFF6A3FB5),
@@ -299,44 +305,49 @@ class _QuickActions extends StatelessWidget {
           borderRadius: AppRadius.xlAll,
           border: Border.all(color: AppColors.border),
         ),
-        child: Row(
-          children: [
-            for (final a in actions)
-              Expanded(
-                child: InkWell(
-                  onTap: a.$4,
-                  borderRadius: AppRadius.mdAll,
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(
-                      vertical: AppSpacing.xs,
-                    ),
-                    child: Column(
-                      children: [
-                        Container(
-                          width: 48,
-                          height: 48,
-                          decoration: BoxDecoration(
-                            color: a.$3.withValues(alpha: 0.1),
-                            shape: BoxShape.circle,
+        // 3 per row: six actions stay readable on small phones.
+        child: LayoutBuilder(
+          builder: (context, constraints) => Wrap(
+            runSpacing: AppSpacing.md,
+            children: [
+              for (final a in actions)
+                SizedBox(
+                  width: constraints.maxWidth / 3,
+                  child: InkWell(
+                    onTap: a.$4,
+                    borderRadius: AppRadius.mdAll,
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(
+                        vertical: AppSpacing.xs,
+                      ),
+                      child: Column(
+                        children: [
+                          Container(
+                            width: 48,
+                            height: 48,
+                            decoration: BoxDecoration(
+                              color: a.$3.withValues(alpha: 0.1),
+                              shape: BoxShape.circle,
+                            ),
+                            child: Icon(a.$1, color: a.$3, size: 23),
                           ),
-                          child: Icon(a.$1, color: a.$3, size: 23),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          a.$2,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: AppTextStyles.bodySmall.copyWith(
-                            color: AppColors.textPrimary,
-                            fontWeight: FontWeight.w500,
+                          const SizedBox(height: 6),
+                          Text(
+                            a.$2,
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTextStyles.bodySmall.copyWith(
+                              color: AppColors.textPrimary,
+                              fontWeight: FontWeight.w500,
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );

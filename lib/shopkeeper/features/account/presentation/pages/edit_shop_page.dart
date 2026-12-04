@@ -52,17 +52,25 @@ class _EditShopFormState extends ConsumerState<_EditShopForm> {
     try {
       await _data.ensurePosition();
       final a = widget.account;
-      await ref
+      final saved = await ref
           .read(shopAccountProvider.notifier)
           .update(
             _data.toAccount(id: a.id, createdAt: a.createdAt, status: a.status),
             logoPath: _data.logo?.path,
             bannerPaths: [for (final b in _data.banners) b.path],
+            removeBannerUrls: _data.removedBannerUrls,
           );
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(const SnackBar(content: Text('Shop details updated')));
+      final kept = _data.removedBannerUrls.where(saved.bannerUrls.contains);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            kept.isEmpty
+                ? 'Shop details updated'
+                : 'Shop details updated, but the server kept the banner you removed.',
+          ),
+        ),
+      );
       context.pop();
     } catch (e) {
       if (mounted) {

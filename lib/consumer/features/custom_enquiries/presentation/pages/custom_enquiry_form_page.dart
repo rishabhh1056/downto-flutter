@@ -9,6 +9,7 @@ import 'package:nukkad_mart/consumer/features/custom_enquiries/presentation/prov
 import 'package:nukkad_mart/core/catalog/category.dart';
 import 'package:nukkad_mart/core/custom_enquiry/custom_enquiry.dart';
 import 'package:nukkad_mart/core/router/app_routes.dart';
+import 'package:nukkad_mart/core/widgets/fallback_back.dart';
 import 'package:nukkad_mart/core/theme/app_colors.dart';
 import 'package:nukkad_mart/core/theme/app_spacing.dart';
 import 'package:nukkad_mart/core/theme/app_text_styles.dart';
@@ -134,7 +135,10 @@ class _CustomEnquiryFormPageState extends ConsumerState<CustomEnquiryFormPage> {
     final category = categories.where((c) => c.id == _categoryId).firstOrNull;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('New custom enquiry')),
+      appBar: AppBar(
+        leading: fallbackBackButton(context, AppRoutes.inquiries),
+        title: const Text('New custom enquiry'),
+      ),
       body: Form(
         key: _formKey,
         child: Column(
@@ -429,7 +433,10 @@ class _SuccessView extends StatelessWidget {
   Widget build(BuildContext context) {
     final n = result.matchedShops;
     return Scaffold(
-      appBar: AppBar(title: const Text('Custom enquiry')),
+      appBar: AppBar(
+        leading: fallbackBackButton(context, AppRoutes.inquiries),
+        title: const Text('Custom enquiry'),
+      ),
       body: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.xxl),
@@ -462,7 +469,11 @@ class _SuccessView extends StatelessWidget {
               const SizedBox(height: AppSpacing.xxl),
               PrimaryButton(
                 label: 'View my custom enquiries',
-                onPressed: () => context.go(AppRoutes.customEnquiries),
+                // Back to the list underneath (it reloads itself); only when
+                // there is none, open it from the Inquiries tab.
+                onPressed: () => context.canPop()
+                    ? context.pop()
+                    : context.go(AppRoutes.inquiries),
               ),
               const SizedBox(height: AppSpacing.md),
               SecondaryButton(

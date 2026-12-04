@@ -25,6 +25,7 @@ abstract class ShopAccountRepository {
     ShopAccount account, {
     String? logoPath,
     List<String> bannerPaths = const [],
+    List<String> removeBannerUrls = const [],
   });
   Future<void> signOut();
 }
@@ -68,9 +69,17 @@ class LocalShopAccountRepository implements ShopAccountRepository {
     ShopAccount account, {
     String? logoPath,
     List<String> bannerPaths = const [],
+    List<String> removeBannerUrls = const [],
   }) async {
     await Future<void>.delayed(const Duration(milliseconds: 600));
-    return _save(account);
+    return _save(
+      account.copyWith(
+        bannerUrls: [
+          for (final u in account.bannerUrls)
+            if (!removeBannerUrls.contains(u)) u,
+        ],
+      ),
+    );
   }
 
   @override
@@ -253,6 +262,7 @@ class ApiShopAccountRepository implements ShopAccountRepository {
     ShopAccount account, {
     String? logoPath,
     List<String> bannerPaths = const [],
+    List<String> removeBannerUrls = const [],
   }) async {
     final id = account.id;
     if (id.isEmpty || id.startsWith('shop_')) {
@@ -297,6 +307,12 @@ class ApiShopAccountRepository implements ShopAccountRepository {
       _instagram(old?.instagram ?? ''),
     );
     if (logoPath != null) fields['image'] = await _file(logoPath);
+    // Banners (checked on the live API, 2026-12-04): new `detailimage` files
+    // are ADDED to the shop's banners, and `removeDetailImages` (JSON list of
+    // URLs) deletes those banners. Both work in the same request.
+    if (removeBannerUrls.isNotEmpty) {
+      fields['removeDetailImages'] = jsonEncode(removeBannerUrls);
+    }
     if (fields.isEmpty && bannerPaths.isEmpty) return account;
 
     try {

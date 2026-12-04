@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -186,10 +188,16 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
         ),
       );
       context.pop();
-    } catch (_) {
+    } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Could not save. Try again.')),
+          SnackBar(
+            content: Text(
+              e.toString().replaceFirst('Exception: ', '').trim().isEmpty
+                  ? 'Could not save. Try again.'
+                  : e.toString().replaceFirst('Exception: ', ''),
+            ),
+          ),
         );
       }
     } finally {
@@ -239,6 +247,7 @@ class _ProductFormState extends ConsumerState<_ProductForm> {
                   images: widget.product?.imageUrls ?? const [],
                   selectedImage: _selectedImage,
                   onPick: _pickImage,
+                  onRemove: () => setState(() => _selectedImage = null),
                 ),
                 const SizedBox(height: AppSpacing.xl),
                 AppTextField(
@@ -443,11 +452,13 @@ class _PhotosSection extends StatelessWidget {
   final List<String> images;
   final PickedMedia? selectedImage;
   final VoidCallback onPick;
+  final VoidCallback onRemove;
 
   const _PhotosSection({
     required this.images,
     required this.selectedImage,
     required this.onPick,
+    required this.onRemove,
   });
 
   @override
@@ -468,6 +479,44 @@ class _PhotosSection extends StatelessWidget {
                   width: 92,
                   height: 92,
                   borderRadius: AppRadius.mdAll,
+                ),
+                const SizedBox(width: AppSpacing.sm),
+              ],
+              // The photo just picked: shown right away (uploaded on save).
+              if (selectedImage != null) ...[
+                Stack(
+                  children: [
+                    ClipRRect(
+                      borderRadius: AppRadius.mdAll,
+                      child: Image.file(
+                        File(selectedImage!.path),
+                        width: 92,
+                        height: 92,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) => const SizedBox(
+                          width: 92,
+                          height: 92,
+                          child: Icon(Icons.broken_image_outlined),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      top: 2,
+                      right: 2,
+                      child: GestureDetector(
+                        onTap: onRemove,
+                        child: const CircleAvatar(
+                          radius: 12,
+                          backgroundColor: Colors.black54,
+                          child: Icon(
+                            Icons.close_rounded,
+                            size: 15,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(width: AppSpacing.sm),
               ],
@@ -493,7 +542,9 @@ class _PhotosSection extends StatelessWidget {
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        selectedImage == null ? 'Add photo' : 'Photo selected',
+                        selectedImage == null && images.isEmpty
+                            ? 'Add photo'
+                            : 'Change photo',
                         style: AppTextStyles.labelSmall.copyWith(
                           color: AppColors.primary,
                         ),

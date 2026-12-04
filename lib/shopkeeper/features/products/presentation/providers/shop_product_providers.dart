@@ -32,6 +32,8 @@ class ShopProductsNotifier extends AsyncNotifier<List<ShopProduct>> {
     final i = list.indexWhere((p) => p.id == saved.id);
     i == -1 ? list.insert(0, saved) : list[i] = saved;
     state = AsyncData(list);
+    // A new photo: reload so the list shows the image URL the server stored.
+    if (imagePath != null && saved.imageUrls.isEmpty) ref.invalidateSelf();
   }
 
   Future<void> setActive(String id, bool active) async {

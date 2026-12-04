@@ -28,6 +28,7 @@ import 'package:nukkad_mart/consumer/features/referrals/presentation/pages/refer
 import 'package:nukkad_mart/consumer/features/search/presentation/pages/search_page.dart';
 import 'package:nukkad_mart/consumer/features/vendors/presentation/pages/vendor_profile_page.dart';
 import 'package:nukkad_mart/core/widgets/placeholder_page.dart';
+import 'package:nukkad_mart/core/widgets/fallback_back.dart';
 import 'package:nukkad_mart/core/router/app_routes.dart';
 import 'package:nukkad_mart/consumer/consumer_shell.dart';
 import 'package:nukkad_mart/consumer/features/vendors/presentation/pages/vendor_list_page.dart';
@@ -156,7 +157,11 @@ final List<RouteBase> consumerRoutes = [
   GoRoute(path: AppRoutes.cart, redirect: (_, _) => AppRoutes.wishlist),
   GoRoute(
     path: AppRoutes.customEnquiries,
-    builder: (_, _) => const CustomEnquiriesPage(),
+    // Back never closes the app here, even when this is the only page.
+    builder: (_, _) => const FallbackBackScope(
+      fallback: AppRoutes.inquiries,
+      child: CustomEnquiriesPage(),
+    ),
     routes: [
       GoRoute(path: 'new', builder: (_, _) => const CustomEnquiryFormPage()),
       GoRoute(

@@ -5,6 +5,7 @@ import 'package:nukkad_mart/consumer/features/custom_enquiries/presentation/prov
 import 'package:nukkad_mart/core/custom_enquiry/custom_enquiry.dart';
 import 'package:nukkad_mart/core/custom_enquiry/custom_enquiry_widgets.dart';
 import 'package:nukkad_mart/core/router/app_routes.dart';
+import 'package:nukkad_mart/core/widgets/fallback_back.dart';
 import 'package:nukkad_mart/core/theme/app_colors.dart';
 import 'package:nukkad_mart/core/theme/app_spacing.dart';
 import 'package:nukkad_mart/core/theme/app_text_styles.dart';
@@ -21,7 +22,10 @@ class CustomEnquiriesPage extends ConsumerWidget {
     final enquiries = ref.watch(myCustomEnquiriesProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Custom enquiries')),
+      appBar: AppBar(
+        leading: fallbackBackButton(context, AppRoutes.inquiries),
+        title: const Text('Custom enquiries'),
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => context.push(AppRoutes.customEnquiryNew),
         icon: const Icon(Icons.add_rounded),

@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
+import 'package:nukkad_mart/core/utils/image_urls.dart';
 import 'package:nukkad_mart/shopkeeper/features/products/domain/shop_product.dart';
 import 'package:nukkad_mart/shopkeeper/shopkeeper_demo_data.dart';
 
@@ -155,7 +156,8 @@ class ApiShopProductRepository implements ShopProductRepository {
         );
       }
     }
-    final image = json['image'] as String?;
+    // One `image` or a list of `images` (server paths are dropped).
+    final images = parseImageUrls(json, const ['image', 'images']);
     return ShopProduct(
       id: json['_id'] as String,
       name: json['name'] as String? ?? '',
@@ -165,7 +167,7 @@ class ApiShopProductRepository implements ShopProductRepository {
       mrp: (json['mrp'] as num?)?.toDouble(),
       description: json['description'] as String? ?? '',
       specifications: specs,
-      imageUrls: image != null && image.startsWith('http') ? [image] : const [],
+      imageUrls: images,
       isActive: json['isActive'] != false,
       createdAt:
           DateTime.tryParse(json['createdAt'] as String? ?? '') ??

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nukkad_mart/consumer/features/custom_enquiries/presentation/providers/custom_enquiry_providers.dart';
+import 'package:nukkad_mart/core/router/app_routes.dart';
+import 'package:nukkad_mart/core/widgets/fallback_back.dart';
 import 'package:nukkad_mart/core/custom_enquiry/custom_enquiry.dart';
 import 'package:nukkad_mart/core/custom_enquiry/custom_enquiry_widgets.dart';
 import 'package:nukkad_mart/core/theme/app_colors.dart';
@@ -56,6 +58,7 @@ class CustomEnquiryDetailPage extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
+        leading: fallbackBackButton(context, AppRoutes.inquiries),
         title: const Text('Custom enquiry'),
         actions: [
           IconButton(

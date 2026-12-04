@@ -39,14 +39,24 @@ class ShopAccountNotifier extends Notifier<ShopAccount?> {
         );
   }
 
-  Future<void> update(
+  /// Saves the shop; returns what the server stored (use it to check, e.g.,
+  /// that a removed banner is really gone).
+  Future<ShopAccount> update(
     ShopAccount account, {
     String? logoPath,
     List<String> bannerPaths = const [],
+    List<String> removeBannerUrls = const [],
   }) async {
-    state = await ref
+    final saved = await ref
         .read(shopAccountRepositoryProvider)
-        .update(account, logoPath: logoPath, bannerPaths: bannerPaths);
+        .update(
+          account,
+          logoPath: logoPath,
+          bannerPaths: bannerPaths,
+          removeBannerUrls: removeBannerUrls,
+        );
+    state = saved;
+    return saved;
   }
 
   Future<void> signOut() async {

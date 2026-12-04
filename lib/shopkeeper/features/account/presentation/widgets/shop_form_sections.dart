@@ -50,6 +50,9 @@ class ShopFormData {
   final List<PickedMedia> banners = [];
   List<String> bannerUrls = [];
 
+  /// Saved banners the shopkeeper removed in this form (deleted on save).
+  final List<String> removedBannerUrls = [];
+
   /// Shop colour `#RRGGBB`, one of [ShopTheme.palette] (soft tones only).
   String colorHex = ShopTheme.defaultHex;
   String? categoryId;
@@ -432,7 +435,15 @@ class ShopBrandingSection extends StatelessWidget {
         children: [
           if (showSaved)
             for (final url in data.bannerUrls)
-              _BannerThumb(child: AppNetworkImage(url: url)),
+              _BannerThumb(
+                // A saved banner: removed from the shop when the form is saved.
+                onRemove: () {
+                  data.bannerUrls.remove(url);
+                  data.removedBannerUrls.add(url);
+                  onChanged();
+                },
+                child: AppNetworkImage(url: url),
+              ),
           for (var i = 0; i < data.banners.length; i++)
             _BannerThumb(
               onRemove: () {

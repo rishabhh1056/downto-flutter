@@ -21,6 +21,7 @@ class AppRoutes {
 
   static const String shopkeeperAddProduct = '$shopkeeperPrefix/product/new';
   static const String shopkeeperEditShop = '$shopkeeperPrefix/shop-edit';
+  static const String shopkeeperBanners = '$shopkeeperPrefix/banners';
   static const String shopkeeperReels = '$shopkeeperPrefix/reels';
   static const String shopkeeperReelUpload = '$shopkeeperPrefix/reels/new';
   static String shopkeeperEditProduct(String id) =>

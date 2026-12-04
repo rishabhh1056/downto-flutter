@@ -219,6 +219,60 @@ void main() {
     },
   );
 
+  group('Shop update: banners are kept, added and removed', () {
+    const a = 'https://x.test/a.jpg';
+    const b = 'https://x.test/b.jpg';
+
+    Future<(ApiShopAccountRepository, _Adapter)> setUp(
+      List<String> banners,
+    ) async {
+      final me = {
+        'user': {'name': 'Owner', 'phone': '9000000000'},
+        'shop': {
+          '_id': 's1',
+          'name': 'Shop',
+          'category': {'_id': 'c1', 'name': 'Electronics'},
+          'detailimages': banners,
+        },
+      };
+      SharedPreferences.setMockInitialValues({
+        PrefKeys.shopkeeperMe: jsonEncode(me),
+      });
+      final prefs = await SharedPreferences.getInstance();
+      final adapter = _Adapter({
+        'PUT /api/shops/s1': {'success': true},
+        'GET /api/auth/me': {'success': true, 'data': me},
+      });
+      final dio = Dio(BaseOptions(baseUrl: 'https://example.test/api'))
+        ..httpClientAdapter = adapter;
+      return (ApiShopAccountRepository(dio, prefs), adapter);
+    }
+
+    Map<String, String> sent(_Adapter adapter) {
+      final put = adapter.requests.firstWhere((r) => r.method == 'PUT');
+      return {for (final f in (put.data as FormData).fields) f.key: f.value};
+    }
+
+    test('delete: the banner URL goes in removeDetailImages', () async {
+      final (repo, adapter) = await setUp([a, b]);
+      await repo.update(repo.current()!, removeBannerUrls: const [a]);
+      final fields = sent(adapter);
+      expect(jsonDecode(fields['removeDetailImages']!), [a]);
+      expect(fields.containsKey('shopName'), isFalse);
+    });
+
+    test('add: only the new file is sent (the server appends it)', () async {
+      final (repo, adapter) = await setUp([a, b]);
+      final file = File('${Directory.systemTemp.path}/banner_test.png')
+        ..writeAsBytesSync([1, 2, 3]);
+      await repo.update(repo.current()!, bannerPaths: [file.path]);
+      final put = adapter.requests.firstWhere((r) => r.method == 'PUT');
+      final form = put.data as FormData;
+      expect(form.files.single.key, 'detailimage');
+      expect(form.fields.any((f) => f.key == 'removeDetailImages'), isFalse);
+    });
+  });
+
   test('Several banners: parsed from the API (list or single)', () {
     final many = ShopApi.tryParse({
       '_id': 's1',

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:nukkad_mart/core/router/app_routes.dart';
 import 'package:nukkad_mart/shopkeeper/features/account/presentation/pages/edit_shop_page.dart';
+import 'package:nukkad_mart/shopkeeper/features/account/presentation/pages/shop_banners_page.dart';
 import 'package:nukkad_mart/shopkeeper/features/account/presentation/pages/shop_profile_page.dart';
 import 'package:nukkad_mart/shopkeeper/features/account/presentation/pages/shop_registration_page.dart';
 import 'package:nukkad_mart/shopkeeper/features/account/presentation/pages/shopkeeper_onboarding_page.dart';
@@ -119,6 +120,10 @@ final List<RouteBase> shopkeeperRoutes = [
   GoRoute(
     path: AppRoutes.shopkeeperEditShop,
     builder: (_, _) => const EditShopPage(),
+  ),
+  GoRoute(
+    path: AppRoutes.shopkeeperBanners,
+    builder: (_, _) => const ShopBannersPage(),
   ),
   GoRoute(
     path: AppRoutes.shopkeeperReels,

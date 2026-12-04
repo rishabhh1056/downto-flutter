@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:nukkad_mart/core/utils/image_urls.dart';
 import 'package:nukkad_mart/consumer/features/products/data/product_repository.dart';
 import 'package:nukkad_mart/consumer/features/products/domain/product.dart';
 import 'package:nukkad_mart/consumer/features/products/domain/product_filter.dart';
@@ -137,7 +138,7 @@ class ApiProductRepository implements ProductRepository {
         : shopCategoryId;
     final subcategoryId = explicitSub ?? productCategoryId;
 
-    final image = json['image'] as String? ?? '';
+    final images = parseImageUrls(json, const ['image', 'images']);
     final specs = <ProductSpec>[];
     for (final group in (json['specifications'] as List? ?? const [])) {
       if (group is Map) {
@@ -160,7 +161,7 @@ class ApiProductRepository implements ProductRepository {
       price: price,
       mrp: mrp != null && mrp > price ? mrp : null,
       // Some old records hold a server path instead of a URL: skip those.
-      imageUrls: image.startsWith('http') ? [image] : const [],
+      imageUrls: images,
       categoryId: categoryId,
       subcategoryId: subcategoryId,
       vendorId: json['shop'] is String
